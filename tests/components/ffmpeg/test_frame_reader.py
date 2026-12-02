@@ -53,12 +53,12 @@ def _config(**overrides) -> FrameReaderConfig:
 
 
 def _enter_patches(stack: ExitStack) -> tuple[MagicMock, MagicMock]:
-    """Patch the child process side effects, returning the pipe and os.kill mocks."""
+    """Patch child side effects, returning the pipe and force_exit_process mocks."""
     module = "tns.components.ffmpeg.frame_reader"
     ffmpeg_pipe = stack.enter_context(patch(f"{module}.FFmpegPipe"))
     stack.enter_context(patch(f"{module}.enable_child_logging"))
     stack.enter_context(patch(f"{module}.setproctitle"))
-    kill = stack.enter_context(patch(f"{module}.os.kill"))
+    kill = stack.enter_context(patch(f"{module}.force_exit_process"))
     return ffmpeg_pipe, kill
 
 

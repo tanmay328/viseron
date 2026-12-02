@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import configparser
+import getpass
 import logging
 import multiprocessing as mp
 import os
-import pwd
 from abc import ABC, abstractmethod
 from queue import Empty, Queue
+from types import ModuleType
 from typing import TYPE_CHECKING, Any
 
 import cv2
@@ -62,6 +63,12 @@ from .const import (
     DNN_TARGETS,
 )
 from .native_process import DarknetNativeWork
+
+pwd: ModuleType | None
+try:
+    import pwd
+except ImportError:
+    pwd = None
 
 if TYPE_CHECKING:
     import numpy as np
@@ -473,8 +480,13 @@ class DarknetNative(BaseDarknet, ChildProcessWorker):
     @property
     def darknet_data_path(self) -> str:
         """Return path to Darknet data file."""
-        homedir = os.path.expanduser(f"~{pwd.getpwuid(os.geteuid())[0]}")
-        return f"{homedir}/darknet_data.data"
+        if pwd is not None and hasattr(os, "geteuid"):
+            homedir = os.path.expanduser(f"~{pwd.getpwuid(os.geteuid())[0]}")
+        else:
+            homedir = os.path.expanduser(f"~{getpass.getuser()}")
+            if homedir.startswith("~"):
+                homedir = os.path.expanduser("~")
+        return os.path.join(homedir, "darknet_data.data")
 
     def stop(self) -> None:
         """Stop Darknet."""

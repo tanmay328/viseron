@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import os
-import signal
 import time
 from dataclasses import dataclass
 from queue import Full
@@ -19,6 +17,7 @@ from typing import TYPE_CHECKING
 import setproctitle
 
 from tns.helpers.logs import UnhelpfullLogFilter, enable_child_logging
+from tns.helpers.platform import force_exit_process
 
 from .const import (
     DEFAULT_RESTART_DELAY,
@@ -124,4 +123,4 @@ def run_frame_reader(
     pipe.close()
     frame_queue.close()
     logger.debug("Frame reader stopped")
-    os.kill(os.getpid(), signal.SIGKILL)
+    force_exit_process()
