@@ -7,8 +7,10 @@ import logging
 import multiprocessing as mp
 import os
 import signal
+import sys
 from typing import TYPE_CHECKING, Any
 
+import psutil
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from tns.const import TNS_SIGNAL_SHUTDOWN
@@ -57,7 +59,8 @@ class _ChildProcessTarget:
         that the collector never scans again. Without it the collector writes to the
         gc header of every tracked object.
         """
-        os.setsid()
+        if hasattr(os, "setsid"):
+            os.setsid()
         gc.freeze()
         ThreadWatchDog.started = False
         SubprocessWatchDog.started = False
@@ -213,21 +216,47 @@ class RestartableProcess:
         self._started = True
         self._process.start()
 
-    def _signal_process_group(self, sig: int) -> None:
+    def _signal_process_group(self, sig: int, *, force: bool = False) -> None:
         """Signal the process group led by the process.
 
-        The wrapped target calls os.setsid(), which makes the process the leader
-        of its own group. Anything it spawns without a session of its own joins
-        that group, so signalling the group is the only way to reach subprocesses
-        the parent holds no handle on.
+        On POSIX, the wrapped target calls os.setsid(), which makes the process
+        the leader of its own group. Anything it spawns without a session of its
+        own joins that group, so signalling the group is the only way to reach
+        subprocesses the parent holds no handle on.
 
         Processes created through create_process_method never call os.setsid and
         share our own group, which must never be signalled.
+
+        On Windows, where os.killpg is unavailable, descendant processes are
+        terminated or killed via psutil instead.
         """
         if not self._process or self._process.pid is None:
             return
 
         pid = self._process.pid
+        if sys.platform == "win32" or not hasattr(os, "killpg"):
+            try:
+                children = psutil.Process(pid).children(recursive=True)
+            except (psutil.NoSuchProcess, psutil.AccessDenied, OSError) as err:
+                LOGGER.debug(
+                    f"Failed to enumerate child processes of {self._name}: {err}"
+                )
+                return
+
+            sigkill = getattr(signal, "SIGKILL", None)
+            should_kill = force or (sigkill is not None and sig == sigkill)
+            for child in reversed(children):
+                try:
+                    if should_kill:
+                        child.kill()
+                    else:
+                        child.terminate()
+                except (psutil.NoSuchProcess, psutil.AccessDenied, OSError) as err:
+                    LOGGER.debug(
+                        f"Failed to signal child process of {self._name}: {err}"
+                    )
+            return
+
         try:
             if os.getpgid(pid) != pid:
                 return
@@ -242,7 +271,9 @@ class RestartableProcess:
             self._signal_process_group(signal.SIGTERM)
             self._process.terminate()
             self._process.join(timeout=timeout)
-            self._signal_process_group(signal.SIGKILL)
+            self._signal_process_group(
+                getattr(signal, "SIGKILL", signal.SIGTERM), force=True
+            )
             self._process.kill()
         self.start()
 
@@ -283,7 +314,9 @@ class RestartableProcess:
         """Kill the process and everything it started."""
         self._unregister()
         if self._process:
-            self._signal_process_group(signal.SIGKILL)
+            self._signal_process_group(
+                getattr(signal, "SIGKILL", signal.SIGTERM), force=True
+            )
             self._process.kill()
 
 

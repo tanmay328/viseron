@@ -1,5 +1,7 @@
 """Monkey-patch multiprocessing.resource_tracker so SharedMemory won't be tracked."""
 
+from __future__ import annotations
+
 from multiprocessing import resource_tracker
 
 
@@ -8,31 +10,35 @@ def remove_shm_from_resource_tracker() -> None:
 
     More details at: https://bugs.python.org/issue38119
     """
+    if getattr(resource_tracker.register, "__name__", "") == "fix_register":
+        return
 
-    # pylint: disable=protected-access,too-many-function-args,undefined-variable
-    def fix_register(name, rtype):
+    # pylint: disable=protected-access
+    tracker = getattr(resource_tracker, "_resource_tracker", None)
+    orig_register = (
+        tracker.register
+        if tracker is not None and hasattr(tracker, "register")
+        else resource_tracker.register
+    )
+    orig_unregister = (
+        tracker.unregister
+        if tracker is not None and hasattr(tracker, "unregister")
+        else resource_tracker.unregister
+    )
+
+    def fix_register(name: str, rtype: str) -> None:
         if rtype == "shared_memory":
             return
-        return resource_tracker._resource_tracker.register(  # type: ignore[call-arg]
-            self,  # type: ignore[name-defined] # noqa: F821
-            name,
-            rtype,
-        )
+        orig_register(name, rtype)
+
+    def fix_unregister(name: str, rtype: str) -> None:
+        if rtype == "shared_memory":
+            return
+        orig_unregister(name, rtype)
 
     resource_tracker.register = fix_register
-
-    def fix_unregister(name, rtype):
-        if rtype == "shared_memory":
-            return
-        return resource_tracker._resource_tracker.unregister(  # type: ignore[call-arg]
-            self,  # type: ignore[name-defined] # noqa: F821
-            name,
-            rtype,
-        )
-
     resource_tracker.unregister = fix_unregister
 
-    if "shared_memory" in resource_tracker._CLEANUP_FUNCS:  # type: ignore[attr-defined]
-        del resource_tracker._CLEANUP_FUNCS[  # type: ignore[attr-defined]
-            "shared_memory"
-        ]
+    cleanup_funcs = getattr(resource_tracker, "_CLEANUP_FUNCS", None)
+    if isinstance(cleanup_funcs, dict):
+        cleanup_funcs.pop("shared_memory", None)
