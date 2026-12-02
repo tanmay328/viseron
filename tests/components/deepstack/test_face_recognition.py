@@ -6,20 +6,20 @@ import deepstack.core as ds
 import numpy as np
 import pytest
 
-from viseron import Viseron
-from viseron.components.deepstack import CONFIG_SCHEMA
-from viseron.components.deepstack.const import (
+from tns import TNS
+from tns.components.deepstack import CONFIG_SCHEMA
+from tns.components.deepstack.const import (
     COMPONENT,
     CONFIG_FACE_RECOGNITION,
     CONFIG_HOST,
     CONFIG_MIN_CONFIDENCE,
     CONFIG_PORT,
 )
-from viseron.components.deepstack.face_recognition import FaceRecognition, setup
-from viseron.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH
+from tns.components.deepstack.face_recognition import FaceRecognition, setup
+from tns.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH
 
 from tests.common import MockCamera, MockComponent
-from tests.conftest import MockViseron
+from tests.conftest import MockTNS
 
 CAMERA_IDENTIFIER = "test_camera"
 
@@ -46,13 +46,13 @@ def config(tmp_path):
 
 
 @pytest.fixture
-def face_recognition(vis: MockViseron, config):
+def face_recognition(vis: MockTNS, config):
     """Fixture to provide a FaceRecognition instance with a mocked client."""
     _ = MockComponent(vis, COMPONENT)
     _ = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
     with (
-        patch("viseron.components.deepstack.face_recognition.DeepstackFace"),
-        patch("viseron.domains.post_processor.RestartableThread"),
+        patch("tns.components.deepstack.face_recognition.DeepstackFace"),
+        patch("tns.domains.post_processor.RestartableThread"),
     ):
         recognizer = FaceRecognition(vis, config[COMPONENT], CAMERA_IDENTIFIER)
     recognizer._ds = Mock()  # pylint: disable=protected-access
@@ -78,9 +78,9 @@ def detected_object():
     return Mock(rel_x1=0.5, rel_y1=0.4, rel_x2=0.6, rel_y2=0.5)
 
 
-def test_setup(vis: Viseron, config):
+def test_setup(vis: TNS, config):
     """Test the setup function of the DeepStack face recognizer."""
-    with patch("viseron.components.deepstack.face_recognition.FaceRecognition"):
+    with patch("tns.components.deepstack.face_recognition.FaceRecognition"):
         assert setup(vis, config, CAMERA_IDENTIFIER) is True
 
 

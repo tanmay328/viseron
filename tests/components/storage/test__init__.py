@@ -12,9 +12,9 @@ from unittest.mock import ANY, Mock, call, patch
 import pytest
 from sqlalchemy import insert
 
-from viseron.components.storage import CONFIG_SCHEMA, Storage, _get_tier_config
-from viseron.components.storage.config import StorageConfig, Tier, TimelapseTier
-from viseron.components.storage.const import (
+from tns.components.storage import CONFIG_SCHEMA, Storage, _get_tier_config
+from tns.components.storage.config import StorageConfig, Tier, TimelapseTier
+from tns.components.storage.const import (
     COMPONENT,
     CONFIG_CHECK_INTERVAL,
     CONFIG_CONTINUOUS,
@@ -46,10 +46,10 @@ from viseron.components.storage.const import (
     TIER_SUBCATEGORY_SEGMENTS,
     TIER_SUBCATEGORY_THUMBNAILS,
 )
-from viseron.components.storage.models import Files
-from viseron.domains.camera.const import CONFIG_STORAGE
-from viseron.helpers.config_validation import validate_config
-from viseron.helpers.validators import UNDEFINED
+from tns.components.storage.models import Files
+from tns.domains.camera.const import CONFIG_STORAGE
+from tns.helpers.config_validation import validate_config
+from tns.helpers.validators import UNDEFINED
 
 from tests.common import MockCamera
 
@@ -58,12 +58,12 @@ if TYPE_CHECKING:
 
     from sqlalchemy.orm import Session, sessionmaker
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 def _storage_config(config: dict[str, Any]) -> StorageConfig:
     """Validate a storage config without checking that the tier paths exist."""
-    with patch("viseron.components.storage.config._check_path_exists"):
+    with patch("tns.components.storage.config._check_path_exists"):
         return StorageConfig.model_validate(config)
 
 
@@ -321,7 +321,7 @@ def test_get_tier_config_timelapse_not_configured() -> None:
 
 
 @pytest.fixture(name="storage", scope="function")
-def fixture_storage(vis: MockViseron) -> Generator[Storage, Any, None]:
+def fixture_storage(vis: MockTNS) -> Generator[Storage, Any, None]:
     """Create a Storage instance."""
     _config = {
         CONFIG_SNAPSHOTS: {
@@ -403,9 +403,9 @@ def fixture_storage(vis: MockViseron) -> Generator[Storage, Any, None]:
     }
 
     with (
-        patch("viseron.components.storage.CleanupManager"),
-        patch("viseron.components.storage.config._check_path_exists"),
-        patch("viseron.components.storage.TIER_CATEGORIES", patched_categories),
+        patch("tns.components.storage.CleanupManager"),
+        patch("tns.components.storage.config._check_path_exists"),
+        patch("tns.components.storage.TIER_CATEGORIES", patched_categories),
     ):
         config = validate_config(CONFIG_SCHEMA, {COMPONENT: _config})
         _storage = Storage(vis, config.storage)
@@ -653,7 +653,7 @@ class TestStorage:
         )
 
         with patch(
-            "viseron.components.storage._get_tier_config",
+            "tns.components.storage._get_tier_config",
             return_value=custom_config,
         ):
             storage.create_tier_handlers(camera)
@@ -767,7 +767,7 @@ class TestStorage:
         )
 
         with patch(
-            "viseron.components.storage._get_tier_config",
+            "tns.components.storage._get_tier_config",
             return_value=custom_config,
         ):
             storage.create_tier_handlers(camera)

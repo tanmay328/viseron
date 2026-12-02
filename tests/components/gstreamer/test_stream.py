@@ -1,4 +1,4 @@
-"""Tests for viseron.components.gstreamer.stream."""
+"""Tests for tns.components.gstreamer.stream."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.components.gstreamer.const import CONFIG_GSTREAMER_LOGLEVEL
-from viseron.components.gstreamer.gst_process import gst_logger_names
-from viseron.components.gstreamer.stream import RestartableProcess, Stream
-from viseron.helpers.logs import (
+from tns.components.gstreamer.const import CONFIG_GSTREAMER_LOGLEVEL
+from tns.components.gstreamer.gst_process import gst_logger_names
+from tns.components.gstreamer.stream import RestartableProcess, Stream
+from tns.helpers.logs import (
     refresh_child_log_levels,
     unregister_child_log_levels,
 )
-from viseron.watchdog.process_watchdog import ProcessWatchDog
+from tns.watchdog.process_watchdog import ProcessWatchDog
 
 if TYPE_CHECKING:
     from collections.abc import Iterator

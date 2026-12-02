@@ -7,9 +7,9 @@ import json
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, PropertyMock, patch
 
-from viseron.components.nvr.nvr import OperationState
-from viseron.components.storage.models import TriggerTypes
-from viseron.components.webserver.auth import Role, User
+from tns.components.nvr.nvr import OperationState
+from tns.components.storage.models import TriggerTypes
+from tns.components.webserver.auth import Role, User
 
 from tests.common import MockCamera
 from tests.components.webserver.common import TestAppBaseAuth
@@ -17,7 +17,7 @@ from tests.components.webserver.common import TestAppBaseAuth
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron.domains.camera.recorder import ManualRecording
+    from tns.domains.camera.recorder import ManualRecording
 
 
 async def _fast_sleep(*_: object, **__: object) -> None:
@@ -73,18 +73,18 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
             patch.object(self.vis, "get_registered_domain", return_value=nvr),
             patch(
-                "viseron.components.webserver.api.v1.camera.asyncio.sleep",
+                "tns.components.webserver.api.v1.camera.asyncio.sleep",
                 new=_fast_sleep,
             ),
             patch(
-                "viseron.components.webserver.api.v1.camera.time.time",
+                "tns.components.webserver.api.v1.camera.time.time",
                 new=_ticking_time(),
             ),
         ):
@@ -108,18 +108,18 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
             patch.object(self.vis, "get_registered_domain", return_value=nvr),
             patch(
-                "viseron.components.webserver.api.v1.camera.asyncio.sleep",
+                "tns.components.webserver.api.v1.camera.asyncio.sleep",
                 new=_fast_sleep,
             ),
             patch(
-                "viseron.components.webserver.api.v1.camera.time.time",
+                "tns.components.webserver.api.v1.camera.time.time",
                 new=_ticking_time(),
             ),
         ):
@@ -150,18 +150,18 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
             patch.object(self.vis, "get_registered_domain", return_value=nvr),
             patch(
-                "viseron.components.webserver.api.v1.camera.asyncio.sleep",
+                "tns.components.webserver.api.v1.camera.asyncio.sleep",
                 new=_fast_sleep,
             ),
             patch(
-                "viseron.components.webserver.api.v1.camera.time.time",
+                "tns.components.webserver.api.v1.camera.time.time",
                 new=_ticking_time(),
             ),
         ):
@@ -185,18 +185,18 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
             patch.object(self.vis, "get_registered_domain", return_value=nvr),
             patch(
-                "viseron.components.webserver.api.v1.camera.asyncio.sleep",
+                "tns.components.webserver.api.v1.camera.asyncio.sleep",
                 new=_fast_sleep,
             ),
             patch(
-                "viseron.components.webserver.api.v1.camera.time.time",
+                "tns.components.webserver.api.v1.camera.time.time",
                 new=_ticking_time(),
             ),
         ):
@@ -217,10 +217,7 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
     def test_manual_recording_camera_not_found(self):
         """Returns 404 when camera is missing."""
         with patch(
-            (
-                "viseron.components.webserver.request_handler.ViseronRequestHandler."
-                "_get_camera"
-            ),
+            ("tns.components.webserver.request_handler.TNSRequestHandler._get_camera"),
             return_value=None,
         ):
             response = self.fetch_with_auth(
@@ -245,8 +242,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -276,8 +273,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -304,8 +301,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -341,18 +338,18 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
             patch.object(self.vis, "get_registered_domain", return_value=nvr),
             patch(
-                "viseron.components.webserver.api.v1.camera.asyncio.sleep",
+                "tns.components.webserver.api.v1.camera.asyncio.sleep",
                 new=_fast_sleep,
             ),
             patch(
-                "viseron.components.webserver.api.v1.camera.time.time",
+                "tns.components.webserver.api.v1.camera.time.time",
                 new=_ticking_time(),
             ),
         ):
@@ -380,18 +377,18 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
             patch.object(self.vis, "get_registered_domain", return_value=nvr),
             patch(
-                "viseron.components.webserver.api.v1.camera.asyncio.sleep",
+                "tns.components.webserver.api.v1.camera.asyncio.sleep",
                 new=_fast_sleep,
             ),
             patch(
-                "viseron.components.webserver.api.v1.camera.time.time",
+                "tns.components.webserver.api.v1.camera.time.time",
                 new=_ticking_time(),
             ),
         ):
@@ -436,8 +433,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -463,8 +460,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -483,10 +480,7 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
     def test_start_camera_not_found(self):
         """Start camera returns 404 when camera missing."""
         with patch(
-            (
-                "viseron.components.webserver.request_handler."
-                "ViseronRequestHandler._get_camera"
-            ),
+            ("tns.components.webserver.request_handler.TNSRequestHandler._get_camera"),
             return_value=None,
         ):
             response = self.fetch_with_auth(
@@ -509,8 +503,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -541,8 +535,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -568,8 +562,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -588,10 +582,7 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
     def test_stop_camera_not_found(self):
         """Stop camera returns 404 when camera missing."""
         with patch(
-            (
-                "viseron.components.webserver.request_handler.ViseronRequestHandler."
-                "_get_camera"
-            ),
+            ("tns.components.webserver.request_handler.TNSRequestHandler._get_camera"),
             return_value=None,
         ):
             response = self.fetch_with_auth(
@@ -614,8 +605,8 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=camera,
             ),
@@ -634,9 +625,7 @@ class TestCameraAPIHandlerManualRecording(TestAppBaseAuth):
         }
 
 
-GET_CAMERA = (
-    "viseron.components.webserver.request_handler.ViseronRequestHandler._get_camera"
-)
+GET_CAMERA = "tns.components.webserver.request_handler.TNSRequestHandler._get_camera"
 
 
 NOW = datetime.datetime(2026, 1, 1, 12, 0, tzinfo=datetime.timezone.utc)
@@ -648,7 +637,7 @@ class TestCameraAPIHandlerNotifications(TestAppBaseAuth):
     def setUp(self) -> None:
         """Freeze the clock at NOW."""
         super().setUp()
-        patcher = patch("viseron.helpers.notifications.utcnow", return_value=NOW)
+        patcher = patch("tns.helpers.notifications.utcnow", return_value=NOW)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -738,7 +727,7 @@ class TestCameraAPIHandlerNotifications(TestAppBaseAuth):
             camera = MockCamera(identifier="test")
             with (
                 patch(
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                    "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                     new_callable=PropertyMock,
                     return_value=User(
                         name="Test",
@@ -748,7 +737,7 @@ class TestCameraAPIHandlerNotifications(TestAppBaseAuth):
                     ),
                 ),
                 patch(
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                    "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                     return_value=True,
                 ),
             ):

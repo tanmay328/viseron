@@ -8,8 +8,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 import voluptuous as vol
 
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.helpers.notifications import (
+from tns.exceptions import DomainNotRegisteredError
+from tns.helpers.notifications import (
     future_datetime,
     notifications_configured,
     notifications_paused,
@@ -81,7 +81,7 @@ NOW = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
 def test_future_datetime_invalid(value) -> None:
     """Past, naive and malformed datetimes are rejected."""
     with (
-        patch("viseron.helpers.notifications.utcnow", return_value=NOW),
+        patch("tns.helpers.notifications.utcnow", return_value=NOW),
         pytest.raises(vol.Invalid),
     ):
         future_datetime(value)
@@ -89,5 +89,5 @@ def test_future_datetime_invalid(value) -> None:
 
 def test_future_datetime() -> None:
     """A timezone aware datetime in the future is parsed."""
-    with patch("viseron.helpers.notifications.utcnow", return_value=NOW):
+    with patch("tns.helpers.notifications.utcnow", return_value=NOW):
         assert future_datetime("2026-01-01T13:00:00Z") == NOW + timedelta(hours=1)

@@ -1,4 +1,4 @@
-"""Common mocks for Viseron tests."""
+"""Common mocks for TNS tests."""
 
 from __future__ import annotations
 
@@ -16,33 +16,33 @@ from unittest.mock import MagicMock, Mock, patch
 import pytest
 from sqlalchemy import insert
 
-from viseron.components import Component
-from viseron.components.storage.models import Files, Recordings
-from viseron.const import LOADED
-from viseron.domain_registry import DomainState
-from viseron.domains.camera.const import (
+from tns.components import Component
+from tns.components.storage.models import Files, Recordings
+from tns.const import LOADED
+from tns.domain_registry import DomainState
+from tns.domains.camera.const import (
     CONFIG_CONTINUOUS_RECORDING,
     CONFIG_RECORDER,
     CONFIG_SCHEDULE,
     DOMAIN as CAMERA_DOMAIN,
 )
-from viseron.domains.motion_detector import (
+from tns.domains.motion_detector import (
     AbstractMotionDetectorExternal,
     AbstractMotionDetectorScanner,
 )
-from viseron.domains.object_detector import AbstractObjectDetector
-from viseron.helpers import utcnow
+from tns.domains.object_detector import AbstractObjectDetector
+from tns.helpers import utcnow
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
 
     from sqlalchemy.orm import Session
 
-    from viseron import Viseron
+    from tns import TNS
 
 STORAGE_PATH_TARGETS = (
-    "viseron.helpers.storage.STORAGE_PATH",
-    "viseron.components.webserver.auth.STORAGE_PATH",
+    "tns.helpers.storage.STORAGE_PATH",
+    "tns.components.webserver.auth.STORAGE_PATH",
 )
 
 T = TypeVar("T")
@@ -83,14 +83,14 @@ class MockComponent(Component):
 
     def __init__(  # pylint: disable=dangerous-default-value
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict = {},
         setup_component: Callable | None = None,
     ):
         """Initialize the mock component."""
-        self.__name__ = f"viseron.components.{component}"
-        self.__file__ = f"viseron/components/{component}"
+        self.__name__ = f"tns.components.{component}"
+        self.__file__ = f"tns/components/{component}"
         super().__init__(vis, self.__file__, component, config)
 
         if setup_component is None:
@@ -116,7 +116,7 @@ class MockComponentModule:
     config_schema_exception: BaseException | None = None
 
     def setup(  # pylint: disable=unused-argument
-        self, vis: Viseron, config: dict
+        self, vis: TNS, config: dict
     ) -> Any:
         """Mock setup function."""
         if self.setup_exception:
@@ -166,7 +166,7 @@ class MockDomainModule:
     setup_side_effects: list[tuple[Any, Exception | None]] = field(default_factory=list)
 
     def setup(  # pylint: disable=unused-argument
-        self, vis: Viseron, config: dict, identifier: str, tries: int = 1
+        self, vis: TNS, config: dict, identifier: str, tries: int = 1
     ) -> Any:
         """Mock setup function with configurable signature."""
         self.setup_call_count += 1
@@ -198,7 +198,7 @@ class MockDomainModule:
             return _raise
         return self.config_schema
 
-    def setup_failed(self, vis: Viseron, entry) -> Any:
+    def setup_failed(self, vis: TNS, entry) -> Any:
         """Mock setup_failed handler."""
         if self.setup_failed_handler:
             return self.setup_failed_handler(vis, entry)
@@ -210,7 +210,7 @@ class MockCamera(MagicMock):
 
     def __init__(  # pylint: disable=dangerous-default-value
         self,
-        vis: Viseron | None = None,
+        vis: TNS | None = None,
         identifier="test_camera_identifier",
         resolution=(1920, 1080),
         extension="mp4",

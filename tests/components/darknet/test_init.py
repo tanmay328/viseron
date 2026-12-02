@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.components import darknet as darknet_component
-from viseron.components.darknet import DarknetDNN, DarknetNative, LoadDarknetError
-from viseron.components.darknet.const import (
+from tns.components import darknet as darknet_component
+from tns.components.darknet import DarknetDNN, DarknetNative, LoadDarknetError
+from tns.components.darknet.const import (
     CONFIG_HALF_PRECISION,
     CONFIG_MODEL_CONFIG,
     CONFIG_MODEL_PATH,

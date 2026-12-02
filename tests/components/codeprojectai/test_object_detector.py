@@ -5,18 +5,18 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from viseron import Viseron
-from viseron.components.codeprojectai import CONFIG_SCHEMA
-from viseron.components.codeprojectai.const import COMPONENT
-from viseron.components.codeprojectai.object_detector import (
+from tns import TNS
+from tns.components.codeprojectai import CONFIG_SCHEMA
+from tns.components.codeprojectai.const import COMPONENT
+from tns.components.codeprojectai.object_detector import (
     ObjectDetector,
     setup as cpai_setup,
 )
-from viseron.domains.object_detector.const import DOMAIN as OBJECT_DETECTOR_DOMAIN
-from viseron.domains.object_detector.detected_object import DetectedObject
+from tns.domains.object_detector.const import DOMAIN as OBJECT_DETECTOR_DOMAIN
+from tns.domains.object_detector.detected_object import DetectedObject
 
 from tests.common import MockCamera, MockComponent
-from tests.conftest import MockViseron
+from tests.conftest import MockTNS
 
 CAMERA_IDENTIFIER = "test_camera"
 
@@ -24,9 +24,7 @@ CAMERA_IDENTIFIER = "test_camera"
 @pytest.fixture(name="mock_detected_object")
 def fixture_mock_detected_object():
     """Fixture to provide a mocked DetectedObject class."""
-    with patch(
-        "viseron.components.codeprojectai.object_detector.DetectedObject"
-    ) as mock:
+    with patch("tns.components.codeprojectai.object_detector.DetectedObject") as mock:
         yield mock
 
 
@@ -62,33 +60,33 @@ def config():
     )
 
 
-def test_setup(vis: Viseron, config):
+def test_setup(vis: TNS, config):
     """
     Test the setup function of the CodeProjectAI object detector.
 
     Args:
-        vis (Viseron): The Viseron instance.
+        vis (TNS): The TNS instance.
         config (dict): The configuration dictionary.
     """
     with patch(
-        "viseron.components.codeprojectai.object_detector.ObjectDetector"
+        "tns.components.codeprojectai.object_detector.ObjectDetector"
     ) as mock_object_detector:
         result = cpai_setup(vis, config, CAMERA_IDENTIFIER)
         assert result is True
         mock_object_detector.assert_called_once_with(vis, config, CAMERA_IDENTIFIER)
 
 
-def test_object_detector_init(vis: MockViseron, config):
+def test_object_detector_init(vis: MockTNS, config):
     """
     Test the initialization of the ObjectDetector class.
 
     Args:
-        vis (MockViseron): The mocked Viseron instance.
+        vis (MockTNS): The mocked TNS instance.
         config (dict): The configuration dictionary.
     """
     _ = MockComponent(vis, COMPONENT)
     _ = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
-    with patch("viseron.components.codeprojectai.object_detector.CodeProjectAIObject"):
+    with patch("tns.components.codeprojectai.object_detector.CodeProjectAIObject"):
         detector = ObjectDetector(vis, config["codeprojectai"], CAMERA_IDENTIFIER)
         assert detector._image_resolution == (  # pylint: disable=protected-access
             640,
@@ -99,34 +97,34 @@ def test_object_detector_init(vis: MockViseron, config):
         )
 
 
-def test_preprocess(vis: Viseron, config):
+def test_preprocess(vis: TNS, config):
     """
     Test the preprocess method of the ObjectDetector class.
 
     Args:
-        vis (Viseron): The Viseron instance.
+        vis (TNS): The TNS instance.
         config (dict): The configuration dictionary.
     """
     _ = MockComponent(vis, COMPONENT)
     _ = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
-    with patch("viseron.components.codeprojectai.object_detector.CodeProjectAIObject"):
+    with patch("tns.components.codeprojectai.object_detector.CodeProjectAIObject"):
         detector = ObjectDetector(vis, config["codeprojectai"], CAMERA_IDENTIFIER)
         frame = np.zeros((480, 640, 3), dtype=np.uint8)
         processed = detector.preprocess(frame)
         assert isinstance(processed, bytes)
 
 
-def test_postprocess(vis: Viseron, config):
+def test_postprocess(vis: TNS, config):
     """
     Test the postprocess method of the ObjectDetector class.
 
     Args:
-        vis (Viseron): The Viseron instance.
+        vis (TNS): The TNS instance.
         config (dict): The configuration dictionary.
     """
     _ = MockComponent(vis, COMPONENT)
     _ = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
-    with patch("viseron.components.codeprojectai.object_detector.CodeProjectAIObject"):
+    with patch("tns.components.codeprojectai.object_detector.CodeProjectAIObject"):
         detector = ObjectDetector(vis, config["codeprojectai"], CAMERA_IDENTIFIER)
         detections = [
             {
@@ -143,14 +141,14 @@ def test_postprocess(vis: Viseron, config):
         assert isinstance(objects[0], DetectedObject)
 
 
-@patch("viseron.components.codeprojectai.object_detector.CodeProjectAIObject.detect")
-def test_return_objects_success(mock_detect, vis: Viseron, config):
+@patch("tns.components.codeprojectai.object_detector.CodeProjectAIObject.detect")
+def test_return_objects_success(mock_detect, vis: TNS, config):
     """
     Test the return_objects method of the ObjectDetector class for successful detection.
 
     Args:
         mock_detect (MagicMock): Mocked detect method.
-        vis (Viseron): The Viseron instance.
+        vis (TNS): The TNS instance.
         config (dict): The configuration dictionary.
     """
     _ = MockComponent(vis, COMPONENT)
@@ -173,13 +171,13 @@ def test_return_objects_success(mock_detect, vis: Viseron, config):
 
 
 @patch("codeprojectai.core.CodeProjectAIObject.detect")
-def test_return_objects_exception(mock_detect, vis: Viseron, config):
+def test_return_objects_exception(mock_detect, vis: TNS, config):
     """
     Test the return_objects method of the ObjectDetector class when an exception occurs.
 
     Args:
         mock_detect (MagicMock): Mocked detect method.
-        vis (Viseron): The Viseron instance.
+        vis (TNS): The TNS instance.
         config (dict): The configuration dictionary.
     """
     # pylint: disable-next=import-outside-toplevel
@@ -196,16 +194,16 @@ def test_return_objects_exception(mock_detect, vis: Viseron, config):
     assert len(objects) == 0
 
 
-def test_object_detector_init_no_image_size(vis: Viseron, config, mock_detected_object):
+def test_object_detector_init_no_image_size(vis: TNS, config, mock_detected_object):
     """
     Test the initialization of the ObjectDetector class when image_size is not set.
 
     Args:
-        vis (Viseron): The Viseron instance.
+        vis (TNS): The TNS instance.
         config (dict): The configuration dictionary.
         mock_detected_object (MagicMock): Mocked DetectedObject class.
     """
-    with patch("viseron.components.codeprojectai.object_detector.CodeProjectAIObject"):
+    with patch("tns.components.codeprojectai.object_detector.CodeProjectAIObject"):
         # Set non-square image resolution
         config["codeprojectai"]["object_detector"]["image_size"] = None
 
@@ -248,16 +246,16 @@ def test_object_detector_init_no_image_size(vis: Viseron, config, mock_detected_
         )
 
 
-def test_postprocess_square_resolution(vis: Viseron, config, mock_detected_object):
+def test_postprocess_square_resolution(vis: TNS, config, mock_detected_object):
     """
     Test the postprocess method of the ObjectDetector class with a square resolution.
 
     Args:
-        vis (Viseron): The Viseron instance.
+        vis (TNS): The TNS instance.
         config (dict): The configuration dictionary.
         mock_detected_object (MagicMock): Mocked DetectedObject class.
     """
-    with patch("viseron.components.codeprojectai.object_detector.CodeProjectAIObject"):
+    with patch("tns.components.codeprojectai.object_detector.CodeProjectAIObject"):
         # Set square image resolution
         config["codeprojectai"]["object_detector"]["image_size"] = 640
 

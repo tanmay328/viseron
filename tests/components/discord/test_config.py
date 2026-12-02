@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from viseron.components.discord import CONFIG_SCHEMA
-from viseron.helpers.config_validation import validate_config
+from tns.components.discord import CONFIG_SCHEMA
+from tns.helpers.config_validation import validate_config
 
 REQUIRED = {
     "webhook_url": "https://discord.com/api/webhooks/123/AbCdEf",

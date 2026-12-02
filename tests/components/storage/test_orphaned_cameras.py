@@ -9,8 +9,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from sqlalchemy import select
 
-from viseron.components.storage.config import StorageConfig
-from viseron.components.storage.models import (
+from tns.components.storage.config import StorageConfig
+from tns.components.storage.models import (
     Files,
     Motion,
     MotionContours,
@@ -18,7 +18,7 @@ from viseron.components.storage.models import (
     PostProcessorResults,
     Recordings,
 )
-from viseron.components.storage.orphaned_cameras import (
+from tns.components.storage.orphaned_cameras import (
     OrphanedCameraError,
     OrphanedCameraUnavailableError,
     delete_orphaned_camera,
@@ -26,9 +26,9 @@ from viseron.components.storage.orphaned_cameras import (
     get_configured_tier_paths,
     get_orphaned_cameras,
 )
-from viseron.const import FAILED, LOADING
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.helpers import utcnow
+from tns.const import FAILED, LOADING
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.helpers import utcnow
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -45,7 +45,7 @@ def _write_file(path: str, size: int = 1024) -> None:
 
 def _storage_config(config: dict[str, Any]) -> StorageConfig:
     """Validate a storage config without checking that the tier paths exist."""
-    with patch("viseron.components.storage.config._check_path_exists"):
+    with patch("tns.components.storage.config._check_path_exists"):
         return StorageConfig.model_validate(config)
 
 
@@ -69,7 +69,7 @@ def _mock_storage(tier_path: str, get_db_session: sessionmaker[Session]) -> Magi
 
 
 def _mock_vis(configured: list[str]) -> MagicMock:
-    """Return a Viseron mock with the given cameras configured."""
+    """Return a TNS mock with the given cameras configured."""
     vis = MagicMock()
     vis.safe_mode = False
     vis.data = {LOADING: {}, FAILED: {}}
@@ -378,7 +378,7 @@ class TestDeleteOrphanedCamera:
 
         with (
             patch(
-                "viseron.components.storage.orphaned_cameras.shutil.rmtree",
+                "tns.components.storage.orphaned_cameras.shutil.rmtree",
                 side_effect=PermissionError("Permission denied"),
             ),
             pytest.raises(PermissionError),

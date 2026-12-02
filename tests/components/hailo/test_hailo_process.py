@@ -1,10 +1,10 @@
-"""Tests for viseron.components.hailo.hailo_process."""
+"""Tests for tns.components.hailo.hailo_process."""
 
 from __future__ import annotations
 
-from viseron.components import hailo
-from viseron.components.hailo.hailo_process import Hailo8Work
-from viseron.helpers.child_process_context import get_child_process_context
+from tns.components import hailo
+from tns.components.hailo.hailo_process import Hailo8Work
+from tns.helpers.child_process_context import get_child_process_context
 
 from tests.common import pickle_for_child_process
 

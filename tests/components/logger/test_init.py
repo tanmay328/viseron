@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.components.logger import (
+from tns.components.logger import (
     LoggerConfig,
     LoggerRoot,
     _get_loggers_for_camera,
@@ -17,14 +17,14 @@ from viseron.components.logger import (
     setup,
     unload,
 )
-from viseron.components.logger.const import (
+from tns.components.logger.const import (
     COMPONENT,
     CONFIG_CAMERAS,
     CONFIG_DEFAULT_LEVEL,
     CONFIG_LOGS,
     PREVIOUS_CONFIG,
 )
-from viseron.helpers.logs import (
+from tns.helpers.logs import (
     register_child_log_levels,
     unregister_child_log_levels,
 )
@@ -51,7 +51,7 @@ def _cleanup_logging() -> Generator[None, Any, None]:
 
 
 def _make_vis() -> MagicMock:
-    """Create a minimal mock Viseron with a real data dict."""
+    """Create a minimal mock TNS with a real data dict."""
     vis = MagicMock()
     vis.data = {}
     return vis
@@ -107,7 +107,7 @@ class TestSetupFirstRun:
         assert logging.getLogger("test.logger.b").level == logging.ERROR
 
     def test_stores_camera_overrides(self):
-        """setup() stores camera overrides in vis.data for ViseronLogger."""
+        """setup() stores camera overrides in vis.data for TNSLogger."""
         vis = _make_vis()
         config = _make_config(cameras={"my_camera": "warning"})
         setup(vis, config)
@@ -115,13 +115,13 @@ class TestSetupFirstRun:
         assert vis.data[COMPONENT][CONFIG_CAMERAS] == {"my_camera": "warning"}
 
     def test_sets_logger_class(self):
-        """setup() sets ViseronLogger as the logging class."""
+        """setup() sets TNSLogger as the logging class."""
         vis = _make_vis()
         config = _make_config()
         setup(vis, config)
 
         logger_class = logging.getLoggerClass()
-        assert logger_class.__name__ == "ViseronLogger"
+        assert logger_class.__name__ == "TNSLogger"
 
     def test_camera_override_on_new_logger(self):
         """Test that new loggers matching a camera override gets correct level."""
@@ -129,7 +129,7 @@ class TestSetupFirstRun:
         config = _make_config(cameras={"test_cam": "error"})
         setup(vis, config)
 
-        logger = logging.getLogger("viseron.components.ffmpeg.test_cam.stream")
+        logger = logging.getLogger("tns.components.ffmpeg.test_cam.stream")
         assert logger.level == logging.ERROR
 
 
@@ -277,7 +277,7 @@ class TestReload:
         """Adding a camera override sets level on matching existing loggers."""
         vis = _make_vis()
         setup(vis, _make_config())
-        cam_logger = logging.getLogger("viseron.components.ffmpeg.newcam.stream")
+        cam_logger = logging.getLogger("tns.components.ffmpeg.newcam.stream")
 
         unload(vis)
         setup(vis, _make_config(cameras={"newcam": "error"}))
@@ -289,7 +289,7 @@ class TestReload:
         """Removing a camera override resets matching loggers to NOTSET."""
         vis = _make_vis()
         setup(vis, _make_config(cameras={"oldcam": "error"}))
-        cam_logger = logging.getLogger("viseron.components.ffmpeg.oldcam.stream")
+        cam_logger = logging.getLogger("tns.components.ffmpeg.oldcam.stream")
         assert cam_logger.level == logging.ERROR
 
         unload(vis)
@@ -302,7 +302,7 @@ class TestReload:
         """Changing a camera override level updates matching loggers."""
         vis = _make_vis()
         setup(vis, _make_config(cameras={"cam_change": "error"}))
-        cam_logger = logging.getLogger("viseron.components.ffmpeg.cam_change.detector")
+        cam_logger = logging.getLogger("tns.components.ffmpeg.cam_change.detector")
         assert cam_logger.level == logging.ERROR
 
         unload(vis)
@@ -313,7 +313,7 @@ class TestReload:
     def test_removed_camera_falls_back_to_log_override(self):
         """When camera override is removed, a log override takes effect."""
         vis = _make_vis()
-        logger_name = "viseron.components.ffmpeg.fallback_cam.stream"
+        logger_name = "tns.components.ffmpeg.fallback_cam.stream"
         setup(
             vis,
             _make_config(
@@ -342,8 +342,8 @@ class TestReload:
             vis,
             _make_config(cameras={"stable_cam": "warning", "gone_cam": "debug"}),
         )
-        stable = logging.getLogger("viseron.comp.stable_cam.x")
-        gone = logging.getLogger("viseron.comp.gone_cam.x")
+        stable = logging.getLogger("tns.comp.stable_cam.x")
+        gone = logging.getLogger("tns.comp.gone_cam.x")
         assert stable.level == logging.WARNING
         assert gone.level == logging.DEBUG
 
@@ -370,7 +370,7 @@ class TestReload:
         """Reload where cameras goes from populated to empty."""
         vis = _make_vis()
         setup(vis, _make_config(cameras={"cam_empty": "error"}))
-        logger = logging.getLogger("viseron.components.ffmpeg.cam_empty.detector")
+        logger = logging.getLogger("tns.components.ffmpeg.cam_empty.detector")
         assert logger.level == logging.ERROR
 
         unload(vis)
@@ -400,8 +400,8 @@ class TestReload:
         assert logger.level == logging.ERROR
 
 
-class TestViseronLoggerAfterReload:
-    """Test that ViseronLogger setLevel protection works after reload."""
+class TestTNSLoggerAfterReload:
+    """Test that TNSLogger setLevel protection works after reload."""
 
     def test_setlevel_blocked_for_new_log_override(self):
         """After adding a log override via reload, setLevel is blocked."""
@@ -435,7 +435,7 @@ class TestViseronLoggerAfterReload:
         """After adding camera override via reload, setLevel is blocked."""
         vis = _make_vis()
         setup(vis, _make_config())
-        logger = logging.getLogger("viseron.comp.blocked_cam.test")
+        logger = logging.getLogger("tns.comp.blocked_cam.test")
 
         unload(vis)
         setup(vis, _make_config(cameras={"blocked_cam": "warning"}))
@@ -447,7 +447,7 @@ class TestViseronLoggerAfterReload:
         """After removing camera override via reload, setLevel works."""
         vis = _make_vis()
         setup(vis, _make_config(cameras={"freed_cam": "warning"}))
-        logger = logging.getLogger("viseron.comp.freed_cam.test")
+        logger = logging.getLogger("tns.comp.freed_cam.test")
 
         unload(vis)
         setup(vis, _make_config(cameras={}))
@@ -462,19 +462,19 @@ class TestHelpers:
     def test_matches_camera_override_positive(self):
         """Returns True when logger name contains a camera ID piece."""
         assert _matches_camera_override(
-            "viseron.components.ffmpeg.my_cam.stream", {"my_cam": "debug"}
+            "tns.components.ffmpeg.my_cam.stream", {"my_cam": "debug"}
         )
 
     def test_matches_camera_override_negative(self):
         """Returns False when no piece matches."""
         assert not _matches_camera_override(
-            "viseron.components.ffmpeg.other.stream", {"my_cam": "debug"}
+            "tns.components.ffmpeg.other.stream", {"my_cam": "debug"}
         )
 
     def test_matches_camera_override_partial_no_match(self):
         """Partial substring match within a piece does not count."""
         assert not _matches_camera_override(
-            "viseron.components.my_camera_extended", {"my_camera": "debug"}
+            "tns.components.my_camera_extended", {"my_camera": "debug"}
         )
 
     def test_get_loggers_for_camera(self):
@@ -482,9 +482,9 @@ class TestHelpers:
         vis = _make_vis()
         setup(vis, _make_config())
 
-        match1 = logging.getLogger("viseron.comp.test_find_cam.a")
-        match2 = logging.getLogger("viseron.comp.test_find_cam.b")
-        no_match = logging.getLogger("viseron.comp.other_cam.c")
+        match1 = logging.getLogger("tns.comp.test_find_cam.a")
+        match2 = logging.getLogger("tns.comp.test_find_cam.b")
+        no_match = logging.getLogger("tns.comp.other_cam.c")
 
         result = _get_loggers_for_camera("test_find_cam")
         assert match1 in result

@@ -8,14 +8,14 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from viseron.domains.camera.entity.image import LatestSnapshotImage
-from viseron.helpers import zoom_boundingbox
-from viseron.viseron_types import SnapshotDomain
+from tns.domains.camera.entity.image import LatestSnapshotImage
+from tns.helpers import zoom_boundingbox
+from tns.tns_types import SnapshotDomain
 
 from tests.common import MockCamera
 
 if TYPE_CHECKING:
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 CAMERA_IDENTIFIER = "test_camera"
@@ -23,7 +23,7 @@ SNAPSHOT_PATH = "/snapshots/face_recognition/test_camera/alice/snapshot.jpg"
 
 
 @pytest.fixture(name="entity")
-def fixture_entity(vis: MockViseron) -> LatestSnapshotImage:
+def fixture_entity(vis: MockTNS) -> LatestSnapshotImage:
     """Return an entity with vis assigned, as States.add_entity would."""
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
     entity = LatestSnapshotImage(vis, camera, SnapshotDomain.FACE_RECOGNITION)
@@ -61,7 +61,7 @@ def fixture_entity(vis: MockViseron) -> LatestSnapshotImage:
     ],
 )
 def test_identity_is_scoped_to_camera_and_domain(
-    vis: MockViseron,
+    vis: MockTNS,
     snapshot_domain: SnapshotDomain,
     expected_object_id: str,
     expected_name: str,

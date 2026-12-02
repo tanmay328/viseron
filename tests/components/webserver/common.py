@@ -1,4 +1,4 @@
-"""Common mocks for Viseron webserver tests."""
+"""Common mocks for TNS webserver tests."""
 
 from __future__ import annotations
 
@@ -14,10 +14,10 @@ import pytest
 from tornado.testing import AsyncHTTPTestCase
 from tornado.web import create_signed_value
 
-from viseron import Viseron, setup_viseron
-from viseron.components.webserver import Webserver, create_application
-from viseron.components.webserver.config import WebserverConfig
-from viseron.components.webserver.const import COMPONENT
+from tns import TNS, setup_tns
+from tns.components.webserver import Webserver, create_application
+from tns.components.webserver.config import WebserverConfig
+from tns.components.webserver.const import COMPONENT
 
 from tests.common import patch_storage_path
 
@@ -111,12 +111,12 @@ class TestAppBase(AsyncHTTPTestCase):
 
         # Mock the real application so we dont listen on the same port twice
         with (
-            patch("viseron.load_config") as mocked_load_config,
-            patch("viseron.components.webserver.create_application"),
+            patch("tns.load_config") as mocked_load_config,
+            patch("tns.components.webserver.create_application"),
         ):
             mocked_load_config.return_value = self.config
-            self.vis = Viseron(start_background_scheduler=False)
-            setup_viseron(self.vis)
+            self.vis = TNS(start_background_scheduler=False)
+            setup_tns(self.vis)
         self.webserver: Webserver = self.vis.data[COMPONENT]
         return super().setUp()
 

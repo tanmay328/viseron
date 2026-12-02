@@ -3,7 +3,7 @@
 import pytest
 import voluptuous as vol
 
-from viseron.domains.object_detector import CAMERA_SCHEMA
+from tns.domains.object_detector import CAMERA_SCHEMA
 
 
 @pytest.mark.parametrize("value", [0, 0.0, "0"])

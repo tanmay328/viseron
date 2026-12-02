@@ -5,11 +5,11 @@ from __future__ import annotations
 import os
 import shutil
 
-from viseron.components.webserver.download_token import DownloadToken
+from tns.components.webserver.download_token import DownloadToken
 
 from tests.components.webserver.common import TestAppBaseNoAuth
 
-DOWNLOAD_DIR = "/tmp/viseron/test/download"
+DOWNLOAD_DIR = "/tmp/tns/test/download"
 
 
 class TestDownloadApiHandler(TestAppBaseNoAuth):

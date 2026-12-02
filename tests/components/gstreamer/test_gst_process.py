@@ -1,11 +1,11 @@
-"""Tests for viseron.components.gstreamer.gst_process."""
+"""Tests for tns.components.gstreamer.gst_process."""
 
 from __future__ import annotations
 
 import logging
 import pickle
 
-from viseron.components.gstreamer import gst_process, stream
+from tns.components.gstreamer import gst_process, stream
 
 
 def _config(**overrides):

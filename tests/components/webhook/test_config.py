@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from viseron.components.webhook import CONFIG_SCHEMA
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
+from tns.components.webhook import CONFIG_SCHEMA
+from tns.helpers.config_validation import ConfigValidationError, validate_config
 
 REQUIRED = {"trigger": {"event": "camera_one/motion_detected"}, "url": "http://x"}
 

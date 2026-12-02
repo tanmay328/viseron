@@ -13,9 +13,9 @@ import yaml
 from tests.components.webserver.common import TestAppBaseAuth
 
 # tune.py binds CONFIG_PATH at import time, so it has to be patched where it is used
-CONFIG_PATH_TARGET = "viseron.components.webserver.api.v1.tune.CONFIG_PATH"
+CONFIG_PATH_TARGET = "tns.components.webserver.api.v1.tune.CONFIG_PATH"
 LOAD_LABELS_TARGET = (
-    "viseron.components.webserver.api.v1.tuning.labels._load_labels_from_file"
+    "tns.components.webserver.api.v1.tuning.labels._load_labels_from_file"
 )
 
 

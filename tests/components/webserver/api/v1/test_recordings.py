@@ -114,21 +114,21 @@ class TestRecordingsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler."
+                    "tns.components.webserver.request_handler.TNSRequestHandler."
                     "_get_camera"
                 ),
                 return_value=mock_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler."
+                    "tns.components.webserver.request_handler.TNSRequestHandler."
                     "_get_cameras"
                 ),
                 return_value={"test": mock_camera, "test2": mock_camera2},
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=get_db_session(),
@@ -230,8 +230,7 @@ class TestRecordingsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
     def test_get_recordings_invalid_camera(self):
         """Test getting recordings for invalid camera."""
         with patch(
-            "viseron.components.webserver.request_handler.ViseronRequestHandler"
-            "._get_camera",
+            "tns.components.webserver.request_handler.TNSRequestHandler._get_camera",
             return_value=None,
         ):
             response = self.fetch("/api/v1/recordings/invalid")
@@ -264,8 +263,7 @@ class TestRecordingsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
     def test_delete_recording_invalid_camera(self):
         """Test deleting recording for invalid camera."""
         with patch(
-            "viseron.components.webserver.request_handler.ViseronRequestHandler"
-            "._get_camera",
+            "tns.components.webserver.request_handler.TNSRequestHandler._get_camera",
             return_value=None,
         ):
             response = self.fetch(
@@ -281,8 +279,7 @@ class TestRecordingsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         mock_camera.recorder.delete_recording.return_value = False
 
         with patch(
-            "viseron.components.webserver.request_handler.ViseronRequestHandler"
-            "._get_camera",
+            "tns.components.webserver.request_handler.TNSRequestHandler._get_camera",
             return_value=mock_camera,
         ):
             response = self.fetch(

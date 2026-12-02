@@ -13,8 +13,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.components.storage.queries import TimelapseFrame, TimelapseFrames
-from viseron.components.storage.timelapse_render import (
+from tns.components.storage.queries import TimelapseFrame, TimelapseFrames
+from tns.components.storage.timelapse_render import (
     TimelapseNoFramesError,
     TimelapseRenderBusyError,
     TimelapseRenderCancelled,
@@ -23,12 +23,12 @@ from viseron.components.storage.timelapse_render import (
     TimelapseRenderManager,
     TimelapseRenderRequest,
 )
-from viseron.components.storage.timelapse_segments import (
+from tns.components.storage.timelapse_segments import (
     SegmentRequest,
     TimelapseSegmentError,
 )
 
-MODULE = "viseron.components.storage.timelapse_render"
+MODULE = "tns.components.storage.timelapse_render"
 
 
 def _frames(count: int) -> list[TimelapseFrame]:

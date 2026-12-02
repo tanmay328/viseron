@@ -1,4 +1,4 @@
-"""Verify the Viseron application boots and serves traffic."""
+"""Verify the TNS application boots and serves traffic."""
 
 from __future__ import annotations
 
@@ -14,43 +14,43 @@ if TYPE_CHECKING:
 # Lines that we treat as fatal in the boot logs.
 FATAL_LOG_PATTERNS = (
     re.compile(r"^Traceback \(most recent call last\):", re.MULTILINE),
-    re.compile(r"\b(viseron(\.[\w\.]+)?)\b\s+ERROR\b", re.IGNORECASE | re.MULTILINE),
+    re.compile(r"\b(tns(\.[\w\.]+)?)\b\s+ERROR\b", re.IGNORECASE | re.MULTILINE),
 )
 
 
-def test_viseron_process_running(host: testinfra.host.Host) -> None:
-    """The viseron python process must be running."""
-    cmd = host.run("pgrep -f 'python3 .*-m viseron'")
+def test_tns_process_running(host: testinfra.host.Host) -> None:
+    """The tns python process must be running."""
+    cmd = host.run("pgrep -f 'python3 .*-m tns'")
     assert cmd.rc == 0, (
-        f"no viseron process found: rc={cmd.rc}\n"
+        f"no tns process found: rc={cmd.rc}\n"
         f"stdout=\n{cmd.stdout}\nstderr=\n{cmd.stderr}"
     )
 
 
-def test_viseron_wrapper_passes_interpreter_args_through(
+def test_tns_wrapper_passes_interpreter_args_through(
     host: testinfra.host.Host,
 ) -> None:
-    """`viseron` must act as a plain interpreter when given arguments.
+    """`tns` must act as a plain interpreter when given arguments.
 
     The wrapper spoofs argv[0], so Python resolves sys.executable back to it.
     multiprocessing boots the forkserver and the resource tracker by re-execing
     sys.executable with "-c <bootstrap>". If the wrapper swallowed those, each
-    re-exec would start a second Viseron.
+    re-exec would start a second TNS.
     """
-    cmd = host.run("viseron -c 'print(\"interpreter\")'")
+    cmd = host.run("tns -c 'print(\"interpreter\")'")
     assert cmd.rc == 0, (
-        f"viseron -c failed: rc={cmd.rc}\nstdout=\n{cmd.stdout}\nstderr=\n{cmd.stderr}"
+        f"tns -c failed: rc={cmd.rc}\nstdout=\n{cmd.stdout}\nstderr=\n{cmd.stderr}"
     )
     assert cmd.stdout.strip() == "interpreter", (
-        "viseron did not behave as an interpreter; it likely booted Viseron "
+        "tns did not behave as an interpreter; it likely booted TNS "
         f"instead. stdout=\n{cmd.stdout}"
     )
 
 
 def test_sys_executable_is_usable_for_reexec(host: testinfra.host.Host) -> None:
-    """Re-execing sys.executable with -c must not boot a second Viseron."""
+    """Re-execing sys.executable with -c must not boot a second TNS."""
     cmd = host.run(
-        "viseron -c 'import subprocess,sys;"
+        "tns -c 'import subprocess,sys;"
         'print(subprocess.run([sys.executable,"-c","print(42)"],'
         "capture_output=True,text=True).stdout.strip())'"
     )
@@ -78,25 +78,25 @@ def test_boot_logs_have_no_tracebacks(boot_logs: str) -> None:
 
 
 def test_reload_wrapper_triggers_reload_log_and_keeps_process_running(
-    host: testinfra.host.Host, viseron_container: Any
+    host: testinfra.host.Host, tns_container: Any
 ) -> None:
-    """`viseron --reload` should trigger a reload log entry without killing Viseron."""
-    pre_logs = viseron_container.logs().decode("utf-8", errors="replace")
+    """`tns --reload` should trigger a reload log entry without killing TNS."""
+    pre_logs = tns_container.logs().decode("utf-8", errors="replace")
     pre_requested_count = pre_logs.count("Config reload requested")
     pre_completed_count = pre_logs.count("Config reload completed in")
     pre_no_changes_count = pre_logs.count("No configuration changes detected")
 
-    # Wait for a child process whose title also starts with "viseron"
+    # Wait for a child process whose title also starts with "tns"
     deadline = time.monotonic() + 60.0
     storage_pids: list[str] = []
     while not storage_pids and time.monotonic() < deadline:
-        storage_pids = host.run("pgrep -f '^viseron_storage_subprocess'").stdout.split()
+        storage_pids = host.run("pgrep -f '^tns_storage_subprocess'").stdout.split()
         time.sleep(0.5)
     assert storage_pids, "storage subprocess not running before reload"
 
-    reload_cmd = host.run("viseron --reload")
+    reload_cmd = host.run("tns --reload")
     assert reload_cmd.rc == 0, (
-        f"viseron --reload failed: rc={reload_cmd.rc}\n"
+        f"tns --reload failed: rc={reload_cmd.rc}\n"
         f"stdout=\n{reload_cmd.stdout}\n"
         f"stderr=\n{reload_cmd.stderr}"
     )
@@ -110,7 +110,7 @@ def test_reload_wrapper_triggers_reload_log_and_keeps_process_running(
     reload_outcome_logged = False
     latest_logs = pre_logs
     while time.monotonic() < deadline:
-        latest_logs = viseron_container.logs().decode("utf-8", errors="replace")
+        latest_logs = tns_container.logs().decode("utf-8", errors="replace")
         requested_count = latest_logs.count("Config reload requested")
         completed_count = latest_logs.count("Config reload completed in")
         no_changes_count = latest_logs.count("No configuration changes detected")
@@ -130,18 +130,18 @@ def test_reload_wrapper_triggers_reload_log_and_keeps_process_running(
         time.sleep(0.5)
 
     assert reload_logged, (
-        "Did not observe 'Config reload requested' in Viseron logs "
-        "after invoking viseron --reload"
+        "Did not observe 'Config reload requested' in TNS logs "
+        "after invoking tns --reload"
     )
     assert reload_outcome_logged, (
         "Did not observe either 'Config reload completed in' or "
-        "'No configuration changes detected' after invoking viseron --reload\n"
+        "'No configuration changes detected' after invoking tns --reload\n"
         f"Last 4KB of logs:\n{latest_logs[-4096:]}"
     )
 
-    running_cmd = host.run("pgrep -f '^viseron'")
+    running_cmd = host.run("pgrep -f '^tns'")
     assert running_cmd.rc == 0, (
-        f"viseron process not running after reload: rc={running_cmd.rc}\n"
+        f"tns process not running after reload: rc={running_cmd.rc}\n"
         f"stdout=\n{running_cmd.stdout}\n"
         f"stderr=\n{running_cmd.stderr}"
     )

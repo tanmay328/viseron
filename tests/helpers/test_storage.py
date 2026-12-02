@@ -1,12 +1,12 @@
-"""Tests for viseron.helpers.storage."""
+"""Tests for tns.helpers.storage."""
 
 import json
 import logging
 
 import pytest
 
-import viseron.helpers.storage as storage_module
-from viseron.helpers.storage import Storage, StorageReadError
+import tns.helpers.storage as storage_module
+from tns.helpers.storage import Storage, StorageReadError
 
 
 @pytest.fixture(name="storage_path")
@@ -18,10 +18,10 @@ def storage_path_fixture(tmp_path, monkeypatch):
 
 @pytest.fixture(name="fake_vis")
 def fake_vis_fixture():
-    """Return a dummy Viseron replacement."""
+    """Return a dummy TNS replacement."""
 
     class _FakeVis:
-        """Minimal stand-in for Viseron."""
+        """Minimal stand-in for TNS."""
 
     return _FakeVis()
 
@@ -73,7 +73,7 @@ def test_load_missing_version_returns_data(storage_path, fake_vis, caplog):
     """A file without a version key still returns its data, with a warning."""
     _write(storage_path, "noversion.json", json.dumps({"data": {"a": 1}}))
     store = Storage(fake_vis, "noversion.json")
-    with caplog.at_level(logging.WARNING, logger="viseron.helpers.storage"):
+    with caplog.at_level(logging.WARNING, logger="tns.helpers.storage"):
         assert store.load() == {"a": 1}
     assert any("version mismatch" in record.message for record in caplog.records)
 
@@ -82,6 +82,6 @@ def test_load_version_mismatch_warns(storage_path, fake_vis, caplog):
     """A version mismatch warns but still returns the data."""
     _write(storage_path, "oldversion.json", json.dumps({"version": 1, "data": {}}))
     store = Storage(fake_vis, "oldversion.json", version=2)
-    with caplog.at_level(logging.WARNING, logger="viseron.helpers.storage"):
+    with caplog.at_level(logging.WARNING, logger="tns.helpers.storage"):
         assert store.load() == {}
     assert any("version mismatch" in record.message for record in caplog.records)

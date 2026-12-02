@@ -8,15 +8,15 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 import pytest
 
-from viseron import Viseron
-from viseron.components.fastalpr import CONFIG_SCHEMA
-from viseron.components.fastalpr.const import COMPONENT, INSTANCES, LOCK
-from viseron.components.fastalpr.license_plate_recognition import (
+from tns import TNS
+from tns.components.fastalpr import CONFIG_SCHEMA
+from tns.components.fastalpr.const import COMPONENT, INSTANCES, LOCK
+from tns.components.fastalpr.license_plate_recognition import (
     LicensePlateRecognition,
     setup as fastalpr_setup,
 )
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.exceptions import DomainNotReady
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.exceptions import DomainNotReady
 
 from tests.common import MockCamera
 
@@ -42,11 +42,11 @@ def config():
 @pytest.fixture
 def mock_alpr():
     """Fixture that patches the fast_alpr.ALPR class."""
-    with patch("viseron.components.fastalpr.license_plate_recognition.ALPR") as mock:
+    with patch("tns.components.fastalpr.license_plate_recognition.ALPR") as mock:
         yield mock
 
 
-def make_instance(vis: Viseron, config, camera) -> LicensePlateRecognition:
+def make_instance(vis: TNS, config, camera) -> LicensePlateRecognition:
     """Build a LicensePlateRecognition instance.
 
     Bypasses the heavy AbstractPostProcessor.__init__ (real threads/event
@@ -64,18 +64,18 @@ def make_instance(vis: Viseron, config, camera) -> LicensePlateRecognition:
 
 
 @pytest.mark.usefixtures("mock_alpr")
-def test_setup(vis: Viseron, config):
+def test_setup(vis: TNS, config):
     """Test the setup function instantiates LicensePlateRecognition."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     with patch(
-        "viseron.components.fastalpr.license_plate_recognition.LicensePlateRecognition"
+        "tns.components.fastalpr.license_plate_recognition.LicensePlateRecognition"
     ) as mock_lpr:
         result = fastalpr_setup(vis, config, CAMERA_IDENTIFIER)
         assert result is True
         mock_lpr.assert_called_once_with(vis, config, CAMERA_IDENTIFIER)
 
 
-def test_get_alpr_caches_identical_config(vis: Viseron, config, mock_alpr):
+def test_get_alpr_caches_identical_config(vis: TNS, config, mock_alpr):
     """Two cameras with identical model config should share one ALPR instance."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
@@ -86,7 +86,7 @@ def test_get_alpr_caches_identical_config(vis: Viseron, config, mock_alpr):
     assert instance_1._alpr is instance_2._alpr
 
 
-def test_get_alpr_raises_domain_not_ready(vis: Viseron, config, mock_alpr):
+def test_get_alpr_raises_domain_not_ready(vis: TNS, config, mock_alpr):
     """A failure loading the models should raise DomainNotReady."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     mock_alpr.side_effect = OSError("failed to download model")
@@ -97,7 +97,7 @@ def test_get_alpr_raises_domain_not_ready(vis: Viseron, config, mock_alpr):
 
 
 @pytest.mark.usefixtures("mock_alpr")
-def test_preprocess_converts_rgb_to_bgr(vis: Viseron, config):
+def test_preprocess_converts_rgb_to_bgr(vis: TNS, config):
     """preprocess() should convert the incoming RGB frame to BGR."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
@@ -119,7 +119,7 @@ def _make_alpr_result(text, confidence, x1, y1, x2, y2):
 
 
 @pytest.mark.usefixtures("mock_alpr")
-def test_process_frame_coordinates_and_text(vis: Viseron, config):
+def test_process_frame_coordinates_and_text(vis: TNS, config):
     """Detected plate coordinates should be offset by the crop origin."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER, resolution=(1000, 1000))
@@ -147,7 +147,7 @@ def test_process_frame_coordinates_and_text(vis: Viseron, config):
 
 
 @pytest.mark.usefixtures("mock_alpr")
-def test_process_frame_drops_none_ocr(vis: Viseron, config):
+def test_process_frame_drops_none_ocr(vis: TNS, config):
     """A detection with no OCR result should be dropped."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER, resolution=(1000, 1000))
@@ -167,7 +167,7 @@ def test_process_frame_drops_none_ocr(vis: Viseron, config):
 
 
 @pytest.mark.usefixtures("mock_alpr")
-def test_process_frame_discards_unrecognized_plates_by_default(vis: Viseron, config):
+def test_process_frame_discards_unrecognized_plates_by_default(vis: TNS, config):
     """An empty-text OCR result should be dropped when the config default applies."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER, resolution=(1000, 1000))
@@ -185,7 +185,7 @@ def test_process_frame_discards_unrecognized_plates_by_default(vis: Viseron, con
 
 
 @pytest.mark.usefixtures("mock_alpr")
-def test_process_frame_keeps_unrecognized_plates_when_disabled(vis: Viseron, config):
+def test_process_frame_keeps_unrecognized_plates_when_disabled(vis: TNS, config):
     """An empty-text OCR result should be kept when the filter is disabled."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER, resolution=(1000, 1000))
@@ -205,7 +205,7 @@ def test_process_frame_keeps_unrecognized_plates_when_disabled(vis: Viseron, con
 
 
 @pytest.mark.usefixtures("mock_alpr")
-def test_process_frame_filters_low_confidence(vis: Viseron, config):
+def test_process_frame_filters_low_confidence(vis: TNS, config):
     """Results below the configured min_confidence should be dropped."""
     vis.data[COMPONENT] = {LOCK: threading.Lock(), INSTANCES: {}}
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER, resolution=(1000, 1000))

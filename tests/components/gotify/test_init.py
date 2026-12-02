@@ -11,20 +11,20 @@ import cv2
 import numpy as np
 import pytest
 
-from viseron.components.gotify import CONFIG_SCHEMA, GotifyEventNotifier, setup
-from viseron.components.gotify.const import COMPONENT
-from viseron.components.storage.models import TriggerTypes
-from viseron.domains.camera.const import EVENT_RECORDER_START
-from viseron.domains.camera.recorder import EventRecorderData, Recording
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.events import Event
-from viseron.helpers.config_validation import validate_config
-from viseron.helpers.logs import SensitiveInformationFilter
+from tns.components.gotify import CONFIG_SCHEMA, GotifyEventNotifier, setup
+from tns.components.gotify.const import COMPONENT
+from tns.components.storage.models import TriggerTypes
+from tns.domains.camera.const import EVENT_RECORDER_START
+from tns.domains.camera.recorder import EventRecorderData, Recording
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.events import Event
+from tns.helpers.config_validation import validate_config
+from tns.helpers.logs import SensitiveInformationFilter
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
     SetUp = Callable[..., GotifyEventNotifier]
 
@@ -34,7 +34,7 @@ THUMBNAIL = np.zeros((50, 100, 3), dtype=np.uint8)
 
 
 @pytest.fixture(name="set_up")
-def fixture_set_up(vis: MockViseron) -> Iterator[SetUp]:
+def fixture_set_up(vis: MockTNS) -> Iterator[SetUp]:
     """Return a function that sets up gotify with the given keys."""
     notifiers: list[GotifyEventNotifier] = []
 
@@ -47,7 +47,7 @@ def fixture_set_up(vis: MockViseron) -> Iterator[SetUp]:
                 **keys,
             }
         }
-        with patch("viseron.components.gotify.RestartableThread"):
+        with patch("tns.components.gotify.RestartableThread"):
             assert setup(vis, validate_config(CONFIG_SCHEMA, config))
         notifiers.append(vis.data[COMPONENT])
         return vis.data[COMPONENT]
@@ -93,7 +93,7 @@ def _record(
 ) -> tuple[MagicMock, MagicMock]:
     """Let the notifier handle a recording start, return its two send mocks."""
     with (
-        patch("viseron.components.gotify.asyncio"),
+        patch("tns.components.gotify.asyncio"),
         patch.object(
             notifier, "_send_text_notification", new_callable=MagicMock
         ) as send_text,
@@ -105,9 +105,7 @@ def _record(
     return send_text, send_image
 
 
-def test_listens_to_recorder_start_of_each_camera(
-    set_up: SetUp, vis: MockViseron
-) -> None:
+def test_listens_to_recorder_start_of_each_camera(set_up: SetUp, vis: MockTNS) -> None:
     """A listener is registered for each configured camera."""
     set_up(cameras={"camera_one": None, "camera_two": None})
     assert vis.listen_event.call_args_list == [
@@ -233,8 +231,8 @@ def test_message_with_image(set_up: SetUp) -> None:
         gotify_url="https://gotify.example.com/", priority=8, image_quality=70
     )
     with (
-        patch("viseron.components.gotify.requests.post") as post,
-        patch("viseron.components.gotify.cv2.imencode", wraps=cv2.imencode) as imencode,
+        patch("tns.components.gotify.requests.post") as post,
+        patch("tns.components.gotify.cv2.imencode", wraps=cv2.imencode) as imencode,
     ):
         post.return_value.status_code = HTTPStatus.OK
         notifier._send_gotify_message_with_image("title", "message", THUMBNAIL)

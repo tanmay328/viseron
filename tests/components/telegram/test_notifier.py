@@ -11,29 +11,29 @@ from unittest.mock import ANY, AsyncMock, MagicMock, call, patch
 import pytest
 from telegram.constants import ParseMode
 
-from viseron.components.onvif.const import COMPONENT as ONVIF_COMPONENT
-from viseron.components.storage.models import TriggerTypes
-from viseron.components.telegram import (
+from tns.components.onvif.const import COMPONENT as ONVIF_COMPONENT
+from tns.components.storage.models import TriggerTypes
+from tns.components.telegram import (
     CONFIG_SCHEMA,
     TelegramEventNotifier,
     setup,
     unload,
 )
-from viseron.components.telegram.const import COMPONENT, DATA_NOTIFIER, DATA_PTZ
-from viseron.components.telegram.ptz_control import TelegramPTZ
-from viseron.domains.camera.const import EVENT_RECORDER_COMPLETE
-from viseron.domains.camera.recorder import EventRecorderData, Recording
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.events import Event
-from viseron.exceptions import ComponentNotReady
-from viseron.helpers.config_validation import validate_config
-from viseron.helpers.logs import SensitiveInformationFilter
+from tns.components.telegram.const import COMPONENT, DATA_NOTIFIER, DATA_PTZ
+from tns.components.telegram.ptz_control import TelegramPTZ
+from tns.domains.camera.const import EVENT_RECORDER_COMPLETE
+from tns.domains.camera.recorder import EventRecorderData, Recording
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.events import Event
+from tns.exceptions import ComponentNotReady
+from tns.helpers.config_validation import validate_config
+from tns.helpers.logs import SensitiveInformationFilter
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
     SetUp = Callable[..., TelegramEventNotifier]
 
@@ -61,12 +61,10 @@ def make_config(*, onvif: bool = False, **keys: Any) -> dict[str, Any]:
 def fixture_mocks() -> Iterator[SimpleNamespace]:
     """Patch the Telegram bot and application and the threads of the component."""
     with (
-        patch("viseron.components.telegram.Bot") as bot_class,
-        patch("viseron.components.telegram.Application") as application,
-        patch("viseron.components.telegram.RestartableThread") as thread,
-        patch(
-            "viseron.components.telegram.ptz_control.RestartableThread"
-        ) as ptz_thread,
+        patch("tns.components.telegram.Bot") as bot_class,
+        patch("tns.components.telegram.Application") as application,
+        patch("tns.components.telegram.RestartableThread") as thread,
+        patch("tns.components.telegram.ptz_control.RestartableThread") as ptz_thread,
     ):
         bot = bot_class.return_value
         bot.send_message = AsyncMock()
@@ -84,7 +82,7 @@ def fixture_mocks() -> Iterator[SimpleNamespace]:
 
 @pytest.fixture(name="set_up")
 def fixture_set_up(
-    vis: MockViseron,
+    vis: MockTNS,
     mocks: SimpleNamespace,  # noqa: ARG001  # pylint: disable=unused-argument
 ) -> Iterator[SetUp]:
     """Return a function that sets up telegram with the given keys."""
@@ -154,7 +152,7 @@ def make_update(user_id: int, chat_type: str) -> MagicMock:
 
 
 def test_listens_to_recorder_complete_of_each_camera(
-    set_up: SetUp, vis: MockViseron
+    set_up: SetUp, vis: MockTNS
 ) -> None:
     """A listener is registered for each configured camera."""
     set_up(cameras={"camera_one": None, "camera_two": None})
@@ -179,7 +177,7 @@ def test_active_camera_is_the_first_camera(set_up: SetUp) -> None:
     assert notifier.active_camera_identifier == "camera_two"
 
 
-def test_no_cameras(set_up: SetUp, vis: MockViseron) -> None:
+def test_no_cameras(set_up: SetUp, vis: MockTNS) -> None:
     """Without cameras nothing is listened to, and commands have no camera."""
     notifier = set_up(cameras={}, telegram_user_ids=[5])
     vis.listen_event.assert_not_called()
@@ -424,14 +422,14 @@ def test_denied_user_is_logged(
     assert ("Access denied for user 5." in caplog.text) is logged
 
 
-def test_no_ptz_without_onvif(set_up: SetUp, vis: MockViseron) -> None:
+def test_no_ptz_without_onvif(set_up: SetUp, vis: MockTNS) -> None:
     """The PTZ controller is not started when onvif is not configured."""
     set_up()
     assert vis.data[COMPONENT][DATA_PTZ] is None
 
 
 @pytest.mark.usefixtures("mocks")
-def test_waits_for_onvif(vis: MockViseron) -> None:
+def test_waits_for_onvif(vis: MockTNS) -> None:
     """Setup is retried while a configured onvif component is not loaded."""
     config = make_config(onvif=True)
     vis.set_config(config)
@@ -440,7 +438,7 @@ def test_waits_for_onvif(vis: MockViseron) -> None:
 
 
 def test_ptz_is_started_with_onvif(
-    set_up: SetUp, vis: MockViseron, mocks: SimpleNamespace
+    set_up: SetUp, vis: MockTNS, mocks: SimpleNamespace
 ) -> None:
     """The PTZ controller is started when onvif is configured and loaded."""
     vis.data[ONVIF_COMPONENT] = MagicMock()
@@ -459,7 +457,7 @@ def test_ptz_is_started_with_onvif(
     ],
 )
 def test_access_to_ptz_commands(
-    set_up: SetUp, vis: MockViseron, keys: dict[str, Any], allowed: bool
+    set_up: SetUp, vis: MockTNS, keys: dict[str, Any], allowed: bool
 ) -> None:
     """PTZ commands check access against the telegram config."""
     onvif = MagicMock()
@@ -483,10 +481,10 @@ def test_paused_camera_is_not_notified(set_up: SetUp) -> None:
     notifier = set_up()
     with (
         patch(
-            "viseron.components.telegram.notifications_paused", return_value=True
+            "tns.components.telegram.notifications_paused", return_value=True
         ) as paused,
         patch(
-            "viseron.components.telegram.asyncio.run_coroutine_threadsafe"
+            "tns.components.telegram.asyncio.run_coroutine_threadsafe"
         ) as run_coroutine,
     ):
         notifier._recorder_complete_event(make_event([]))
@@ -499,7 +497,7 @@ def test_unpaused_camera_is_notified(set_up: SetUp) -> None:
     """A camera that is not paused still schedules its notification."""
     notifier = set_up()
     with patch(
-        "viseron.components.telegram.asyncio.run_coroutine_threadsafe"
+        "tns.components.telegram.asyncio.run_coroutine_threadsafe"
     ) as run_coroutine:
         notifier._recorder_complete_event(make_event([]))
 

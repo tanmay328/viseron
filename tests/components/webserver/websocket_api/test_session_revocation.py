@@ -12,7 +12,7 @@ from tornado.testing import gen_test
 from tornado.web import create_signed_value
 from tornado.websocket import WebSocketClientConnection, websocket_connect
 
-from viseron.components.webserver.const import WEBSOCKET_CONNECTIONS
+from tns.components.webserver.const import WEBSOCKET_CONNECTIONS
 
 from tests.components.webserver.common import (
     AUTH_STORAGE_DATA,

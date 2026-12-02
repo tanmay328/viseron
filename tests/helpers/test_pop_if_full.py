@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.helpers import pop_if_full
+from tns.helpers import pop_if_full
 
 
 class TestPopIfFull:
@@ -38,7 +38,7 @@ class TestPopIfFull:
         queue: Queue = Queue(maxsize=1)
         queue.put("stale")
 
-        with patch("viseron.helpers.time.sleep") as sleep_mock:
+        with patch("tns.helpers.time.sleep") as sleep_mock:
             pop_if_full(queue, "fresh")
 
         sleep_mock.assert_not_called()
@@ -49,7 +49,7 @@ class TestPopIfFull:
         queue.put_nowait.side_effect = [Full, None]
         queue.get_nowait.side_effect = Empty
 
-        with patch("viseron.helpers.time.sleep") as sleep_mock:
+        with patch("tns.helpers.time.sleep") as sleep_mock:
             pop_if_full(queue, "item")
 
         sleep_mock.assert_called_once()
@@ -61,7 +61,7 @@ class TestPopIfFull:
         queue.put_nowait.side_effect = Full
         queue.get_nowait.side_effect = Empty
 
-        with patch("viseron.helpers.time.sleep"), pytest.raises(Full):
+        with patch("tns.helpers.time.sleep"), pytest.raises(Full):
             pop_if_full(queue, "item", max_attempts=3)
 
     def test_warns_when_requested(self) -> None:

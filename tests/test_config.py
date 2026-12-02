@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from viseron.config import (
+from tns.config import (
     ComponentChange,
     ConfigDiff,
     DomainChange,
@@ -21,7 +21,7 @@ from viseron.config import (
 )
 
 if TYPE_CHECKING:
-    from viseron.viseron_types import SupportedDomains
+    from tns.tns_types import SupportedDomains
 
 
 class TestLoadSecrets:
@@ -36,7 +36,7 @@ class TestLoadSecrets:
             temp_file.write("another_secret: another_value\n")
             temp_file.flush()
 
-            with patch("viseron.config.SECRETS_PATH", temp_file.name):
+            with patch("tns.config.SECRETS_PATH", temp_file.name):
                 secrets = load_secrets()
 
             Path(temp_file.name).unlink()
@@ -48,7 +48,7 @@ class TestLoadSecrets:
 
     def test_load_secrets_file_not_found(self):
         """Test loading secrets when file doesn't exist."""
-        with patch("viseron.config.SECRETS_PATH", "/nonexistent/path/secrets.yaml"):
+        with patch("tns.config.SECRETS_PATH", "/nonexistent/path/secrets.yaml"):
             secrets = load_secrets()
 
         assert secrets is None
@@ -60,7 +60,7 @@ class TestLoadSecrets:
         ) as temp_file:
             temp_file.flush()
 
-            with patch("viseron.config.SECRETS_PATH", temp_file.name):
+            with patch("tns.config.SECRETS_PATH", temp_file.name):
                 secrets = load_secrets()
 
             Path(temp_file.name).unlink()
@@ -82,7 +82,7 @@ class TestLoadConfig:
             temp_file.write("  setting2: value2\n")
             temp_file.flush()
 
-            with patch("viseron.config.CONFIG_PATH", temp_file.name):
+            with patch("tns.config.CONFIG_PATH", temp_file.name):
                 config = load_config(create_default=False)
 
             Path(temp_file.name).unlink()
@@ -112,8 +112,8 @@ class TestLoadConfig:
             config_file.flush()
 
             with (
-                patch("viseron.config.SECRETS_PATH", secrets_file.name),
-                patch("viseron.config.CONFIG_PATH", config_file.name),
+                patch("tns.config.SECRETS_PATH", secrets_file.name),
+                patch("tns.config.CONFIG_PATH", config_file.name),
             ):
                 config = load_config(create_default=False)
 
@@ -142,8 +142,8 @@ class TestLoadConfig:
             config_file.flush()
 
             with (
-                patch("viseron.config.SECRETS_PATH", secrets_file.name),
-                patch("viseron.config.CONFIG_PATH", config_file.name),
+                patch("tns.config.SECRETS_PATH", secrets_file.name),
+                patch("tns.config.CONFIG_PATH", config_file.name),
                 pytest.raises(
                     ValueError,
                     match=r"secret nonexistent_secret does not exist in secrets.yaml",
@@ -165,8 +165,8 @@ class TestLoadConfig:
             config_file.flush()
 
             with (
-                patch("viseron.config.SECRETS_PATH", "/nonexistent/secrets.yaml"),
-                patch("viseron.config.CONFIG_PATH", config_file.name),
+                patch("tns.config.SECRETS_PATH", "/nonexistent/secrets.yaml"),
+                patch("tns.config.CONFIG_PATH", config_file.name),
                 pytest.raises(
                     ValueError,
                     match=r"!secret found in config.yaml, but no secrets.yaml exists",
@@ -183,7 +183,7 @@ class TestLoadConfig:
         ) as temp_file:
             temp_file.flush()
 
-            with patch("viseron.config.CONFIG_PATH", temp_file.name):
+            with patch("tns.config.CONFIG_PATH", temp_file.name):
                 config = load_config(create_default=False)
 
             Path(temp_file.name).unlink()
@@ -201,7 +201,7 @@ class TestLoadConfig:
             temp_file.write("  setting: value\n")
             temp_file.flush()
 
-            with patch("viseron.config.CONFIG_PATH", temp_file.name):
+            with patch("tns.config.CONFIG_PATH", temp_file.name):
                 config = load_config(create_default=False)
 
             Path(temp_file.name).unlink()
@@ -230,7 +230,7 @@ class TestLoadConfig:
             name = temp_file.name
 
         # The file must be closed before unlinking, Windows cannot unlink open files
-        with patch("viseron.config.CONFIG_PATH", name):
+        with patch("tns.config.CONFIG_PATH", name):
             config = load_config(create_default=False)
 
         Path(name).unlink()
@@ -259,7 +259,7 @@ class TestLoadConfig:
             temp_file.write("    key: value\n")
             temp_file.flush()
 
-            with patch("viseron.config.CONFIG_PATH", temp_file.name):
+            with patch("tns.config.CONFIG_PATH", temp_file.name):
                 config = load_config(create_default=False)
 
             Path(temp_file.name).unlink()

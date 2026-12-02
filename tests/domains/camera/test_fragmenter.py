@@ -12,9 +12,9 @@ from unittest.mock import MagicMock, Mock, call, patch
 import pytest
 from apscheduler.jobstores.base import JobLookupError
 
-from viseron.domains.camera import fragmenter
-from viseron.domains.camera.const import MP4BOX_PATH
-from viseron.domains.camera.fragmenter import (
+from tns.domains.camera import fragmenter
+from tns.domains.camera.const import MP4BOX_PATH
+from tns.domains.camera.fragmenter import (
     Fragment,
     Fragmenter,
     FragmenterSubProcessWorker,
@@ -22,14 +22,14 @@ from viseron.domains.camera.fragmenter import (
     get_available_timespans,
     get_skipped_segment_count,
 )
-from viseron.domains.camera.fragmenter_process import (
+from tns.domains.camera.fragmenter_process import (
     FragmenterWork,
     _extract_extinf_number,
     _extract_program_date_time,
     fragmenter_logger_names,
 )
-from viseron.helpers import utcnow
-from viseron.helpers.child_process_context import get_child_process_context
+from tns.helpers import utcnow
+from tns.helpers.child_process_context import get_child_process_context
 
 from tests.common import pickle_for_child_process
 
@@ -372,7 +372,7 @@ def test_get_available_timespans(
         for start in segment_starts
     ]
     with patch(
-        "viseron.domains.camera.fragmenter.get_time_period_fragments",
+        "tns.domains.camera.fragmenter.get_time_period_fragments",
         return_value=segments,
     ):
         assert get_available_timespans(MagicMock(), ["test"], 0) == expected
@@ -420,7 +420,7 @@ class TestFragmenterWork:
         shutil.rmtree(self.temp_segments_folder)
         shutil.rmtree(self.segments_folder)
 
-    @patch("viseron.domains.camera.fragmenter_process.sp.run")
+    @patch("tns.domains.camera.fragmenter_process.sp.run")
     def test_mp4box_command(self, mock_sp_run: Mock) -> None:
         """Test mp4box command generation."""
         mock_sp_run.return_value = MagicMock()
@@ -446,7 +446,7 @@ class TestFragmenterWork:
             check=True,
         )
 
-    @patch("viseron.domains.camera.fragmenter_process.shutil.move")
+    @patch("tns.domains.camera.fragmenter_process.shutil.move")
     def test_move_to_segments_folder_mp4box(self, mock_shutil_move: Mock) -> None:
         """Test that the files are moved to the segments folder."""
         mock_shutil_move.return_value = MagicMock()
@@ -505,7 +505,7 @@ def test_work_input(
     files = [f"{i}.m4s" for i in range(7)]
 
     with patch(
-        "viseron.domains.camera.fragmenter_process._get_mp4_files_to_fragment",
+        "tns.domains.camera.fragmenter_process._get_mp4_files_to_fragment",
         return_value=files,
     ):
         result = FragmenterWork.work_input(work, {"cmd": cmd})
@@ -519,8 +519,8 @@ def test_worker_does_not_stop_on_shutdown_signal() -> None:
     vis = MagicMock()
 
     with (
-        patch("viseron.helpers.child_process_worker.RestartableThread"),
-        patch("viseron.helpers.child_process_worker.RestartableProcess"),
+        patch("tns.helpers.child_process_worker.RestartableThread"),
+        patch("tns.helpers.child_process_worker.RestartableProcess"),
     ):
         FragmenterSubProcessWorker(
             vis, MagicMock(), MagicMock(), "/tmp/temp", "/tmp/segments", MagicMock()
@@ -536,8 +536,8 @@ def test_worker_child_state() -> None:
     camera.timelapse_folder = "/timelapse/test_camera"
     camera.temp_timelapse_folder = "/tmp/timelapse/test_camera"
     with (
-        patch("viseron.helpers.child_process_worker.RestartableThread"),
-        patch("viseron.helpers.child_process_worker.RestartableProcess"),
+        patch("tns.helpers.child_process_worker.RestartableThread"),
+        patch("tns.helpers.child_process_worker.RestartableProcess"),
     ):
         worker = FragmenterSubProcessWorker(
             MagicMock(), MagicMock(), camera, "/tmp/temp", "/segments", MagicMock()
@@ -561,7 +561,7 @@ class TestFragmenterLifecycle:
         self.camera.temp_timelapse_folder = None
         self.camera.stopped = threading.Event()
         self._worker_patcher = patch(
-            "viseron.domains.camera.fragmenter.FragmenterSubProcessWorker"
+            "tns.domains.camera.fragmenter.FragmenterSubProcessWorker"
         )
         self.mock_worker_cls = self._worker_patcher.start()
         self.mock_worker = self.mock_worker_cls.return_value
@@ -620,7 +620,7 @@ class TestFragmenterLifecycle:
         ]
 
     def test_stop_after_scheduler_removed_job(self) -> None:
-        """Viseron removes all jobs before shutdown, which must not skip the stop."""
+        """TNS removes all jobs before shutdown, which must not skip the stop."""
         self.mock_job.remove.side_effect = JobLookupError("fragment_test_camera")
         self.fragmenter.start()
 
@@ -763,9 +763,9 @@ def test_timelapse_frame_metadata_uses_segment_orig_ctime(
         patch.object(work, "_read_m3u8", return_value=m3u8),
         patch.object(work, "_read_m3u8_mp4box", return_value=m3u8),
         patch.object(work, "_mp4box_command", return_value=True),
-        patch("viseron.domains.camera.fragmenter_process.sp.run") as mock_run,
-        patch("viseron.domains.camera.fragmenter_process.shutil", order.shutil),
-        patch("viseron.domains.camera.fragmenter_process.os.remove"),
+        patch("tns.domains.camera.fragmenter_process.sp.run") as mock_run,
+        patch("tns.domains.camera.fragmenter_process.shutil", order.shutil),
+        patch("tns.domains.camera.fragmenter_process.os.remove"),
     ):
         mock_run.return_value.returncode = 0
         getattr(work, handler)(file)

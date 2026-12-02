@@ -1,4 +1,4 @@
-"""Tests for viseron.helpers.child_process_worker."""
+"""Tests for tns.helpers.child_process_worker."""
 
 from __future__ import annotations
 
@@ -13,23 +13,23 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.helpers.child_process_worker import (
+from tns.helpers.child_process_worker import (
     LOGGER,
     ChildProcessWork,
     ChildProcessWorker,
     ChildProcessWorkerConfig,
     run_child_process_worker,
 )
-from viseron.watchdog.process_watchdog import ProcessWatchDog
-from viseron.watchdog.thread_watchdog import ThreadWatchDog
+from tns.watchdog.process_watchdog import ProcessWatchDog
+from tns.watchdog.thread_watchdog import ThreadWatchDog
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 CONFIG = ChildProcessWorkerConfig(
-    name="viseron.child_process.test.process",
+    name="tns.child_process.test.process",
     sensitive_strings=("hunter2",),
     log_level=logging.INFO,
 )
@@ -57,7 +57,7 @@ class _PidWork(ChildProcessWork):
 class _Worker(ChildProcessWorker):
     """Collect the output of the child process."""
 
-    def __init__(self, vis: MockViseron) -> None:
+    def __init__(self, vis: MockTNS) -> None:
         self.results: queue.Queue[dict[str, Any]] = queue.Queue()
         super().__init__(vis, "test", _PidWork())
 
@@ -69,7 +69,7 @@ class _Worker(ChildProcessWorker):
 class _LegacyWorker(ChildProcessWorker):
     """Worker that performs the work itself instead of handing over a work."""
 
-    def __init__(self, vis: MockViseron) -> None:
+    def __init__(self, vis: MockTNS) -> None:
         self.results: queue.Queue[dict[str, Any]] = queue.Queue()
         self._initialized_in: int | None = None
         super().__init__(vis, "legacy_test")
@@ -99,7 +99,7 @@ class _LegacyWorker(ChildProcessWorker):
     ],
 )
 def fixture_worker(
-    request: pytest.FixtureRequest, vis: MockViseron
+    request: pytest.FixtureRequest, vis: MockTNS
 ) -> Iterator[_Worker | _LegacyWorker]:
     """Return a started worker, stopping it afterwards."""
     registered_processes = ProcessWatchDog.registered_items[:]
@@ -129,7 +129,7 @@ def test_run_child_process_worker_output_queue() -> None:
     work = _PidWork()
 
     with ExitStack() as stack:
-        module = "viseron.helpers.child_process_worker"
+        module = "tns.helpers.child_process_worker"
         stack.enter_context(patch(f"{module}.remove_shm_from_resource_tracker"))
         stack.enter_context(patch(f"{module}.setproctitle"))
         stack.enter_context(patch(f"{module}.enable_child_logging"))
@@ -191,7 +191,7 @@ def test_restarted_child_gets_new_queues(worker: _Worker | _LegacyWorker) -> Non
     assert after["pid"] != before["pid"]
 
 
-def test_work_and_mp_context_are_mutually_exclusive(vis: MockViseron) -> None:
+def test_work_and_mp_context_are_mutually_exclusive(vis: MockTNS) -> None:
     """The child process context of a worker with work can't be overridden."""
     with pytest.raises(ValueError, match="mp_context"):
         ChildProcessWorker.__init__(
@@ -224,7 +224,7 @@ class _WorkerWithWorkAndWorkInput(_Worker):
     ],
 )
 def test_worker_needs_exactly_one_work_input(
-    vis: MockViseron, create_worker: Callable[[MockViseron], ChildProcessWorker]
+    vis: MockTNS, create_worker: Callable[[MockTNS], ChildProcessWorker]
 ) -> None:
     """Without work_input every item fails, and with two one is silently ignored."""
     with pytest.raises(TypeError, match="work_input"):

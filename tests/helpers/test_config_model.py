@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from pydantic import Field, ValidationError
 
-from viseron.helpers.config_model import (
+from tns.helpers.config_model import (
     ComponentRoot,
     ConfigModel,
     LegacyConfigAccessWarning,
@@ -21,7 +21,7 @@ from viseron.helpers.config_model import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-IGNORE_LEGACY_ACCESS = "ignore::viseron.helpers.config_model.LegacyConfigAccessWarning"
+IGNORE_LEGACY_ACCESS = "ignore::tns.helpers.config_model.LegacyConfigAccessWarning"
 
 
 class Thumbnail(ConfigModel):

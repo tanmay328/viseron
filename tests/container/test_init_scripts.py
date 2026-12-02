@@ -11,10 +11,10 @@ if TYPE_CHECKING:
     import testinfra
 
 ENV_FILES = (
-    "VISERON_CONFIG_DIR",
-    "VISERON_OPENCL_SUPPORTED",
-    "VISERON_VAAPI_SUPPORTED",
-    "VISERON_CUDA_SUPPORTED",
+    "TNS_CONFIG_DIR",
+    "TNS_OPENCL_SUPPORTED",
+    "TNS_VAAPI_SUPPORTED",
+    "TNS_CUDA_SUPPORTED",
     "XDG_RUNTIME_DIR",
     "XDG_CURRENT_DESKTOP",
 )
@@ -30,9 +30,9 @@ def test_environment_files_populated(host: testinfra.host.Host, env_var: str) ->
     assert content, f"{path} is empty"
 
 
-def test_viseron_config_dir_value(host: testinfra.host.Host) -> None:
-    """``VISERON_CONFIG_DIR`` should be ``/config`` for the smoke run."""
-    file_ = host.file("/var/run/environment/VISERON_CONFIG_DIR")
+def test_tns_config_dir_value(host: testinfra.host.Host) -> None:
+    """``TNS_CONFIG_DIR`` should be ``/config`` for the smoke run."""
+    file_ = host.file("/var/run/environment/TNS_CONFIG_DIR")
     assert file_.exists
     assert file_.content_string.strip() == "/config"
 
@@ -40,9 +40,9 @@ def test_viseron_config_dir_value(host: testinfra.host.Host) -> None:
 @pytest.mark.parametrize(
     "env_var",
     [
-        "VISERON_OPENCL_SUPPORTED",
-        "VISERON_VAAPI_SUPPORTED",
-        "VISERON_CUDA_SUPPORTED",
+        "TNS_OPENCL_SUPPORTED",
+        "TNS_VAAPI_SUPPORTED",
+        "TNS_CUDA_SUPPORTED",
     ],
 )
 def test_capability_env_files_are_boolean(
@@ -90,7 +90,7 @@ def test_gstreamer_inspect_runs(host: testinfra.host.Host) -> None:
 
 def test_boot_logs_confirm_chown_enabled_by_default(boot_logs: str) -> None:
     """Boot logs should confirm volume path chown is enabled by default."""
-    assert "VISERON_DISABLE_CHOWN is not enabled" in boot_logs, (
+    assert "TNS_DISABLE_CHOWN is not enabled" in boot_logs, (
         "Expected a log line confirming volume path chown is enabled by default. "
         f"First 2KB:\n{boot_logs[:2048]}"
     )

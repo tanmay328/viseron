@@ -14,7 +14,7 @@ from unittest.mock import PropertyMock, patch
 from tornado.httpclient import HTTPResponse
 from tornado.web import create_signed_value
 
-from viseron.components.webserver.auth import (
+from tns.components.webserver.auth import (
     REFRESH_TOKEN_REUSE_GRACE,
     LastAdminUserError,
     Role,
@@ -134,14 +134,14 @@ class TestAuthAPIHandler(TestAppBaseAuth):
         stack = ExitStack()
         stack.enter_context(
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=user,
             )
         )
         stack.enter_context(
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                 return_value=True,
             )
         )
@@ -461,7 +461,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
             + REFRESH_TOKEN_REUSE_GRACE
             + timedelta(seconds=1)
         )
-        with patch("viseron.components.webserver.auth.utcnow", return_value=future):
+        with patch("tns.components.webserver.auth.utcnow", return_value=future):
             replay = self._replay_with_original_cookie()
 
         assert replay.code == 400
@@ -571,7 +571,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
         # patch the json_body property to return an invalid grant type to
         # test the error handling in the handler
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler.json_body",
+            "tns.components.webserver.api.handlers.BaseAPIHandler.json_body",
             new_callable=PropertyMock,
             return_value={"grant_type": "invalid"},
         ):
@@ -634,7 +634,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_token_invalid_refresh_token_user(self):
         """Test getting a token with an invalid refresh token user."""
         with patch(
-            "viseron.components.webserver.auth.Auth.get_user",
+            "tns.components.webserver.auth.Auth.get_user",
             return_value=None,
         ):
             response = self.fetch_with_auth(
@@ -656,7 +656,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_token_invalid_user(self):
         """Test getting a token with an invalid user."""
         with patch(
-            "viseron.components.webserver.auth.Auth.get_user",
+            "tns.components.webserver.auth.Auth.get_user",
             return_value=None,
         ):
             response = self.fetch_with_auth(
@@ -677,7 +677,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
 
     def test_auth_delete(self):
         """Test deleting a user."""
-        with patch("viseron.components.webserver.auth.Auth.delete_user"):
+        with patch("tns.components.webserver.auth.Auth.delete_user"):
             response = self.fetch_with_auth(
                 "/api/v1/auth/user/123456789",
                 method="DELETE",
@@ -700,7 +700,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_delete_nonexistent_user(self):
         """Test deleting a nonexistent user."""
         with patch(
-            "viseron.components.webserver.auth.Auth.delete_user",
+            "tns.components.webserver.auth.Auth.delete_user",
             side_effect=UserDoesNotExistError(
                 "User with ID nonexistent_id does not exist"
             ),
@@ -719,11 +719,11 @@ class TestAuthAPIHandler(TestAppBaseAuth):
         """Test deleting the last admin user."""
         with (
             patch(
-                "viseron.components.webserver.auth.Auth.delete_user",
+                "tns.components.webserver.auth.Auth.delete_user",
                 side_effect=LastAdminUserError("Cannot delete the last admin user"),
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=User(
                     name="Test",
@@ -733,7 +733,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
                 ),
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                 return_value=True,
             ),
         ):
@@ -785,7 +785,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_admin_change_password(self):
         """Test changing a user's password as an admin."""
         with patch(
-            "viseron.components.webserver.auth.Auth.change_password"
+            "tns.components.webserver.auth.Auth.change_password"
         ) as mock_change_password:
             mock_change_password.return_value = None
             response = self.fetch_with_auth(
@@ -800,7 +800,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
         """Test changing a user's password when not an admin."""
         with (
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=User(
                     name="Test",
@@ -810,7 +810,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
                 ),
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                 return_value=True,
             ),
         ):
@@ -828,7 +828,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_change_password_nonexistent_user(self):
         """Test changing the password of a nonexistent user."""
         with patch(
-            "viseron.components.webserver.auth.Auth.change_password",
+            "tns.components.webserver.auth.Auth.change_password",
             side_effect=UserDoesNotExistError(
                 "User with ID nonexistent_id does not exist"
             ),
@@ -847,7 +847,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_update_user(self):
         """Test updating a user's details."""
         with patch(
-            "viseron.components.webserver.auth.Auth.update_user"
+            "tns.components.webserver.auth.Auth.update_user"
         ) as mock_update_user:
             mock_update_user.return_value = None
             response = self.fetch_with_auth(
@@ -868,7 +868,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_update_user_nonexistent(self):
         """Test updating a nonexistent user."""
         with patch(
-            "viseron.components.webserver.auth.Auth.update_user",
+            "tns.components.webserver.auth.Auth.update_user",
             side_effect=UserDoesNotExistError(
                 "User with ID nonexistent_id does not exist"
             ),
@@ -894,7 +894,7 @@ class TestAuthAPIHandler(TestAppBaseAuth):
     def test_auth_update_user_duplicate_username(self):
         """Test updating a user with a duplicate username."""
         with patch(
-            "viseron.components.webserver.auth.Auth.update_user",
+            "tns.components.webserver.auth.Auth.update_user",
             side_effect=UserExistsError("Username test1 is already taken"),
         ):
             response = self.fetch_with_auth(

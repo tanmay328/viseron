@@ -7,9 +7,9 @@ from unittest.mock import PropertyMock, patch
 import tornado.web
 import voluptuous as vol
 
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role, User
-from viseron.components.webserver.rate_limit import RateLimiter
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role, User
+from tns.components.webserver.rate_limit import RateLimiter
 
 from tests.common import MockCamera
 from tests.components.webserver.common import TestAppBaseAuth
@@ -167,11 +167,11 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         """Test endpoint with overridden requires_role setting."""
         with (
             patch(
-                "viseron.components.webserver.api.handlers.BaseAPIHandler.validate_auth_header",  # pylint: disable=line-too-long
+                "tns.components.webserver.api.handlers.BaseAPIHandler.validate_auth_header",  # pylint: disable=line-too-long
                 return_value=True,
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=User(
                     name="Test",
@@ -192,11 +192,11 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         """Test endpoint with default requires_role setting."""
         with (
             patch(
-                "viseron.components.webserver.api.handlers.BaseAPIHandler.validate_auth_header",  # pylint: disable=line-too-long
+                "tns.components.webserver.api.handlers.BaseAPIHandler.validate_auth_header",  # pylint: disable=line-too-long
                 return_value=True,
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=User(
                     name="Test",
@@ -271,7 +271,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         """Test endpoint with requires_camera_token setting."""
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch_with_auth(
@@ -287,7 +287,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         """Test endpoint with requires_camera_token setting using cookie based auth."""
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch_with_auth(
@@ -303,7 +303,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         """Test endpoint with requires_camera_token setting."""
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch_with_auth(
@@ -394,7 +394,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         _user, raw_token = self._create_pat("header", assigned_cameras=None)
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch(
@@ -412,7 +412,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         _user, raw_token = self._create_pat("query", assigned_cameras=None)
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch(
@@ -428,7 +428,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         )
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch(
@@ -445,7 +445,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         )
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch(
@@ -461,7 +461,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         self.webserver.auth.users[user.id].enabled = False
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch(
@@ -475,7 +475,7 @@ class TestBaseAPIHandler(TestAppBaseAuth):
         """A syntactically-PAT-looking but unknown token is rejected."""
         mocked_camera = MockCamera(identifier="test_camera_identifier")
         with patch(
-            "viseron.components.webserver.api.handlers.BaseAPIHandler._get_camera",
+            "tns.components.webserver.api.handlers.BaseAPIHandler._get_camera",
             return_value=mocked_camera,
         ):
             response = self.fetch(

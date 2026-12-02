@@ -6,14 +6,14 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from viseron.helpers.entity import Entity
+from tns.helpers.entity import Entity
 
 from tests.common import MockComponent
 
 if TYPE_CHECKING:
-    from viseron.viseron_types import SupportedDomains
+    from tns.tns_types import SupportedDomains
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 class MockEntity(Entity):
@@ -21,7 +21,7 @@ class MockEntity(Entity):
 
     domain = "binary_sensor"
 
-    def __init__(self, vis: MockViseron, name: str) -> None:
+    def __init__(self, vis: MockTNS, name: str) -> None:
         super().__init__(vis)
         self.name = name
 
@@ -31,7 +31,7 @@ class TestGetEntityIdentifier:
 
     @staticmethod
     def _add(
-        vis: MockViseron,
+        vis: MockTNS,
         name: str,
         domain: SupportedDomains | None = None,
         identifier: str | None = None,
@@ -45,7 +45,7 @@ class TestGetEntityIdentifier:
         return vis.states.add_entity(component, MockEntity(vis, name))
 
     def test_returns_the_identifier_the_entity_was_registered_under(
-        self, vis: MockViseron
+        self, vis: MockTNS
     ) -> None:
         """The registration identifier is what ties an entity to a camera."""
         entity = self._add(vis, "cam_a face", "face_recognition", "cam_a")
@@ -53,18 +53,18 @@ class TestGetEntityIdentifier:
         assert vis.states.get_entity_identifier(entity.entity_id) == "cam_a"
 
     def test_returns_none_for_an_entity_registered_without_identifier(
-        self, vis: MockViseron
+        self, vis: MockTNS
     ) -> None:
         """Entities not scoped to a domain identifier have no owner."""
         entity = self._add(vis, "cpu load")
 
         assert vis.states.get_entity_identifier(entity.entity_id) is None
 
-    def test_returns_none_for_an_unknown_entity(self, vis: MockViseron) -> None:
+    def test_returns_none_for_an_unknown_entity(self, vis: MockTNS) -> None:
         """Unregistered entity ids resolve to no owner."""
         assert vis.states.get_entity_identifier("binary_sensor.nonexistent") is None
 
-    def test_returns_none_once_the_entity_is_unloaded(self, vis: MockViseron) -> None:
+    def test_returns_none_once_the_entity_is_unloaded(self, vis: MockTNS) -> None:
         """Unloading an entity forgets its owner."""
         entity = self._add(vis, "cam_a face", "face_recognition", "cam_a")
 
@@ -76,7 +76,7 @@ class TestGetEntityIdentifier:
 class TestUnloadEntity:
     """Tests for States.unload_entity."""
 
-    def test_removes_entity_from_the_owner_registry(self, vis: MockViseron) -> None:
+    def test_removes_entity_from_the_owner_registry(self, vis: MockTNS) -> None:
         """The owner registry must not keep unloaded entities around."""
         component = MockComponent(vis, "test_comp")
         entity = vis.states.add_entity(
@@ -94,7 +94,7 @@ class TestUnloadEntity:
         assert identifiers["cam_a"] == []
 
     def test_removes_undomained_entity_from_the_owner_registry(
-        self, vis: MockViseron
+        self, vis: MockTNS
     ) -> None:
         """Entities registered without a domain are removed as well."""
         component = MockComponent(vis, "test_comp")
@@ -108,7 +108,7 @@ class TestUnloadEntity:
 class TestAddEntityOwnership:
     """Tests for the domain/identifier pairing in States.add_entity."""
 
-    def test_rejects_a_domain_without_an_identifier(self, vis: MockViseron) -> None:
+    def test_rejects_a_domain_without_an_identifier(self, vis: MockTNS) -> None:
         """A domain without an identifier would be unowned and unloadable."""
         component = MockComponent(vis, "test_comp")
 
@@ -119,7 +119,7 @@ class TestAddEntityOwnership:
                 "face_recognition",  # type: ignore[call-overload]
             )
 
-    def test_rejects_an_identifier_without_a_domain(self, vis: MockViseron) -> None:
+    def test_rejects_an_identifier_without_a_domain(self, vis: MockTNS) -> None:
         """An identifier without a domain has nothing to scope it to."""
         component = MockComponent(vis, "test_comp")
 
@@ -130,7 +130,7 @@ class TestAddEntityOwnership:
                 identifier="cam_a",  # type: ignore[call-overload]
             )
 
-    def test_rejected_entity_is_not_registered(self, vis: MockViseron) -> None:
+    def test_rejected_entity_is_not_registered(self, vis: MockTNS) -> None:
         """The registry must not be left holding a half-registered entity."""
         component = MockComponent(vis, "test_comp")
 

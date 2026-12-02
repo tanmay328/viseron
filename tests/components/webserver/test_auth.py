@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-from viseron.components.webserver.auth import (
+from tns.components.webserver.auth import (
     MAX_ACCESS_TOKENS_PER_USER,
     REFRESH_TOKEN_REUSE_GRACE,
     AccessTokenLimitExceededError,
@@ -30,14 +30,14 @@ from viseron.components.webserver.auth import (
     UserExistsError,
     token_response,
 )
-from viseron.components.webserver.config import AuthConfig, SessionExpiry
+from tns.components.webserver.config import AuthConfig, SessionExpiry
 
 from tests.common import patch_storage_path
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 AUTH_CONFIG = AuthConfig()
 
@@ -45,7 +45,7 @@ AUTH_CONFIG = AuthConfig()
 class TestAuth:
     """Auth tests."""
 
-    def setup_method(self, vis: Viseron):
+    def setup_method(self, vis: TNS):
         """Set up tests."""
         self._storage_stack = ExitStack()
         self._storage_stack.enter_context(patch_storage_path())
@@ -70,7 +70,7 @@ class TestAuth:
         user2 = self.auth.add_user("Test2", "Test2", "test", Role.WRITE)
         assert user2.role == Role.WRITE
 
-    def test_user_load_save_round_trip(self, vis: MockViseron):
+    def test_user_load_save_round_trip(self, vis: MockTNS):
         """Test that the password hash survives a save-and-reload cycle."""
         user = self.auth.add_user("Test", "test", "test", Role.ADMIN)
 
@@ -526,7 +526,7 @@ class TestAuth:
             + REFRESH_TOKEN_REUSE_GRACE
             + timedelta(seconds=1)
         )
-        with patch("viseron.components.webserver.auth.utcnow", return_value=future):
+        with patch("tns.components.webserver.auth.utcnow", return_value=future):
             assert not self.auth.is_recent_refresh_token_reuse(old_token, "test_client")
 
         # The expired entry is purged on lookup.
@@ -597,7 +597,7 @@ class TestAuth:
             user.id, "client_b", "normal", timedelta(seconds=3600)
         )
         old_second_token = second.token
-        with patch("viseron.components.webserver.auth.utcnow", return_value=future):
+        with patch("tns.components.webserver.auth.utcnow", return_value=future):
             assert self.auth.rotate_refresh_token(second) is not None
 
         # First entry is purged; second remains.
@@ -669,7 +669,7 @@ class TestAuth:
         self.auth.refresh_tokens.pop(refresh_token.id)
         assert self.auth.validate_access_token(access_token) is None
 
-    def test_load(self, vis: MockViseron):
+    def test_load(self, vis: MockTNS):
         """Test loading storage."""
         user = self.auth.add_user("Test", "test", "test", Role.ADMIN)
         user2 = self.auth.add_user("Test2", "test2", "test", Role.ADMIN)
@@ -733,7 +733,7 @@ class TestAuth:
     )
     def test_session_expiry(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         session_expiry: SessionExpiry | None,
         expected: timedelta | None,
     ):
@@ -757,7 +757,7 @@ class TestAuth:
 class TestAccessToken:
     """Tests for personal access token (PAT) management."""
 
-    def setup_method(self, vis: Viseron):
+    def setup_method(self, vis: TNS):
         """Set up tests."""
         self._storage_stack = ExitStack()
         self._storage_stack.enter_context(patch_storage_path())
@@ -867,7 +867,7 @@ class TestAccessToken:
         )
         assert self.auth.validate_access_token_pat(raw_token) is None
 
-    def test_access_token_load_save_round_trip(self, vis: MockViseron):
+    def test_access_token_load_save_round_trip(self, vis: MockTNS):
         """Test that PATs survive a save-and-reload cycle."""
         user = self.auth.add_user("Test", "test", "test", Role.ADMIN)
         _pat, raw_token = self.auth.create_access_token(user.id, "Persistent")

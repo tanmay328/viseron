@@ -9,7 +9,7 @@ import threading
 from tornado.testing import gen_test
 from tornado.websocket import websocket_connect
 
-from viseron.components.webserver.const import WEBSOCKET_CONNECTIONS
+from tns.components.webserver.const import WEBSOCKET_CONNECTIONS
 
 from tests.components.webserver.common import TestAppBaseNoAuth
 

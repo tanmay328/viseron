@@ -1,10 +1,10 @@
-"""Tests for viseron.helpers.child_process_context."""
+"""Tests for tns.helpers.child_process_context."""
 
 from __future__ import annotations
 
 import os
 
-from viseron.helpers.child_process_context import (
+from tns.helpers.child_process_context import (
     CHILD_PROCESS_START_METHOD,
     get_child_process_context,
 )

@@ -15,10 +15,10 @@ PYTHON_IMPORTS = (
     "numpy",
     "sqlalchemy",
     "alembic",
-    "viseron",
-    "viseron.components",
-    "viseron.components.webserver",
-    "viseron.components.storage",
+    "tns",
+    "tns.components",
+    "tns.components.webserver",
+    "tns.components.storage",
     "tornado",
     "pydantic",
     "voluptuous",
@@ -74,13 +74,13 @@ def test_cv2_built_without_ffmpeg(image_host: testinfra.host.Host) -> None:
     )
 
 
-def test_viseron_metadata(image_host: testinfra.host.Host) -> None:
-    """``viseron`` must expose its version and basic component module."""
+def test_tns_metadata(image_host: testinfra.host.Host) -> None:
+    """``tns`` must expose its version and basic component module."""
     cmd = image_host.run(
         'python3 -c "'
-        "import json, viseron; "
-        "print(json.dumps({'version': getattr(viseron, '__version__', None), "
-        "'has_components': hasattr(viseron, 'components')}))\""
+        "import json, tns; "
+        "print(json.dumps({'version': getattr(tns, '__version__', None), "
+        "'has_components': hasattr(tns, 'components')}))\""
     )
     assert cmd.rc == 0, cmd.stderr
     payload = json.loads(cmd.stdout.strip())

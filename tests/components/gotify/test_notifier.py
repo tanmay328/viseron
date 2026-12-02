@@ -7,11 +7,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.components.gotify import CONFIG_SCHEMA, GotifyEventNotifier
-from viseron.components.gotify.const import COMPONENT
-from viseron.domains.camera.recorder import EventRecorderData
-from viseron.events import Event
-from viseron.helpers.config_validation import validate_config
+from tns.components.gotify import CONFIG_SCHEMA, GotifyEventNotifier
+from tns.components.gotify.const import COMPONENT
+from tns.domains.camera.recorder import EventRecorderData
+from tns.events import Event
+from tns.helpers.config_validation import validate_config
 
 CAMERA_ID = "test_camera"
 
@@ -41,7 +41,7 @@ def fixture_notifier() -> Iterator[GotifyEventNotifier]:
             }
         },
     ).gotify
-    with patch("viseron.components.gotify.RestartableThread"):
+    with patch("tns.components.gotify.RestartableThread"):
         notifier = GotifyEventNotifier(MagicMock(), config)
     yield notifier
     notifier._loop.close()
@@ -54,10 +54,10 @@ class TestNotificationsPaused:
         """No notification is scheduled for a paused camera."""
         with (
             patch(
-                "viseron.components.gotify.notifications_paused", return_value=True
+                "tns.components.gotify.notifications_paused", return_value=True
             ) as paused,
             patch(
-                "viseron.components.gotify.asyncio.run_coroutine_threadsafe"
+                "tns.components.gotify.asyncio.run_coroutine_threadsafe"
             ) as run_coroutine,
         ):
             notifier._recording_start_event_handler(make_event())
@@ -70,9 +70,9 @@ class TestNotificationsPaused:
     ) -> None:
         """A camera that is not paused still schedules its notification."""
         with (
-            patch("viseron.components.gotify.notifications_paused", return_value=False),
+            patch("tns.components.gotify.notifications_paused", return_value=False),
             patch(
-                "viseron.components.gotify.asyncio.run_coroutine_threadsafe"
+                "tns.components.gotify.asyncio.run_coroutine_threadsafe"
             ) as run_coroutine,
         ):
             notifier._recording_start_event_handler(make_event())

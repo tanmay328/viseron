@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import numpy as np
 import pytest
 
-from viseron import helpers
+from tns import helpers
 
 
 @pytest.mark.parametrize(

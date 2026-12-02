@@ -6,7 +6,7 @@ import asyncio
 import json
 from typing import TYPE_CHECKING
 
-from viseron.components.webserver.auth import Role
+from tns.components.webserver.auth import Role
 
 from tests.components.webserver.common import CLIENT_ID, TestAppBaseAuth
 

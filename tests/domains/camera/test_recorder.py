@@ -12,10 +12,10 @@ import pytest
 from sqlalchemy import insert
 from sqlalchemy.orm import Session
 
-from viseron.components.storage.models import Files, Recordings, TriggerTypes
-from viseron.domains.camera import AbstractCamera
-from viseron.domains.camera.const import CONFIG_CREATE_EVENT_CLIP, CONFIG_RECORDER
-from viseron.domains.camera.recorder import (
+from tns.components.storage.models import Files, Recordings, TriggerTypes
+from tns.domains.camera import AbstractCamera
+from tns.domains.camera.const import CONFIG_CREATE_EVENT_CLIP, CONFIG_RECORDER
+from tns.domains.camera.recorder import (
     AbstractRecorder,
     RecorderBase,
     Recording,
@@ -26,7 +26,7 @@ from viseron.domains.camera.recorder import (
 from tests.common import MockCamera
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 
 @pytest.fixture(scope="function")
@@ -216,11 +216,11 @@ class Recorder(RecorderBase):
 class TestRecorderBase:
     """Test the RecorderBase class."""
 
-    @patch("viseron.domains.camera.recorder.delete_recordings")
+    @patch("tns.domains.camera.recorder.delete_recordings")
     def test_delete_recording(
         self,
         mock_delete_recording: Mock,
-        vis: Viseron,
+        vis: TNS,
     ):
         """Test delete_recording."""
         mock_delete_recording.return_value = []
@@ -261,7 +261,7 @@ class TestRecorderBase:
 class ConcreteTestRecorder(AbstractRecorder):
     """Test recorder class that implements abstract methods."""
 
-    def __init__(self, vis: Viseron, config, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, config, camera: AbstractCamera) -> None:
         super().__init__(vis, "test", config, camera)
 
     def _start(self, recording, shared_frame, objects_in_fov) -> None:
@@ -344,7 +344,7 @@ def fixture_add_segment_to_session(
 
 
 @pytest.fixture(name="recorder")
-def fixture_patched_recorder(vis: Viseron):
+def fixture_patched_recorder(vis: TNS):
     """Fixture to create a test recorder with mocked vis.add_entity."""
     with patch.object(vis, "add_entity") as mock_add_entity:
         config = MagicMock()
@@ -440,14 +440,14 @@ class TestAbstractRecorder:
             pytest.param(
                 True,
                 [],
-                [call("Skipping event clip creation since Viseron is shutting down")],
+                [call("Skipping event clip creation since TNS is shutting down")],
                 id="shutting_down",
             ),
         ],
     )
     def test_stop_event_clip_thread(
         self,
-        vis: Viseron,
+        vis: TNS,
         recorder: ConcreteTestRecorder,
         create_recording: Callable[..., Recording],
         shutting_down: bool,
@@ -464,7 +464,7 @@ class TestAbstractRecorder:
             patch.object(recorder._storage, "get_session"),
             patch.object(vis, "shutdown_event") as shutdown_event,
             patch(
-                "viseron.domains.camera.recorder.RestartableThread"
+                "tns.domains.camera.recorder.RestartableThread"
             ) as restartable_thread,
         ):
             shutdown_event.is_set.return_value = shutting_down
@@ -513,7 +513,7 @@ class TestAbstractRecorder:
         with (
             patch.object(recorder._storage, "get_session") as mock_get_session,
             patch("shutil.move") as _,
-            patch("viseron.domains.camera.recorder.sleep"),
+            patch("tns.domains.camera.recorder.sleep"),
         ):
             mock_get_session.return_value = get_db_session()
 

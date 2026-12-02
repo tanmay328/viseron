@@ -10,8 +10,8 @@ import pytest
 import voluptuous as vol
 from ruamel.yaml import YAML
 
-from viseron.components.go2rtc import CONFIG_SCHEMA, setup
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
+from tns.components.go2rtc import CONFIG_SCHEMA, setup
+from tns.helpers.config_validation import ConfigValidationError, validate_config
 
 
 @pytest.mark.parametrize(
@@ -63,8 +63,8 @@ def test_setup_writes_yaml(tmp_path: Path, options: dict[str, Any]) -> None:
     target = tmp_path / "go2rtc.yaml"
     vis = Mock(data={})
     with (
-        patch("viseron.components.go2rtc.GO2RTC_CONFIG", str(target)),
-        patch("viseron.components.go2rtc.Go2RTC.restart") as restart,
+        patch("tns.components.go2rtc.GO2RTC_CONFIG", str(target)),
+        patch("tns.components.go2rtc.Go2RTC.restart") as restart,
     ):
         assert setup(vis, validate_config(CONFIG_SCHEMA, {"go2rtc": options}))
     assert YAML().load(target) == options

@@ -10,8 +10,8 @@ import pytest
 import voluptuous as vol
 from pydantic_core import PydanticCustomError
 
-from viseron.components.storage import CONFIG_SCHEMA
-from viseron.components.storage.config import (
+from tns.components.storage import CONFIG_SCHEMA
+from tns.components.storage.config import (
     MaxAge,
     MaxSize,
     SnapshotsConfig,
@@ -20,8 +20,8 @@ from viseron.components.storage.config import (
     _check_path_exists,
     validate_tiers,
 )
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers.config_validation import ConfigValidationError, validate_config
+from tns.helpers.validators import UNDEFINED
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -262,7 +262,7 @@ REJECTED = [
 def fixture_paths_exist() -> Iterator[Mock]:
     """Make every tier path exist."""
     with patch(
-        "viseron.components.storage.config.os.path.exists", return_value=True
+        "tns.components.storage.config.os.path.exists", return_value=True
     ) as mock_exists:
         yield mock_exists
 
@@ -490,9 +490,9 @@ def test_tier_rules_allow(config: dict[str, Any]) -> None:
         "/tmp//",
         "/tmp/./",
         "/tmp/../tmp",
-        "/tmp/viseron",
-        "/tmp/viseron/",
-        "/tmp/viseron//",
+        "/tmp/tns",
+        "/tmp/tns/",
+        "/tmp/tns//",
     ],
 )
 def test_reserved_path(path: str) -> None:

@@ -5,7 +5,7 @@ from queue import Empty, Queue
 
 import pytest
 
-from viseron.components.storage.storage_subprocess import (
+from tns.components.storage.storage_subprocess import (
     DataItem,
     DedupCheckQueue,
 )

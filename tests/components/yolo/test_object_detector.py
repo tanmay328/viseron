@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 from pytest import MonkeyPatch
 
-import viseron.components.yolo.object_detector as od
-from viseron.domains.camera.shared_frames import SharedFrame
-from viseron.domains.object_detector import AbstractObjectDetector
-from viseron.domains.object_detector.detected_object import DetectedObject
+import tns.components.yolo.object_detector as od
+from tns.domains.camera.shared_frames import SharedFrame
+from tns.domains.object_detector import AbstractObjectDetector
+from tns.domains.object_detector.detected_object import DetectedObject
 
 from tests.common import MockCamera, MockComponent
 from tests.components.yolo.common import (
@@ -21,7 +21,7 @@ from tests.components.yolo.common import (
     ErrYOLO,
     FakeYOLO,
 )
-from tests.conftest import MockViseron
+from tests.conftest import MockTNS
 
 # For testing we are accessing protected members
 # pylint: disable=protected-access
@@ -52,7 +52,7 @@ def patch_yolo(monkeypatch: MonkeyPatch) -> None:
     # Patch AbstractObjectDetector.__init__ to avoid heavy initialization
     def fake_init(
         self: AbstractObjectDetector,
-        vis: MockViseron,
+        vis: MockTNS,
         component: str,
         config: dict[Any, Any],
         camera_identifier: str,
@@ -66,7 +66,7 @@ def patch_yolo(monkeypatch: MonkeyPatch) -> None:
         # Register the object detector domain to avoid registry errors
         vis._domain_registry.register(
             component_name=component,
-            component_path=f"viseron.components.{component}",
+            component_path=f"tns.components.{component}",
             domain="object_detector",
             identifier=camera_identifier,
             config=config,
@@ -101,14 +101,14 @@ def detector_config(tmp_path: Path) -> dict[str, dict[str, Any]]:
 @pytest.fixture
 def detector(
     patch_yolo: None,  # pylint: disable=unused-argument # noqa: ARG001
-    vis: MockViseron,
+    vis: MockTNS,
     detector_config: dict[str, dict[str, Any]],
 ) -> od.ObjectDetector:
     """Provide a configured ObjectDetector instance.
 
     Args:
         patch_yolo: Fixture that patches YOLO dependencies
-        vis: MockViseron instance
+        vis: MockTNS instance
         detector_config: Configuration dictionary
 
     Returns:

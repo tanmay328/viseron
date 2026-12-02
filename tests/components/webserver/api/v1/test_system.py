@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from unittest.mock import PropertyMock, patch
 
-from viseron.components.webserver.auth import Role, User
+from tns.components.webserver.auth import Role, User
 
 from tests.components.webserver.common import TestAppBaseAuth
 
@@ -16,7 +16,7 @@ class TestSystemApiHandler(TestAppBaseAuth):
     def test_get_dispatched_events_admin(self):
         """Test getting dispatched events as admin."""
         with patch(
-            "viseron.Viseron.dispatched_events",
+            "tns.TNS.dispatched_events",
             new_callable=PropertyMock,
             return_value=["event1", "event2"],
         ):
@@ -29,7 +29,7 @@ class TestSystemApiHandler(TestAppBaseAuth):
         """Test getting dispatched events as non-admin."""
         with (
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=User(
                     name="Test",
@@ -39,7 +39,7 @@ class TestSystemApiHandler(TestAppBaseAuth):
                 ),
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                 return_value=True,
             ),
         ):

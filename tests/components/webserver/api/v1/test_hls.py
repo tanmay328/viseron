@@ -13,17 +13,17 @@ from unittest.mock import MagicMock, patch
 import pytest
 from sqlalchemy import delete, func, insert, select, update
 
-from viseron.components.storage.models import Files, Recordings
-from viseron.components.webserver.api.v1.hls import (
+from tns.components.storage.models import Files, Recordings
+from tns.components.webserver.api.v1.hls import (
     HlsAPIHandler,
     _get_init_file,
     count_files_removed,
     update_hls_client,
 )
-from viseron.domains.camera import AbstractCamera
-from viseron.domains.camera.const import CONFIG_LOOKBACK, CONFIG_RECORDER
-from viseron.domains.camera.fragmenter import Fragment
-from viseron.helpers import utcnow
+from tns.domains.camera import AbstractCamera
+from tns.domains.camera.const import CONFIG_LOOKBACK, CONFIG_RECORDER
+from tns.domains.camera.fragmenter import Fragment
+from tns.helpers import utcnow
 
 from tests.common import BaseTestWithRecordings, MockCamera
 from tests.components.webserver.common import TestAppBaseNoAuth
@@ -44,20 +44,20 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=self._get_db_session(),
             ),
             patch(
-                "viseron.components.webserver.api.v1.hls._get_init_file",
+                "tns.components.webserver.api.v1.hls._get_init_file",
                 return_value="/test/init.mp4",
             ),
         ):
@@ -74,20 +74,20 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=self._get_db_session(),
             ),
             patch(
-                "viseron.components.webserver.api.v1.hls._get_init_file",
+                "tns.components.webserver.api.v1.hls._get_init_file",
                 return_value="/test/init.mp4",
             ),
         ):
@@ -141,24 +141,24 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=self._get_db_session(),
             ),
             patch(
-                "viseron.components.webserver.api.v1.hls._get_init_file",
+                "tns.components.webserver.api.v1.hls._get_init_file",
                 return_value="/test/init.mp4",
             ),
             patch(
-                "viseron.components.storage.queries.utcnow",
+                "tns.components.storage.queries.utcnow",
                 return_value=self._now + datetime.timedelta(seconds=3600),
             ),
         ):
@@ -188,24 +188,24 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=self._get_db_session(),
             ),
             patch(
-                "viseron.components.webserver.api.v1.hls._get_init_file",
+                "tns.components.webserver.api.v1.hls._get_init_file",
                 return_value="/test/init.mp4",
             ),
             patch(
-                "viseron.components.webserver.api.v1.hls.utcnow",
+                "tns.components.webserver.api.v1.hls.utcnow",
                 return_value=self._now + datetime.timedelta(seconds=36),
             ),
         ):
@@ -252,14 +252,14 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=self._get_db_session(),
@@ -315,24 +315,24 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=self._get_db_session(),
             ),
             patch(
-                "viseron.components.webserver.api.v1.hls._get_init_file",
+                "tns.components.webserver.api.v1.hls._get_init_file",
                 return_value="/test/init.mp4",
             ),
             patch(
-                "viseron.components.storage.queries.utcnow",
+                "tns.components.storage.queries.utcnow",
                 return_value=self._simulated_now,
             ),
         ):
@@ -375,24 +375,24 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler"
+                    "tns.components.webserver.request_handler.TNSRequestHandler"
                     "._get_session"
                 ),
                 return_value=self._get_db_session(),
             ),
             patch(
-                "viseron.components.webserver.api.v1.hls._get_init_file",
+                "tns.components.webserver.api.v1.hls._get_init_file",
                 return_value=init_file,
             ),
-            patch("viseron.components.webserver.api.v1.hls.utcnow", return_value=now),
-            patch("viseron.components.storage.queries.utcnow", return_value=now),
+            patch("tns.components.webserver.api.v1.hls.utcnow", return_value=now),
+            patch("tns.components.storage.queries.utcnow", return_value=now),
         ):
             return self.fetch(url, headers=headers)
 
@@ -576,10 +576,7 @@ class TestHlsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
 
         # The fixture recording is too short for the real skip boundary
         with patch(
-            (
-                "viseron.components.webserver.api.v1.hls"
-                ".HLS_SKIP_BOUNDARY_TARGET_DURATIONS"
-            ),
+            ("tns.components.webserver.api.v1.hls.HLS_SKIP_BOUNDARY_TARGET_DURATIONS"),
             2,
         ):
             first = self._fetch_playlist(url, now, hls_client_id)

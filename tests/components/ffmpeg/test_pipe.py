@@ -1,4 +1,4 @@
-"""Tests for viseron.components.ffmpeg.pipe."""
+"""Tests for tns.components.ffmpeg.pipe."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from viseron.components.ffmpeg.pipe import FFmpegPipe
+from tns.components.ffmpeg.pipe import FFmpegPipe
 
 LOGGER = logging.getLogger(__name__)
 
@@ -16,15 +16,15 @@ LOGGER = logging.getLogger(__name__)
 def test_start_without_segment_command_starts_only_decoder() -> None:
     """No substream configured means no segment process."""
     with (
-        patch("viseron.components.ffmpeg.pipe.RestartablePopen") as popen,
-        patch("viseron.components.ffmpeg.pipe.LogPipe"),
+        patch("tns.components.ffmpeg.pipe.RestartablePopen") as popen,
+        patch("tns.components.ffmpeg.pipe.LogPipe"),
     ):
         pipe = FFmpegPipe("cam", LOGGER, 10, decoder_command=["ffmpeg", "-i", "x"])
         pipe.start()
 
     assert popen.call_count == 1
     assert popen.call_args.args[0] == ["ffmpeg", "-i", "x"]
-    assert popen.call_args.kwargs["name"] == "viseron.camera.cam.pipe"
+    assert popen.call_args.kwargs["name"] == "tns.camera.cam.pipe"
     assert popen.call_args.kwargs["register"] is False
     assert pipe.segment_process is None
 
@@ -32,8 +32,8 @@ def test_start_without_segment_command_starts_only_decoder() -> None:
 def test_start_with_segment_command_starts_both() -> None:
     """Segment process starts first, then the decoder."""
     with (
-        patch("viseron.components.ffmpeg.pipe.RestartablePopen") as popen,
-        patch("viseron.components.ffmpeg.pipe.LogPipe"),
+        patch("tns.components.ffmpeg.pipe.RestartablePopen") as popen,
+        patch("tns.components.ffmpeg.pipe.LogPipe"),
     ):
         pipe = FFmpegPipe(
             "cam",
@@ -45,8 +45,8 @@ def test_start_with_segment_command_starts_both() -> None:
         pipe.start()
 
     assert popen.call_count == 2
-    assert popen.call_args_list[0].kwargs["name"] == "viseron.camera.cam.segments"
-    assert popen.call_args_list[1].kwargs["name"] == "viseron.camera.cam.pipe"
+    assert popen.call_args_list[0].kwargs["name"] == "tns.camera.cam.segments"
+    assert popen.call_args_list[1].kwargs["name"] == "tns.camera.cam.pipe"
 
 
 @pytest.mark.parametrize(
@@ -66,8 +66,8 @@ def test_start_keeps_ffmpeg_in_the_frame_reader_process_group(
     unreachable, and they would keep running when the frame reader is killed.
     """
     with (
-        patch("viseron.components.ffmpeg.pipe.RestartablePopen") as popen,
-        patch("viseron.components.ffmpeg.pipe.LogPipe"),
+        patch("tns.components.ffmpeg.pipe.RestartablePopen") as popen,
+        patch("tns.components.ffmpeg.pipe.LogPipe"),
     ):
         pipe = FFmpegPipe(
             "cam",
@@ -86,8 +86,8 @@ def test_start_keeps_ffmpeg_in_the_frame_reader_process_group(
 def test_read_returns_requested_number_of_bytes() -> None:
     """read() forwards the frame size to the decoder stdout."""
     with (
-        patch("viseron.components.ffmpeg.pipe.RestartablePopen") as popen,
-        patch("viseron.components.ffmpeg.pipe.LogPipe"),
+        patch("tns.components.ffmpeg.pipe.RestartablePopen") as popen,
+        patch("tns.components.ffmpeg.pipe.LogPipe"),
     ):
         popen.return_value.stdout.read.return_value = b"1234"
         pipe = FFmpegPipe("cam", LOGGER, 10, decoder_command=["ffmpeg"])
@@ -99,8 +99,8 @@ def test_read_returns_requested_number_of_bytes() -> None:
 def test_read_swallows_errors() -> None:
     """A read error must not kill the frame reader loop."""
     with (
-        patch("viseron.components.ffmpeg.pipe.RestartablePopen") as popen,
-        patch("viseron.components.ffmpeg.pipe.LogPipe"),
+        patch("tns.components.ffmpeg.pipe.RestartablePopen") as popen,
+        patch("tns.components.ffmpeg.pipe.LogPipe"),
     ):
         popen.return_value.stdout.read.side_effect = OSError("boom")
         pipe = FFmpegPipe("cam", LOGGER, 10, decoder_command=["ffmpeg"])
@@ -117,8 +117,8 @@ def test_poll_returns_none_before_start() -> None:
 def test_close_terminates_and_kills_on_timeout() -> None:
     """A stubborn ffmpeg process gets killed after the terminate timeout."""
     with (
-        patch("viseron.components.ffmpeg.pipe.RestartablePopen") as popen,
-        patch("viseron.components.ffmpeg.pipe.LogPipe"),
+        patch("tns.components.ffmpeg.pipe.RestartablePopen") as popen,
+        patch("tns.components.ffmpeg.pipe.LogPipe"),
     ):
         process = popen.return_value
         process.communicate.side_effect = [sp.TimeoutExpired("ffmpeg", 5), None]

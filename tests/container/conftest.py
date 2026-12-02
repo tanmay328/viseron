@@ -1,6 +1,6 @@
 """Shared fixtures for container smoke tests.
 
-Boot the Viseron image once per test session, expose a ``testinfra`` host that
+Boot the TNS image once per test session, expose a ``testinfra`` host that
 runs commands inside the container, and tear the container down even if a
 test fails.
 """
@@ -24,8 +24,8 @@ if TYPE_CHECKING:
 # Container-side port nginx listens on.
 NGINX_PORT = 8888
 
-# Pattern logged by viseron once it has finished booting all components.
-READY_LOG_PATTERN = r"Viseron initialized in [\d.]+ seconds"
+# Pattern logged by tns once it has finished booting all components.
+READY_LOG_PATTERN = r"TNS initialized in [\d.]+ seconds"
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -33,28 +33,28 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
         "--image",
         action="store",
-        default=os.environ.get("VISERON_SMOKE_IMAGE", ""),
+        default=os.environ.get("TNS_SMOKE_IMAGE", ""),
         help="Full image reference under test, e.g. roflcoopter/amd64-viseron:dev",
     )
     parser.addoption(
         "--arch",
         action="store",
-        default=os.environ.get("VISERON_SMOKE_ARCH", "amd64"),
+        default=os.environ.get("TNS_SMOKE_ARCH", "amd64"),
         choices=["amd64", "amd64-cuda", "aarch64", "rpi3"],
         help="Architecture being tested",
     )
     parser.addoption(
         "--docker-platform",
         action="store",
-        default=os.environ.get("VISERON_SMOKE_PLATFORM", ""),
+        default=os.environ.get("TNS_SMOKE_PLATFORM", ""),
         help="Optional --platform value passed to docker run (e.g. linux/arm/v7)",
     )
     parser.addoption(
         "--boot-timeout",
         action="store",
         type=float,
-        default=float(os.environ.get("VISERON_SMOKE_BOOT_TIMEOUT", "300")),
-        help="Seconds to wait for Viseron to log readiness",
+        default=float(os.environ.get("TNS_SMOKE_BOOT_TIMEOUT", "300")),
+        help="Seconds to wait for TNS to log readiness",
     )
     parser.addoption(
         "--keep-container",
@@ -72,10 +72,10 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 # the number of groups below, not the number of CPUs.
 CONTAINER_FIXTURE_GROUPS = (
     ("pg_upgrade_container", "pg_upgrade"),
-    ("viseron_container_data_mount", "data_mount"),
-    ("viseron_container_data_mount_disable_chown", "data_mount"),
+    ("tns_container_data_mount", "data_mount"),
+    ("tns_container_data_mount_disable_chown", "data_mount"),
     ("image_container", "image"),
-    ("viseron_container", "main"),
+    ("tns_container", "main"),
 )
 
 
@@ -100,7 +100,7 @@ def image(request: pytest.FixtureRequest) -> str:
     if not value:
         pytest.fail(
             "--image is required (e.g. roflcoopter/amd64-viseron:dev) or set "
-            "VISERON_SMOKE_IMAGE env var"
+            "TNS_SMOKE_IMAGE env var"
         )
     return value
 
@@ -144,7 +144,7 @@ def docker_client() -> docker.DockerClient:
 # Source config used when seeding the container's /config directory.
 _MINIMAL_CONFIG = Path(__file__).parent / "configs" / "minimal.yaml"
 
-# Container paths that Viseron expects to exist and be writable at startup.
+# Container paths that TNS expects to exist and be writable at startup.
 REQUIRED_STORAGE_DIRS = (
     "/recordings",
     "/segments",
@@ -159,12 +159,12 @@ def artifact_dir(request: pytest.FixtureRequest) -> Path:
     """Return (and create) the directory where smoke-test artifacts are written.
 
     Resolving this in its own fixture guarantees the directory exists even when
-    ``viseron_container`` fails before its own body runs (e.g. a fixture
+    ``tns_container`` fails before its own body runs (e.g. a fixture
     dependency error), which would otherwise leave the directory empty.
     """
     path = Path(
         os.environ.get(
-            "VISERON_SMOKE_ARTIFACT_DIR",
+            "TNS_SMOKE_ARTIFACT_DIR",
             str(Path(request.config.rootpath) / "smoke-artifacts"),
         )
     )
@@ -181,7 +181,7 @@ def image_container(
     request: pytest.FixtureRequest,
 ) -> Iterator[Any]:
     """Start the image with s6 bypassed, for tests that only inspect its contents."""
-    container_name = helpers.unique_container_name("viseron-smoke-image")
+    container_name = helpers.unique_container_name("tns-smoke-image")
 
     run_kwargs: dict[str, Any] = {
         "image": image,
@@ -227,7 +227,7 @@ def image_host(image_container: Any) -> testinfra.host.Host:
 
 
 @pytest.fixture(scope="session")
-def viseron_container(
+def tns_container(
     docker_client: docker.DockerClient,
     image: str,
     docker_platform: str,
@@ -235,7 +235,7 @@ def viseron_container(
     artifact_dir: Path,
     request: pytest.FixtureRequest,
 ) -> Iterator[Any]:
-    """Start the Viseron container and yield it once it has booted.
+    """Start the TNS container and yield it once it has booted.
 
     Configuration and helper scripts are pushed into the container via
     ``put_archive`` rather than bind-mounts. This works in every supported
@@ -243,7 +243,7 @@ def viseron_container(
     the Docker daemon sit on different filesystems so volume paths in the test
     process are not visible to the daemon.
     """
-    container_name = helpers.unique_container_name("viseron-smoke")
+    container_name = helpers.unique_container_name("tns-smoke")
 
     run_kwargs: dict[str, Any] = {
         "image": image,
@@ -274,7 +274,7 @@ def viseron_container(
         raise
 
     # Seed /config and required storage directories via the Docker socket
-    # before starting so Viseron reads the correct config from boot.
+    # before starting so TNS reads the correct config from boot.
     # Using put_abs/create_directories (not bind-mounts) so this works
     # regardless of filesystem visibility, and regardless of whether the paths
     # exist in the image at create-time (they may be created by S6 init scripts).
@@ -329,13 +329,13 @@ def viseron_container(
 
 
 @pytest.fixture(scope="session")
-def host(viseron_container: Any) -> testinfra.host.Host:
+def host(tns_container: Any) -> testinfra.host.Host:
     """Return a testinfra host bound to the running container."""
-    return testinfra.get_host(f"docker://{viseron_container.name}")
+    return testinfra.get_host(f"docker://{tns_container.name}")
 
 
 @pytest.fixture(scope="session")
-def webserver_url(viseron_container: Any) -> str:
+def webserver_url(tns_container: Any) -> str:
     """Return the URL used to probe the nginx-fronted webserver.
 
     The URL is intentionally the *internal* container address (loopback +
@@ -343,7 +343,7 @@ def webserver_url(viseron_container: Any) -> str:
     container via ``host.run`` so the test runner does not need network
     reachability to the container's published port.
     """
-    _ = viseron_container
+    _ = tns_container
     return f"http://127.0.0.1:{NGINX_PORT}"
 
 
@@ -354,6 +354,6 @@ def expected_versions() -> dict[str, str]:
 
 
 @pytest.fixture(scope="session")
-def boot_logs(viseron_container: Any) -> str:
+def boot_logs(tns_container: Any) -> str:
     """Return the captured logs from the boot."""
-    return viseron_container.logs().decode("utf-8", errors="replace")
+    return tns_container.logs().decode("utf-8", errors="replace")

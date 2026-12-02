@@ -1,13 +1,13 @@
-"""Tests for viseron.components.darknet.native_process."""
+"""Tests for tns.components.darknet.native_process."""
 
 from __future__ import annotations
 
-from viseron.components import darknet
-from viseron.components.darknet.native_process import (
+from tns.components import darknet
+from tns.components.darknet.native_process import (
     LIBDARKNET_LOGGER_NAME,
     DarknetNativeWork,
 )
-from viseron.helpers.child_process_context import get_child_process_context
+from tns.helpers.child_process_context import get_child_process_context
 
 from tests.common import pickle_for_child_process
 

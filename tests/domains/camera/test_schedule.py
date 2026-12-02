@@ -9,15 +9,15 @@ from unittest.mock import patch
 import pytest
 from croniter import croniter
 
-from viseron.domains.camera.const import CONFIG_SCHEDULE_TIMEZONE
-from viseron.domains.camera.schedule import (
+from tns.domains.camera.const import CONFIG_SCHEDULE_TIMEZONE
+from tns.domains.camera.schedule import (
     _schedule_active_at_minute,
     resolve_timezone,
     schedule_active,
     schedule_state_changes,
 )
-from viseron.helpers import get_local_timezone
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers import get_local_timezone
+from tns.helpers.validators import UNDEFINED
 
 WEEKDAY_EVENING = datetime.datetime(
     2024, 1, 1, 20, 0, tzinfo=datetime.timezone.utc
@@ -148,7 +148,7 @@ class TestScheduleActiveCaching:
         now = datetime.datetime(2024, 1, 1, 10, 0, tzinfo=datetime.timezone.utc)
 
         with patch(
-            "viseron.domains.camera.schedule.croniter", wraps=croniter
+            "tns.domains.camera.schedule.croniter", wraps=croniter
         ) as mock_croniter:
             for second in range(0, 60, 5):
                 assert (
@@ -306,7 +306,7 @@ class TestResolveTimezone:
         """An unset timezone is resolved to the server's timezone at runtime."""
         schedule = {CONFIG_SCHEDULE_TIMEZONE: configured}
         with patch(
-            "viseron.domains.camera.schedule.get_local_timezone",
+            "tns.domains.camera.schedule.get_local_timezone",
             return_value="Europe/Stockholm",
         ):
             assert resolve_timezone(schedule) == "Europe/Stockholm"
@@ -314,7 +314,7 @@ class TestResolveTimezone:
     def test_missing_key_resolves_to_server_timezone(self) -> None:
         """A schedule without the key at all still resolves."""
         with patch(
-            "viseron.domains.camera.schedule.get_local_timezone",
+            "tns.domains.camera.schedule.get_local_timezone",
             return_value="Europe/Stockholm",
         ):
             assert resolve_timezone({}) == "Europe/Stockholm"
@@ -323,7 +323,7 @@ class TestResolveTimezone:
         """An explicitly configured timezone overrides the server default."""
         schedule = {CONFIG_SCHEDULE_TIMEZONE: "America/New_York"}
         with patch(
-            "viseron.domains.camera.schedule.get_local_timezone",
+            "tns.domains.camera.schedule.get_local_timezone",
             return_value="Europe/Stockholm",
         ):
             assert resolve_timezone(schedule) == "America/New_York"

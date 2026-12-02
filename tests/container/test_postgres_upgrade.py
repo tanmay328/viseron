@@ -3,11 +3,11 @@
 ``upgrade_db`` only runs when ``$PGDATA/PG_VERSION`` differs from the PostgreSQL
 version shipped in the image. To reproduce that, an extra ``cont-init.d`` script
 seeds ``$PGDATA`` with a previous-major cluster owned by the ``abc`` bootstrap
-superuser (matching Viseron's pre-2024 clusters) before ``80-postgres`` runs.
+superuser (matching TNS's pre-2024 clusters) before ``80-postgres`` runs.
 
 Seeding from ``cont-init.d`` rather than by mutating a booted container is
-deliberate: the ``viseron`` service's ``finish`` script runs ``s6-svscanctl -t``
-whenever Viseron exits, so stopping the service to free the data directory tears
+deliberate: the ``tns`` service's ``finish`` script runs ``s6-svscanctl -t``
+whenever TNS exits, so stopping the service to free the data directory tears
 down the whole container.
 
 Needs outbound access to ``apt.postgresql.org``, the same requirement
@@ -68,8 +68,8 @@ install -d -o postgres -g abc /var/run/postgresql
 
 s6-setuidgid postgres ${BIN}/initdb -D "$PGDATA" -U abc
 s6-setuidgid postgres ${BIN}/pg_ctl -D "$PGDATA" -l "$PGDATA/logfile" -w -t 60 start
-s6-setuidgid postgres ${BIN}/createdb -U abc -O abc viseron
-s6-setuidgid postgres ${BIN}/psql -U abc -d viseron \
+s6-setuidgid postgres ${BIN}/createdb -U abc -O abc tns
+s6-setuidgid postgres ${BIN}/psql -U abc -d tns \
   -c 'CREATE ROLE "postgres" WITH SUPERUSER LOGIN;'
 s6-setuidgid postgres ${BIN}/pg_ctl -D "$PGDATA" -w -t 60 stop
 chown -R abc:abc "$PGDATA"
@@ -97,7 +97,7 @@ def pg_upgrade_container(
     request: pytest.FixtureRequest,
 ) -> Iterator[Any]:
     """Boot a container whose ``$PGDATA`` is an old-version cluster."""
-    container_name = helpers.unique_container_name("viseron-smoke-pg-upgrade")
+    container_name = helpers.unique_container_name("tns-smoke-pg-upgrade")
 
     run_kwargs: dict[str, Any] = {
         "image": image,
@@ -148,7 +148,7 @@ def pg_upgrade_container(
 
     try:
         # This boot additionally installs the old PostgreSQL, builds the seed
-        # cluster and runs pg_upgrade before Viseron starts.
+        # cluster and runs pg_upgrade before TNS starts.
         logs = helpers.wait_for_log(
             container, READY_LOG_PATTERN, timeout=boot_timeout + 300
         )
@@ -287,16 +287,14 @@ def test_bootstrap_superuser_renamed_to_postgres(
 @pytest.mark.parametrize(
     "sql",
     [
-        pytest.param(
-            "SELECT 1 FROM pg_database WHERE datname = 'viseron';", id="viseron-db"
-        ),
+        pytest.param("SELECT 1 FROM pg_database WHERE datname = 'tns';", id="tns-db"),
         pytest.param("SELECT 1 FROM pg_roles WHERE rolname = 'abc';", id="abc-role"),
     ],
 )
 def test_upgrade_preserved_database_and_abc_role(
     pg_upgrade_host: testinfra.host.Host, sql: str
 ) -> None:
-    """The ``viseron`` database and the ``abc`` role must survive the upgrade."""
+    """The ``tns`` database and the ``abc`` role must survive the upgrade."""
     cmd = pg_upgrade_host.run("s6-setuidgid postgres psql -tAc %s -d postgres", sql)
     assert cmd.rc == 0, cmd.stderr
     assert cmd.stdout.strip() == "1"

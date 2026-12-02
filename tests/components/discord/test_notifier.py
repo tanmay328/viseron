@@ -11,20 +11,20 @@ from unittest.mock import ANY, MagicMock, call, mock_open, patch
 import pytest
 import requests
 
-from viseron.components.discord import CONFIG_SCHEMA, DiscordNotifier, setup, unload
-from viseron.components.discord.const import COMPONENT
-from viseron.components.storage.models import TriggerTypes
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.domains.camera.const import EVENT_RECORDER_COMPLETE, EVENT_RECORDER_START
-from viseron.domains.camera.recorder import EventRecorderData, Recording
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.events import Event
-from viseron.helpers.config_validation import validate_config
+from tns.components.discord import CONFIG_SCHEMA, DiscordNotifier, setup, unload
+from tns.components.discord.const import COMPONENT
+from tns.components.storage.models import TriggerTypes
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.domains.camera.const import EVENT_RECORDER_COMPLETE, EVENT_RECORDER_START
+from tns.domains.camera.recorder import EventRecorderData, Recording
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.events import Event
+from tns.helpers.config_validation import validate_config
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
     SetUp = Callable[..., DiscordNotifier]
     SetUpMocked = Callable[..., "NotifierMocks"]
@@ -70,13 +70,13 @@ def make_config(**keys: Any) -> dict[str, Any]:
 @pytest.fixture(name="thread")
 def fixture_thread() -> Iterator[MagicMock]:
     """Patch the thread of the notifier."""
-    with patch("viseron.components.discord.RestartableThread") as thread:
+    with patch("tns.components.discord.RestartableThread") as thread:
         yield thread
 
 
 @pytest.fixture(name="set_up")
 def fixture_set_up(
-    vis: MockViseron,
+    vis: MockTNS,
     thread: MagicMock,  # noqa: ARG001  # pylint: disable=unused-argument
 ) -> Iterator[SetUp]:
     """Return a function that sets up discord with the given keys."""
@@ -185,13 +185,13 @@ def run_recorder_start_event(
 class TestSetupUnload:
     """Tests for module-level setup and unload functions."""
 
-    def test_setup_stores_notifier(self, set_up: SetUp, vis: MockViseron):
+    def test_setup_stores_notifier(self, set_up: SetUp, vis: MockTNS):
         """Setup stores a DiscordNotifier instance."""
         set_up()
 
         assert isinstance(vis.data[COMPONENT], DiscordNotifier)
 
-    def test_unload_stops_notifier_and_removes_key(self, vis: MockViseron):
+    def test_unload_stops_notifier_and_removes_key(self, vis: MockTNS):
         """Unload stops the notifier and removes it from vis.data."""
         notifier_mock = MagicMock()
         vis.data[COMPONENT] = notifier_mock
@@ -206,7 +206,7 @@ class TestInitEventRegistration:
     """Tests for DiscordNotifier __init__ event registration."""
 
     def test_registers_start_and_complete_events_for_each_camera(
-        self, set_up: SetUp, vis: MockViseron
+        self, set_up: SetUp, vis: MockTNS
     ):
         """One start and one complete event listener is registered per camera."""
         notifier = set_up(cameras={"cam_one": None, "cam_two": None})
@@ -221,7 +221,7 @@ class TestInitEventRegistration:
         vis.listen_event.assert_has_calls(expected_calls, any_order=True)
 
         vis.register_signal_handler.assert_called_once_with(
-            VISERON_SIGNAL_SHUTDOWN, notifier.stop
+            TNS_SIGNAL_SHUTDOWN, notifier.stop
         )
 
     def test_starts_background_thread(self, set_up: SetUp, thread: MagicMock):
@@ -250,7 +250,7 @@ class TestRecorderStartEvent:
         )
         event = make_event(recording)
 
-        with patch("viseron.components.discord.os.path.exists", return_value=True):
+        with patch("tns.components.discord.os.path.exists", return_value=True):
             run_recorder_start_event(start_notifier.notifier, event)
 
         start_notifier.send_file.assert_called_once_with(
@@ -272,7 +272,7 @@ class TestRecorderStartEvent:
         )
         event = make_event(recording)
 
-        with patch("viseron.components.discord.os.path.exists", return_value=True):
+        with patch("tns.components.discord.os.path.exists", return_value=True):
             run_recorder_start_event(mocks.notifier, event)
 
         mocks.send_message.assert_called_once_with(
@@ -302,7 +302,7 @@ class TestRecorderStartEvent:
         )
         event = make_event(recording)
 
-        with patch("viseron.components.discord.os.path.exists", return_value=False):
+        with patch("tns.components.discord.os.path.exists", return_value=False):
             run_recorder_start_event(start_notifier.notifier, event)
 
         start_notifier.send_message.assert_called_once()
@@ -414,11 +414,9 @@ class TestRecorderCompleteEventVideoPaths:
         event = make_event(recording)
 
         with (
+            patch("tns.components.discord.aiofiles.os.path.exists", return_value=True),
             patch(
-                "viseron.components.discord.aiofiles.os.path.exists", return_value=True
-            ),
-            patch(
-                "viseron.components.discord.aiofiles.os.path.getsize",
+                "tns.components.discord.aiofiles.os.path.getsize",
                 return_value=100,
             ),
         ):
@@ -446,11 +444,9 @@ class TestRecorderCompleteEventVideoPaths:
         max_size_bytes = 8 * 1024 * 1024
 
         with (
+            patch("tns.components.discord.aiofiles.os.path.exists", return_value=True),
             patch(
-                "viseron.components.discord.aiofiles.os.path.exists", return_value=True
-            ),
-            patch(
-                "viseron.components.discord.aiofiles.os.path.getsize",
+                "tns.components.discord.aiofiles.os.path.getsize",
                 return_value=file_size,
             ),
         ):
@@ -483,9 +479,7 @@ class TestRecorderCompleteEventVideoPaths:
         )
         event = make_event(recording)
 
-        with patch(
-            "viseron.components.discord.aiofiles.os.path.exists", return_value=True
-        ):
+        with patch("tns.components.discord.aiofiles.os.path.exists", return_value=True):
             run_async_recorder_complete(mocks.notifier, event)
 
         mocks.send_message.assert_called_once_with(
@@ -521,9 +515,7 @@ class TestRecorderCompleteEventVideoPaths:
         )
         event = make_event(recording)
 
-        with patch(
-            "viseron.components.discord.aiofiles.os.path.exists", return_value=True
-        ):
+        with patch("tns.components.discord.aiofiles.os.path.exists", return_value=True):
             run_async_recorder_complete(mocks.notifier, event)
 
         mocks.send_message.assert_called_once()
@@ -557,7 +549,7 @@ class TestRecorderCompleteEventVideoPaths:
 
         with (
             patch(
-                "viseron.components.discord.asyncio.run_coroutine_threadsafe"
+                "tns.components.discord.asyncio.run_coroutine_threadsafe"
             ) as mock_run,
             patch.object(
                 notifier.notifier,
@@ -575,7 +567,7 @@ class TestCameraOverrides:
     """Tests for camera keys that override the global ones."""
 
     @pytest.mark.usefixtures("thread")
-    def test_thumbnail_and_video_are_sent_by_default(self, vis: MockViseron):
+    def test_thumbnail_and_video_are_sent_by_default(self, vis: MockTNS):
         """Without the keys, thumbnails and videos are sent."""
         config = {COMPONENT: {"webhook_url": WEBHOOK_URL, "cameras": {CAMERA_ID: None}}}
         setup(vis, validate_config(CONFIG_SCHEMA, config))
@@ -588,12 +580,10 @@ class TestCameraOverrides:
 
         with (
             patch.object(notifier, "_send_discord_file") as send_file,
-            patch("viseron.components.discord.os.path.exists", return_value=True),
+            patch("tns.components.discord.os.path.exists", return_value=True),
+            patch("tns.components.discord.aiofiles.os.path.exists", return_value=True),
             patch(
-                "viseron.components.discord.aiofiles.os.path.exists", return_value=True
-            ),
-            patch(
-                "viseron.components.discord.aiofiles.os.path.getsize",
+                "tns.components.discord.aiofiles.os.path.getsize",
                 return_value=100,
             ),
         ):
@@ -616,7 +606,7 @@ class TestCameraOverrides:
             [make_detected_object("person")], thumbnail_path="/path/to/thumb.jpg"
         )
 
-        with patch("viseron.components.discord.os.path.exists", return_value=True):
+        with patch("tns.components.discord.os.path.exists", return_value=True):
             run_recorder_start_event(mocks.notifier, make_event(recording))
 
         mocks.send_file.assert_called_once()
@@ -632,9 +622,7 @@ class TestCameraOverrides:
             [make_detected_object("person")], clip_path="/path/to/event.mp4"
         )
 
-        with patch(
-            "viseron.components.discord.aiofiles.os.path.exists", return_value=True
-        ):
+        with patch("tns.components.discord.aiofiles.os.path.exists", return_value=True):
             run_async_recorder_complete(mocks.notifier, make_event(recording))
 
         mocks.send_message.assert_called_once()
@@ -670,11 +658,9 @@ class TestCameraOverrides:
         )
 
         with (
+            patch("tns.components.discord.aiofiles.os.path.exists", return_value=True),
             patch(
-                "viseron.components.discord.aiofiles.os.path.exists", return_value=True
-            ),
-            patch(
-                "viseron.components.discord.aiofiles.os.path.getsize",
+                "tns.components.discord.aiofiles.os.path.getsize",
                 return_value=file_size_mb * 1024 * 1024,
             ),
         ):
@@ -697,7 +683,7 @@ class TestSendDiscordMessage:
     def test_success_sends_json_payload(self, set_up: SetUp):
         """_send_discord_message posts JSON content and returns True."""
         http_notifier = set_up()
-        with patch("viseron.components.discord.requests.post") as mock_post:
+        with patch("tns.components.discord.requests.post") as mock_post:
             mock_post.return_value.raise_for_status = MagicMock()
             result = http_notifier._send_discord_message("Hello", CAMERA_ID)
 
@@ -712,7 +698,7 @@ class TestSendDiscordMessage:
         """_send_discord_message returns False when the request fails."""
         http_notifier = set_up()
         with patch(
-            "viseron.components.discord.requests.post",
+            "tns.components.discord.requests.post",
             side_effect=requests.RequestException("boom"),
         ) as mock_post:
             result = http_notifier._send_discord_message("Hello", CAMERA_ID)
@@ -724,7 +710,7 @@ class TestSendDiscordMessage:
         """Camera-level webhook_url overrides the global URL."""
         notifier = set_up(cameras={CAMERA_ID: {"webhook_url": CAMERA_WEBHOOK_URL}})
 
-        with patch("viseron.components.discord.requests.post") as mock_post:
+        with patch("tns.components.discord.requests.post") as mock_post:
             mock_post.return_value.raise_for_status = MagicMock()
             notifier._send_discord_message("Hello", CAMERA_ID)
 
@@ -741,10 +727,10 @@ class TestSendDiscordFile:
     def test_success_posts_file_and_content(self, set_up: SetUp):
         """_send_discord_file posts the file and content, returning True."""
         http_notifier = set_up()
-        with patch("viseron.components.discord.requests.post") as mock_post:
+        with patch("tns.components.discord.requests.post") as mock_post:
             mock_post.return_value.raise_for_status = MagicMock()
             with patch(
-                "viseron.components.discord.open",
+                "tns.components.discord.open",
                 mock_open(read_data=b"fake file data"),
             ) as mock_file:
                 result = http_notifier._send_discord_file(
@@ -764,10 +750,10 @@ class TestSendDiscordFile:
         http_notifier = set_up()
         with (
             patch(
-                "viseron.components.discord.requests.post",
+                "tns.components.discord.requests.post",
                 side_effect=requests.RequestException("boom"),
             ) as mock_post,
-            patch("viseron.components.discord.open", mock_open(read_data=b"")),
+            patch("tns.components.discord.open", mock_open(read_data=b"")),
         ):
             result = http_notifier._send_discord_file(
                 "/path/to/file.mp4", "caption", "video.mp4", CAMERA_ID
@@ -780,9 +766,9 @@ class TestSendDiscordFile:
         """Camera-level webhook_url overrides the global URL for file sends."""
         notifier = set_up(cameras={CAMERA_ID: {"webhook_url": CAMERA_WEBHOOK_URL}})
 
-        with patch("viseron.components.discord.requests.post") as mock_post:
+        with patch("tns.components.discord.requests.post") as mock_post:
             mock_post.return_value.raise_for_status = MagicMock()
-            with patch("viseron.components.discord.open", mock_open(read_data=b"")):
+            with patch("tns.components.discord.open", mock_open(read_data=b"")):
                 notifier._send_discord_file(
                     "/path/to/file.mp4", "caption", "video.mp4", CAMERA_ID
                 )
@@ -800,10 +786,10 @@ class TestSendDiscordFilePartial:
         max_bytes = 1024
         data = b"x" * (max_bytes + 100)
 
-        with patch("viseron.components.discord.requests.post") as mock_post:
+        with patch("tns.components.discord.requests.post") as mock_post:
             mock_post.return_value.raise_for_status = MagicMock()
             with patch(
-                "viseron.components.discord.open", mock_open(read_data=data)
+                "tns.components.discord.open", mock_open(read_data=data)
             ) as mock_file:
                 result = http_notifier._send_discord_file_partial(
                     "/path/to/file.mp4", "caption", "video.mp4", max_bytes, CAMERA_ID
@@ -821,10 +807,10 @@ class TestSendDiscordFilePartial:
         http_notifier = set_up()
         with (
             patch(
-                "viseron.components.discord.requests.post",
+                "tns.components.discord.requests.post",
                 side_effect=requests.RequestException("boom"),
             ) as mock_post,
-            patch("viseron.components.discord.open", mock_open(read_data=b"data")),
+            patch("tns.components.discord.open", mock_open(read_data=b"data")),
         ):
             result = http_notifier._send_discord_file_partial(
                 "/path/to/file.mp4", "caption", "video.mp4", 4, CAMERA_ID
@@ -837,9 +823,9 @@ class TestSendDiscordFilePartial:
         """Camera-level webhook_url overrides the global URL for partial sends."""
         notifier = set_up(cameras={CAMERA_ID: {"webhook_url": CAMERA_WEBHOOK_URL}})
 
-        with patch("viseron.components.discord.requests.post") as mock_post:
+        with patch("tns.components.discord.requests.post") as mock_post:
             mock_post.return_value.raise_for_status = MagicMock()
-            with patch("viseron.components.discord.open", mock_open(read_data=b"")):
+            with patch("tns.components.discord.open", mock_open(read_data=b"")):
                 notifier._send_discord_file_partial(
                     "/path/to/file.mp4", "caption", "video.mp4", 4, CAMERA_ID
                 )
@@ -994,11 +980,11 @@ class TestDeduplication:
 
         with (
             patch(
-                "viseron.components.discord.aiofiles.os.path.exists",
+                "tns.components.discord.aiofiles.os.path.exists",
                 return_value=True,
             ),
             patch(
-                "viseron.components.discord.aiofiles.os.path.getsize",
+                "tns.components.discord.aiofiles.os.path.getsize",
                 return_value=100,
             ),
         ):
@@ -1025,7 +1011,7 @@ class TestNotificationsPaused:
         event = make_event(make_recording([make_detected_object("person")]))
 
         with patch(
-            "viseron.components.discord.notifications_paused", return_value=True
+            "tns.components.discord.notifications_paused", return_value=True
         ) as paused:
             run_recorder_start_event(notifier.notifier, event)
 
@@ -1039,10 +1025,10 @@ class TestNotificationsPaused:
 
         with (
             patch(
-                "viseron.components.discord.notifications_paused", return_value=True
+                "tns.components.discord.notifications_paused", return_value=True
             ) as paused,
             patch(
-                "viseron.components.discord.asyncio.run_coroutine_threadsafe"
+                "tns.components.discord.asyncio.run_coroutine_threadsafe"
             ) as run_coroutine,
         ):
             notifier.notifier._recorder_complete_event(event)

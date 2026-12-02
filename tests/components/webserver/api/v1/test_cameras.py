@@ -6,12 +6,12 @@ import datetime
 import json
 from unittest.mock import PropertyMock, patch
 
-from viseron.components.storage.orphaned_cameras import (
+from tns.components.storage.orphaned_cameras import (
     OrphanedCamera,
     OrphanedCameraError,
     OrphanedCameraUnavailableError,
 )
-from viseron.components.webserver.auth import Role, User
+from tns.components.webserver.auth import Role, User
 
 from tests.common import MockCamera
 from tests.components.webserver.common import TestAppBaseAuth, TestAppBaseNoAuth
@@ -31,7 +31,7 @@ class TestCamerasApiHandlerNoAuth(TestAppBaseNoAuth):
     def test_get_orphaned_cameras(self):
         """Test listing orphaned cameras."""
         with patch(
-            "viseron.components.webserver.api.v1.cameras.get_orphaned_cameras",
+            "tns.components.webserver.api.v1.cameras.get_orphaned_cameras",
             return_value=[ORPHANED_CAMERA],
         ):
             response = self.fetch("/api/v1/cameras/orphaned")
@@ -51,7 +51,7 @@ class TestCamerasApiHandlerNoAuth(TestAppBaseNoAuth):
     def test_get_orphaned_cameras_safe_mode(self):
         """Test that an unreadable config is reported as unavailable."""
         with patch(
-            "viseron.components.webserver.api.v1.cameras.get_orphaned_cameras",
+            "tns.components.webserver.api.v1.cameras.get_orphaned_cameras",
             side_effect=OrphanedCameraUnavailableError("safe mode"),
         ):
             response = self.fetch("/api/v1/cameras/orphaned")
@@ -60,7 +60,7 @@ class TestCamerasApiHandlerNoAuth(TestAppBaseNoAuth):
     def test_delete_orphaned_camera(self):
         """Test deleting an orphaned camera."""
         with patch(
-            "viseron.components.webserver.api.v1.cameras.delete_orphaned_camera",
+            "tns.components.webserver.api.v1.cameras.delete_orphaned_camera",
             return_value=ORPHANED_CAMERA,
         ) as mock_delete:
             response = self.fetch("/api/v1/cameras/orphaned/camera_3", method="DELETE")
@@ -71,7 +71,7 @@ class TestCamerasApiHandlerNoAuth(TestAppBaseNoAuth):
     def test_delete_orphaned_camera_still_configured(self):
         """Test that deleting a configured camera is a client error."""
         with patch(
-            "viseron.components.webserver.api.v1.cameras.delete_orphaned_camera",
+            "tns.components.webserver.api.v1.cameras.delete_orphaned_camera",
             side_effect=OrphanedCameraError("still configured"),
         ):
             response = self.fetch("/api/v1/cameras/orphaned/camera_1", method="DELETE")
@@ -80,7 +80,7 @@ class TestCamerasApiHandlerNoAuth(TestAppBaseNoAuth):
     def test_delete_orphaned_camera_invalid_identifier(self):
         """Test that an identifier that is not a slug does not match the route."""
         with patch(
-            "viseron.components.webserver.api.v1.cameras.delete_orphaned_camera"
+            "tns.components.webserver.api.v1.cameras.delete_orphaned_camera"
         ) as mock_delete:
             response = self.fetch("/api/v1/cameras/orphaned/camera-3", method="DELETE")
         assert response.code == 404
@@ -94,7 +94,7 @@ class TestCamerasApiHandlerAuth(TestAppBaseAuth):
         """Test listing orphaned cameras as a non-admin."""
         with (
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=User(
                     name="Test",
@@ -104,7 +104,7 @@ class TestCamerasApiHandlerAuth(TestAppBaseAuth):
                 ),
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                 return_value=True,
             ),
         ):
@@ -115,7 +115,7 @@ class TestCamerasApiHandlerAuth(TestAppBaseAuth):
         """Test deleting an orphaned camera as a non-admin."""
         with (
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                 new_callable=PropertyMock,
                 return_value=User(
                     name="Test",
@@ -125,11 +125,11 @@ class TestCamerasApiHandlerAuth(TestAppBaseAuth):
                 ),
             ),
             patch(
-                "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                 return_value=True,
             ),
             patch(
-                "viseron.components.webserver.api.v1.cameras.delete_orphaned_camera"
+                "tns.components.webserver.api.v1.cameras.delete_orphaned_camera"
             ) as mock_delete,
         ):
             response = self.fetch_with_auth(
@@ -139,9 +139,7 @@ class TestCamerasApiHandlerAuth(TestAppBaseAuth):
         mock_delete.assert_not_called()
 
 
-GET_CAMERAS = (
-    "viseron.components.webserver.request_handler.ViseronRequestHandler._get_cameras"
-)
+GET_CAMERAS = "tns.components.webserver.request_handler.TNSRequestHandler._get_cameras"
 
 
 NOW = datetime.datetime(2026, 1, 1, 12, 0, tzinfo=datetime.timezone.utc)
@@ -154,9 +152,9 @@ class TestCamerasApiHandlerNotifications(TestAppBaseAuth):
         """Freeze the clock and configure notifications for every camera."""
         super().setUp()
         for patcher in (
-            patch("viseron.helpers.notifications.utcnow", return_value=NOW),
+            patch("tns.helpers.notifications.utcnow", return_value=NOW),
             patch(
-                "viseron.components.webserver.api.v1.cameras.notifications_configured",
+                "tns.components.webserver.api.v1.cameras.notifications_configured",
                 side_effect=lambda _vis, identifier: identifier != "no_notifier",
             ),
         ):
@@ -225,7 +223,7 @@ class TestCamerasApiHandlerNotifications(TestAppBaseAuth):
             camera = MockCamera(identifier="camera_1")
             with (
                 patch(
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler.current_user",  # pylint: disable=line-too-long
+                    "tns.components.webserver.request_handler.TNSRequestHandler.current_user",  # pylint: disable=line-too-long
                     new_callable=PropertyMock,
                     return_value=User(
                         name="Test",
@@ -235,7 +233,7 @@ class TestCamerasApiHandlerNotifications(TestAppBaseAuth):
                     ),
                 ),
                 patch(
-                    "viseron.components.webserver.request_handler.ViseronRequestHandler.validate_access_token",  # pylint: disable=line-too-long
+                    "tns.components.webserver.request_handler.TNSRequestHandler.validate_access_token",  # pylint: disable=line-too-long
                     return_value=True,
                 ),
             ):

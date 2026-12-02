@@ -3,7 +3,7 @@
 import threading
 from unittest.mock import MagicMock
 
-from viseron.watchdog.thread_watchdog import RestartableThread, ThreadWatchDog
+from tns.watchdog.thread_watchdog import RestartableThread, ThreadWatchDog
 
 
 def test_watchdog_does_not_restart_thread_that_failed_to_stop():

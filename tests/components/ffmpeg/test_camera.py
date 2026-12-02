@@ -1,4 +1,4 @@
-"""Tests for viseron.components.ffmpeg.camera."""
+"""Tests for tns.components.ffmpeg.camera."""
 
 from __future__ import annotations
 
@@ -9,17 +9,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from viseron.components.ffmpeg.camera import Camera
-from viseron.components.ffmpeg.const import (
+from tns.components.ffmpeg.camera import Camera
+from tns.components.ffmpeg.const import (
     CONFIG_FFMPEG_LOGLEVEL,
     CONFIG_FFMPEG_RECOVERABLE_ERRORS,
     CONFIG_RECORD_ONLY,
     CONFIG_SUBSTREAM,
 )
-from viseron.components.ffmpeg.frame_reader import frame_reader_logger_name
-from viseron.helpers.logs import refresh_child_log_levels
-from viseron.watchdog.process_watchdog import ProcessWatchDog
-from viseron.watchdog.thread_watchdog import ThreadWatchDog
+from tns.components.ffmpeg.frame_reader import frame_reader_logger_name
+from tns.helpers.logs import refresh_child_log_levels
+from tns.watchdog.process_watchdog import ProcessWatchDog
+from tns.watchdog.thread_watchdog import ThreadWatchDog
 
 if TYPE_CHECKING:
     from collections.abc import Iterator

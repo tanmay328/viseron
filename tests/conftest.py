@@ -1,4 +1,4 @@
-"""Viseron fixtures."""
+"""TNS fixtures."""
 
 from __future__ import annotations
 
@@ -12,13 +12,13 @@ from pytest_postgresql.janitor import DatabaseJanitor
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from viseron import Viseron
-from viseron.components.data_stream import COMPONENT as DATA_STREAM, DataStream
-from viseron.components.storage import COMPONENT as STORAGE, Storage
-from viseron.components.storage.const import DEFAULT_TIER_CHECK_BATCH_SIZE
-from viseron.components.storage.models import Base
-from viseron.components.webserver import COMPONENT as WEBSERVER, Webserver
-from viseron.const import FAILED, LOADED, LOADING
+from tns import TNS
+from tns.components.data_stream import COMPONENT as DATA_STREAM, DataStream
+from tns.components.storage import COMPONENT as STORAGE, Storage
+from tns.components.storage.const import DEFAULT_TIER_CHECK_BATCH_SIZE
+from tns.components.storage.models import Base
+from tns.components.webserver import COMPONENT as WEBSERVER, Webserver
+from tns.const import FAILED, LOADED, LOADING
 
 from tests.common import MockCamera
 
@@ -27,14 +27,14 @@ if TYPE_CHECKING:
 
     from pytest_postgresql.executor import PostgreSQLExecutor
 
-    from viseron.helpers.entity import EntityT
-    from viseron.viseron_types import SupportedDomains
+    from tns.helpers.entity import EntityT
+    from tns.tns_types import SupportedDomains
 
 test_db = factories.postgresql_proc(port=None, dbname="test_db")
 
 
-class MockViseron(Viseron):
-    """Protocol for mocking Viseron.
+class MockTNS(TNS):
+    """Protocol for mocking TNS.
 
     Provides mocked versions of commonly-used methods to avoid side effects
     during testing. This includes event dispatching, entity registration,
@@ -76,20 +76,20 @@ class MockViseron(Viseron):
 
 
 @pytest.fixture
-def vis() -> MockViseron:
-    """Fixture to test Viseron instance."""
-    viseron = MockViseron()
-    viseron.data[DATA_STREAM] = MagicMock(spec=DataStream)
-    viseron.data[STORAGE] = MagicMock(spec=Storage)
-    viseron.data[STORAGE].file_batch_size = (  # type: ignore[misc]
+def vis() -> MockTNS:
+    """Fixture to test TNS instance."""
+    tns = MockTNS()
+    tns.data[DATA_STREAM] = MagicMock(spec=DataStream)
+    tns.data[STORAGE] = MagicMock(spec=Storage)
+    tns.data[STORAGE].file_batch_size = (  # type: ignore[misc]
         DEFAULT_TIER_CHECK_BATCH_SIZE
     )
-    viseron.data[WEBSERVER] = MagicMock(spec=Webserver)
-    viseron.data[LOADED] = {}
-    viseron.data[LOADING] = {}
-    viseron.data[FAILED] = {}
+    tns.data[WEBSERVER] = MagicMock(spec=Webserver)
+    tns.data[LOADED] = {}
+    tns.data[LOADING] = {}
+    tns.data[FAILED] = {}
 
-    return viseron
+    return tns
 
 
 @pytest.fixture
@@ -101,14 +101,14 @@ def camera() -> MockCamera:
 @pytest.fixture(scope="session", autouse=True)
 def patch_tier_check_worker() -> Iterator[None]:
     """Patch TierCheckWorker to prevent real subprocesses from spawning in tests."""
-    with patch("viseron.components.storage.TierCheckWorker"):
+    with patch("tns.components.storage.TierCheckWorker"):
         yield
 
 
 @pytest.fixture(scope="session", autouse=True)
 def patch_enable_logging() -> Iterator[None]:
     """Patch enable_logging to avoid adding duplicate handlers."""
-    with patch("viseron.helpers.logs.enable_logging"):
+    with patch("tns.helpers.logs.enable_logging"):
         yield
 
 
@@ -184,8 +184,8 @@ def get_db_session_class(test_db: PostgreSQLExecutor):
 def alembic_config() -> dict[str, str]:
     """Return config for pytest-alembic."""
     return {
-        "file": "viseron/components/storage/alembic.ini",
-        "script_location": "viseron/components/storage/alembic",
+        "file": "tns/components/storage/alembic.ini",
+        "script_location": "tns/components/storage/alembic",
     }
 
 

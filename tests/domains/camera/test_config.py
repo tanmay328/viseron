@@ -5,13 +5,13 @@ from __future__ import annotations
 import pytest
 import voluptuous as vol
 
-from viseron.components.storage.config import TIER_SCHEMA_TIMELAPSE
-from viseron.domains.camera.config import BASE_CONFIG_SCHEMA, RECORDING_SCHEDULE_SCHEMA
-from viseron.domains.camera.const import (
+from tns.components.storage.config import TIER_SCHEMA_TIMELAPSE
+from tns.domains.camera.config import BASE_CONFIG_SCHEMA, RECORDING_SCHEDULE_SCHEMA
+from tns.domains.camera.const import (
     CONFIG_SCHEDULE_EVENTS,
     CONFIG_SCHEDULE_TIMEZONE,
 )
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers.validators import UNDEFINED
 
 
 def test_timezone_defaults_to_undefined():

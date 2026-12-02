@@ -13,19 +13,19 @@ from unittest.mock import MagicMock, PropertyMock, patch
 import pytest
 from sqlalchemy import insert
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIER_CATEGORY_TIMELAPSE,
     TIER_SUBCATEGORY_TIMELAPSE,
     TIMELAPSE_SEGMENT_ENCODER,
 )
-from viseron.components.storage.models import Files
-from viseron.components.storage.timelapse_segments import (
+from tns.components.storage.models import Files
+from tns.components.storage.timelapse_segments import (
     SegmentRequest,
     TimelapseSegmentBusyError,
     TimelapseSegmentError,
 )
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role, User
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role, User
 
 from tests.common import MockCamera
 from tests.components.webserver.common import TestAppBaseNoAuth
@@ -79,10 +79,7 @@ class TestTimelapseApiHandler(TestAppBaseNoAuth):
             session.commit()
 
         with patch(
-            (
-                "viseron.components.webserver.request_handler."
-                "ViseronRequestHandler._get_session"
-            ),
+            ("tns.components.webserver.request_handler.TNSRequestHandler._get_session"),
             return_value=get_db_session(),
         ):
             yield
@@ -251,7 +248,7 @@ class TestTimelapseApiHandler(TestAppBaseNoAuth):
     def test_get_frames_stream(self) -> None:
         """Test that the stream parameters are returned when a frame is readable."""
         with patch(
-            "viseron.components.webserver.api.v1.timelapse.stream_size",
+            "tns.components.webserver.api.v1.timelapse.stream_size",
             return_value=(1280, 720),
         ) as size:
             response = self.fetch(

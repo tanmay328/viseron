@@ -3,7 +3,7 @@
 import json
 import time
 
-from viseron.components.webserver.auth import MAX_ACCESS_TOKENS_PER_USER
+from tns.components.webserver.auth import MAX_ACCESS_TOKENS_PER_USER
 
 from tests.components.webserver.common import USER_ID, TestAppBaseAuth
 

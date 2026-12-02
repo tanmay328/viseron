@@ -7,10 +7,10 @@ from unittest.mock import ANY, MagicMock, call, patch
 
 import pytest
 
-from viseron.components import ComponentError, ComponentErrorSource, ValidationResult
-from viseron.config import ComponentChange, ConfigDiff, DomainChange, IdentifierChange
-from viseron.domain_registry import DomainEntry, DomainState
-from viseron.reload import (
+from tns.components import ComponentError, ComponentErrorSource, ValidationResult
+from tns.config import ComponentChange, ConfigDiff, DomainChange, IdentifierChange
+from tns.domain_registry import DomainEntry, DomainState
+from tns.reload import (
     ReloadChanges,
     ReloadResult,
     SetupPlan,
@@ -32,7 +32,7 @@ from viseron.reload import (
 )
 
 if TYPE_CHECKING:
-    from viseron.viseron_types import SupportedDomains
+    from tns.tns_types import SupportedDomains
 
 
 def _make_domain_entry(
@@ -43,7 +43,7 @@ def _make_domain_entry(
     """Create a DomainEntry."""
     return DomainEntry(
         component_name=component_name,
-        component_path=f"viseron.components.{component_name}",
+        component_path=f"tns.components.{component_name}",
         domain=domain,
         identifier=identifier,
         config={},
@@ -180,7 +180,7 @@ class TestProcessIdentifierChanges:
         )
 
         with patch(
-            "viseron.reload.diff_identifier_config",
+            "tns.reload.diff_identifier_config",
             return_value=[identifier_change, non_identifier_change],
         ):
             result = _process_identifier_changes("ffmpeg", "camera", {}, {})
@@ -195,7 +195,7 @@ class TestProcessIdentifierChanges:
         new_config: dict[str, Any] = {"cam2": {"host": "192.168.1.2"}}
 
         with patch(
-            "viseron.reload.diff_identifier_config",
+            "tns.reload.diff_identifier_config",
             return_value=[],
         ) as mock_diff:
             _process_identifier_changes("ffmpeg", "camera", old_config, new_config)
@@ -284,7 +284,7 @@ class TestGetChanges:
         assert not result.domains_to_reload
         assert not result.identifiers_to_reload
 
-    @patch("viseron.reload._process_domain_changes")
+    @patch("tns.reload._process_domain_changes")
     def test_domain_level_change(self, mock_process: MagicMock) -> None:
         """Test that domain-level changes are routed to domains_to_reload."""
         domain_change = DomainChange(
@@ -309,7 +309,7 @@ class TestGetChanges:
         assert result.domains_to_reload[0].component_name == "darknet"
         assert not result.identifiers_to_reload
 
-    @patch("viseron.reload._process_domain_changes")
+    @patch("tns.reload._process_domain_changes")
     def test_identifier_level_change(self, mock_process: MagicMock) -> None:
         """Test that identifier-level changes are routed to identifiers_to_reload."""
         id_change = IdentifierChange(
@@ -335,7 +335,7 @@ class TestGetChanges:
         assert len(result.identifiers_to_reload) == 1
         assert result.identifiers_to_reload[0].identifier == "cam1"
 
-    @patch("viseron.reload._process_domain_changes")
+    @patch("tns.reload._process_domain_changes")
     def test_mixed_component_and_domain_changes(self, mock_process: MagicMock) -> None:
         """Test mix of component-level and domain-level changes across components."""
         domain_change = DomainChange(
@@ -372,9 +372,9 @@ class TestGetChanges:
 class TestLoadAndDiffConfig:
     """Test _load_and_diff_config function."""
 
-    @patch("viseron.reload._get_changes")
-    @patch("viseron.reload.diff_config")
-    @patch("viseron.reload.load_config")
+    @patch("tns.reload._get_changes")
+    @patch("tns.reload.diff_config")
+    @patch("tns.reload.load_config")
     def test_returns_new_config_diff_and_changes(
         self,
         mock_load: MagicMock,
@@ -529,7 +529,7 @@ class TestReloadChangesRemoveDefaultComponents:
 class TestHandleRemovedComponents:
     """Test _handle_removed_components function."""
 
-    @patch("viseron.reload.unload_component")
+    @patch("tns.reload.unload_component")
     def test_no_removed_components(self, mock_unload: MagicMock) -> None:
         """Test with no removed components in the diff."""
         vis = MagicMock()
@@ -541,7 +541,7 @@ class TestHandleRemovedComponents:
         mock_unload.assert_not_called()
         assert plan.domain_components == set()
 
-    @patch("viseron.reload.unload_component", return_value=None)
+    @patch("tns.reload.unload_component", return_value=None)
     def test_removed_no_affected(self, mock_unload: MagicMock) -> None:
         """Test removed component with no affected components."""
         vis = MagicMock()
@@ -561,7 +561,7 @@ class TestHandleRemovedComponents:
         mock_unload.assert_called_once_with(vis, "ffmpeg")
         assert plan.domain_components == set()
 
-    @patch("viseron.reload.unload_component")
+    @patch("tns.reload.unload_component")
     def test_removed_with_affected_components(self, mock_unload: MagicMock) -> None:
         """Test removed component that returns affected components."""
         vis = MagicMock()
@@ -582,7 +582,7 @@ class TestHandleRemovedComponents:
         mock_unload.assert_called_once_with(vis, "ffmpeg")
         assert plan.domain_components == {"darknet", "nvr"}
 
-    @patch("viseron.reload.unload_component")
+    @patch("tns.reload.unload_component")
     def test_multiple_removed_components(self, mock_unload: MagicMock) -> None:
         """Test multiple removed components accumulate affected."""
         vis = MagicMock()
@@ -653,7 +653,7 @@ class TestHandleAddedComponents:
 class TestHandleModifiedComponents:
     """Test _handle_modified_components function."""
 
-    @patch("viseron.reload.unload_component")
+    @patch("tns.reload.unload_component")
     def test_no_modified_components(self, mock_unload: MagicMock) -> None:
         """Test with empty components_to_reload."""
         vis = MagicMock()
@@ -666,7 +666,7 @@ class TestHandleModifiedComponents:
         assert plan.components == set()
         assert plan.domain_components == set()
 
-    @patch("viseron.reload.unload_component")
+    @patch("tns.reload.unload_component")
     def test_modified_with_and_without_affected(self, mock_unload: MagicMock) -> None:
         """Test modified components with and without affected dependents."""
         vis = MagicMock()
@@ -699,7 +699,7 @@ class TestHandleModifiedComponents:
 class TestHandleModifiedDomains:
     """Test _handle_modified_domains function."""
 
-    @patch("viseron.reload.unload_domain")
+    @patch("tns.reload.unload_domain")
     def test_no_modified_domains(self, mock_unload: MagicMock) -> None:
         """Test with empty domains_to_reload."""
         vis = MagicMock()
@@ -711,7 +711,7 @@ class TestHandleModifiedDomains:
         mock_unload.assert_not_called()
         assert plan.domain_components == set()
 
-    @patch("viseron.reload.unload_domain")
+    @patch("tns.reload.unload_domain")
     def test_domain_unload_called_with_component_and_domain(
         self, mock_unload: MagicMock
     ) -> None:
@@ -735,7 +735,7 @@ class TestHandleModifiedDomains:
         assert plan.domain_components == {"darknet"}
         mock_unload.assert_called_once_with(vis, "darknet", "object_detector")
 
-    @patch("viseron.reload.unload_domain")
+    @patch("tns.reload.unload_domain")
     def test_domain_affected_components_added_to_plan(
         self, mock_unload: MagicMock
     ) -> None:
@@ -759,7 +759,7 @@ class TestHandleModifiedDomains:
         assert plan.domain_components == {"ffmpeg", "nvr", "darknet"}
         mock_unload.assert_called_once_with(vis, "ffmpeg", "camera")
 
-    @patch("viseron.reload.unload_domain")
+    @patch("tns.reload.unload_domain")
     def test_domain_no_affected_components(self, mock_unload: MagicMock) -> None:
         """Test that None return from unload_domain does not update plan."""
         vis = MagicMock()
@@ -781,7 +781,7 @@ class TestHandleModifiedDomains:
         # Only the direct component_name is added; no extra components
         assert plan.domain_components == {"darknet"}
 
-    @patch("viseron.reload.unload_domain")
+    @patch("tns.reload.unload_domain")
     def test_multiple_domain_changes(self, mock_unload: MagicMock) -> None:
         """Test multiple domain changes call unload_domain for each and merge plan."""
         vis = MagicMock()
@@ -815,7 +815,7 @@ class TestHandleModifiedDomains:
 class TestHandleModifiedIdentifiers:
     """Test _handle_modified_identifiers function."""
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_no_modified_identifiers(self, mock_chain: MagicMock) -> None:
         """Test with empty identifiers_to_reload."""
         vis = MagicMock()
@@ -827,7 +827,7 @@ class TestHandleModifiedIdentifiers:
         mock_chain.assert_not_called()
         assert plan.domain_components == set()
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_identifier_found_unloads_chain(self, mock_chain: MagicMock) -> None:
         """Test that a found identifier triggers chain unload and updates plan."""
         vis = MagicMock()
@@ -852,7 +852,7 @@ class TestHandleModifiedIdentifiers:
         vis.domain_registry.get_by_identifier.assert_called_once_with("camera", "cam1")
         mock_chain.assert_called_once_with(vis, entry.domain, entry.identifier)
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_identifier_not_found_no_unload(self, mock_chain: MagicMock) -> None:
         """Test that a missing identifier does not trigger chain unload."""
         vis = MagicMock()
@@ -876,7 +876,7 @@ class TestHandleModifiedIdentifiers:
         assert "ffmpeg" in plan.domain_components
         mock_chain.assert_not_called()
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_multiple_identifiers_mixed(self, mock_chain: MagicMock) -> None:
         """Test multiple identifiers with mixed found/not-found results."""
         vis = MagicMock()
@@ -911,7 +911,7 @@ class TestHandleModifiedIdentifiers:
         assert plan.domain_components == {"darknet", "ffmpeg"}
         mock_chain.assert_called_once_with(vis, entry.domain, entry.identifier)
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_added_identifier_unloads_dependents(self, mock_chain: MagicMock) -> None:
         """Test that adding an identifier unloads its dependents via chain."""
         vis = MagicMock()
@@ -934,7 +934,7 @@ class TestHandleModifiedIdentifiers:
         assert "ffmpeg" in plan.domain_components
         mock_chain.assert_called_once_with(vis, "camera", "cam1")
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_modified_identifier_does_not_check_dependents(
         self, mock_chain: MagicMock
     ) -> None:
@@ -965,7 +965,7 @@ class TestHandleModifiedIdentifiers:
 class TestHandleCancelledRetries:
     """Test _handle_cancelled_retries function."""
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_no_cancelled_retries(self, mock_chain: MagicMock) -> None:
         """Test with an empty cancelled retries list."""
         vis = MagicMock()
@@ -975,7 +975,7 @@ class TestHandleCancelledRetries:
 
         mock_chain.assert_not_called()
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_multiple_cancelled_retries(self, mock_chain: MagicMock) -> None:
         """Test that each cancelled retry triggers its own chain unload."""
         mock_chain.return_value = set()
@@ -1002,7 +1002,7 @@ class TestHandleCancelledRetries:
 class TestUnloadLoadedDependentsOfPendingDomains:
     """Test _unload_dependents_of_pending_domains function."""
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_no_pending_domains(self, mock_chain: MagicMock) -> None:
         """Test with no pending domains."""
         vis = MagicMock()
@@ -1013,7 +1013,7 @@ class TestUnloadLoadedDependentsOfPendingDomains:
 
         mock_chain.assert_not_called()
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_pending_domain_with_no_dependents(self, mock_chain: MagicMock) -> None:
         """Test pending domain that has no dependents."""
         vis = MagicMock()
@@ -1034,7 +1034,7 @@ class TestUnloadLoadedDependentsOfPendingDomains:
         )
         mock_chain.assert_not_called()
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_loaded_dependent_is_unloaded(self, mock_chain: MagicMock) -> None:
         """Test that a LOADED dependent of a pending domain is unloaded."""
         vis = MagicMock()
@@ -1060,7 +1060,7 @@ class TestUnloadLoadedDependentsOfPendingDomains:
             vis, loaded_dep.domain, loaded_dep.identifier
         )
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_pending_dependents_are_skipped(self, mock_chain: MagicMock) -> None:
         """Test that PENDING dependents are not unloaded."""
         vis = MagicMock()
@@ -1084,7 +1084,7 @@ class TestUnloadLoadedDependentsOfPendingDomains:
 
         mock_chain.assert_not_called()
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_multiple_pending_with_loaded_dependents(
         self, mock_chain: MagicMock
     ) -> None:
@@ -1127,7 +1127,7 @@ class TestUnloadLoadedDependentsOfPendingDomains:
             ]
         )
 
-    @patch("viseron.reload.unload_domain_chain")
+    @patch("tns.reload.unload_domain_chain")
     def test_mixed_loaded_and_non_loaded_dependents(
         self, mock_chain: MagicMock
     ) -> None:
@@ -1179,9 +1179,9 @@ class TestUnloadLoadedDependentsOfPendingDomains:
 class TestApplySetupPlan:
     """Test _apply_setup_plan function."""
 
-    @patch("viseron.reload._unload_dependents_of_pending_domains")
-    @patch("viseron.reload.setup_domains")
-    @patch("viseron.reload.setup_components")
+    @patch("tns.reload._unload_dependents_of_pending_domains")
+    @patch("tns.reload.setup_domains")
+    @patch("tns.reload.setup_components")
     def test_calls_setup_in_correct_order(
         self,
         mock_setup_components: MagicMock,
@@ -1219,9 +1219,9 @@ class TestApplySetupPlan:
         mock_unload_dependents.assert_called_once_with(vis, plan)
         mock_setup_domains.assert_called_once_with(vis)
 
-    @patch("viseron.reload._unload_dependents_of_pending_domains")
-    @patch("viseron.reload.setup_domains")
-    @patch("viseron.reload.setup_components")
+    @patch("tns.reload._unload_dependents_of_pending_domains")
+    @patch("tns.reload.setup_domains")
+    @patch("tns.reload.setup_components")
     def test_empty_plan(
         self,
         mock_setup_components: MagicMock,
@@ -1242,7 +1242,7 @@ class TestApplySetupPlan:
 class TestValidateConfig:
     """Test _validate_config function."""
 
-    @patch("viseron.reload.get_component")
+    @patch("tns.reload.get_component")
     def test_no_changes_returns_true(self, mock_get: MagicMock) -> None:
         """Test that an empty changes object validates successfully."""
         vis = MagicMock()
@@ -1252,7 +1252,7 @@ class TestValidateConfig:
         assert not result
         mock_get.assert_not_called()
 
-    @patch("viseron.reload.get_component")
+    @patch("tns.reload.get_component")
     def test_all_change_types_collected(self, mock_get: MagicMock) -> None:
         """Test components from all change types are validated and deduplicated."""
         vis = MagicMock()
@@ -1297,7 +1297,7 @@ class TestValidateConfig:
         validated = {c.args[1] for c in mock_get.call_args_list}
         assert validated == {"ffmpeg", "darknet"}
 
-    @patch("viseron.reload.get_component")
+    @patch("tns.reload.get_component")
     def test_validation_returns_false(self, mock_get: MagicMock) -> None:
         """Test that False from validate_component_config fails validation."""
         vis = MagicMock()
@@ -1322,7 +1322,7 @@ class TestValidateConfig:
         assert result[0].component_name == "ffmpeg"
         assert "test validation error" in result[0].message
 
-    @patch("viseron.reload.get_component")
+    @patch("tns.reload.get_component")
     def test_validation_exception_returns_false(self, mock_get: MagicMock) -> None:
         """Test that an exception during validation fails gracefully."""
         vis = MagicMock()
@@ -1349,7 +1349,7 @@ class TestValidateConfig:
 class TestReloadConfig:
     """Test _reload_config function."""
 
-    @patch("viseron.reload._load_and_diff_config")
+    @patch("tns.reload._load_and_diff_config")
     def test_load_failure_returns_error(self, mock_load: MagicMock) -> None:
         """Test that an exception during config loading returns a failed result."""
         vis = MagicMock()
@@ -1361,12 +1361,12 @@ class TestReloadConfig:
         assert len(result.errors) == 1
         assert "parse error" in result.errors[0].message
 
-    @patch("viseron.reload._apply_setup_plan")
-    @patch("viseron.reload._validate_config")
-    @patch("viseron.reload._handle_added_components")
-    @patch("viseron.reload._handle_removed_components")
-    @patch("viseron.reload._load_and_diff_config")
-    @patch("viseron.reload._check_default_component_changes", return_value=set())
+    @patch("tns.reload._apply_setup_plan")
+    @patch("tns.reload._validate_config")
+    @patch("tns.reload._handle_added_components")
+    @patch("tns.reload._handle_removed_components")
+    @patch("tns.reload._load_and_diff_config")
+    @patch("tns.reload._check_default_component_changes", return_value=set())
     def test_validation_failure_aborts(
         self,
         mock_check_defaults: MagicMock,
@@ -1399,16 +1399,16 @@ class TestReloadConfig:
         mock_apply.assert_not_called()
         vis.set_config.assert_not_called()
 
-    @patch("viseron.reload._apply_setup_plan")
-    @patch("viseron.reload._handle_cancelled_retries")
-    @patch("viseron.reload._handle_modified_identifiers")
-    @patch("viseron.reload._handle_modified_domains")
-    @patch("viseron.reload._handle_modified_components")
-    @patch("viseron.reload._validate_config", return_value=[])
-    @patch("viseron.reload._handle_added_components")
-    @patch("viseron.reload._handle_removed_components")
-    @patch("viseron.reload._load_and_diff_config")
-    @patch("viseron.reload._check_default_component_changes", return_value=set())
+    @patch("tns.reload._apply_setup_plan")
+    @patch("tns.reload._handle_cancelled_retries")
+    @patch("tns.reload._handle_modified_identifiers")
+    @patch("tns.reload._handle_modified_domains")
+    @patch("tns.reload._handle_modified_components")
+    @patch("tns.reload._validate_config", return_value=[])
+    @patch("tns.reload._handle_added_components")
+    @patch("tns.reload._handle_removed_components")
+    @patch("tns.reload._load_and_diff_config")
+    @patch("tns.reload._check_default_component_changes", return_value=set())
     def test_successful_reload(
         self,
         mock_check_defaults: MagicMock,
@@ -1447,16 +1447,16 @@ class TestReloadConfig:
         mock_check_defaults.assert_called_once_with(diff)
         vis.set_config.assert_called_once_with(new_config)
 
-    @patch("viseron.reload._apply_setup_plan")
-    @patch("viseron.reload._handle_cancelled_retries")
-    @patch("viseron.reload._handle_modified_identifiers")
-    @patch("viseron.reload._handle_modified_domains")
-    @patch("viseron.reload._handle_modified_components")
-    @patch("viseron.reload._validate_config", return_value=[])
-    @patch("viseron.reload._handle_added_components")
-    @patch("viseron.reload._handle_removed_components")
-    @patch("viseron.reload._load_and_diff_config")
-    @patch("viseron.reload._check_default_component_changes")
+    @patch("tns.reload._apply_setup_plan")
+    @patch("tns.reload._handle_cancelled_retries")
+    @patch("tns.reload._handle_modified_identifiers")
+    @patch("tns.reload._handle_modified_domains")
+    @patch("tns.reload._handle_modified_components")
+    @patch("tns.reload._validate_config", return_value=[])
+    @patch("tns.reload._handle_added_components")
+    @patch("tns.reload._handle_removed_components")
+    @patch("tns.reload._load_and_diff_config")
+    @patch("tns.reload._check_default_component_changes")
     def test_default_component_changes(
         self,
         mock_check_defaults: MagicMock,
@@ -1516,7 +1516,7 @@ class TestReloadConfig:
 class TestReloadConfigPublic:
     """Test reload_config function."""
 
-    @patch("viseron.reload._reload_config")
+    @patch("tns.reload._reload_config")
     def test_waits_for_init_and_delegates(
         self, mock_inner: MagicMock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -1534,7 +1534,7 @@ class TestReloadConfigPublic:
         expected = ReloadResult(success=True, diff=diff)
         mock_inner.return_value = expected
 
-        with caplog.at_level("DEBUG", logger="viseron.reload"):
+        with caplog.at_level("DEBUG", logger="tns.reload"):
             result = reload_config(vis)
 
         assert result is expected
@@ -1542,7 +1542,7 @@ class TestReloadConfigPublic:
         mock_inner.assert_called_once_with(vis)
         assert "Config reload completed in" in caplog.text
 
-    @patch("viseron.reload._reload_config")
+    @patch("tns.reload._reload_config")
     def test_reload_config_no_changes(
         self, mock_inner: MagicMock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -1552,14 +1552,14 @@ class TestReloadConfigPublic:
         expected = ReloadResult(success=True, diff=diff)
         mock_inner.return_value = expected
 
-        with caplog.at_level("DEBUG", logger="viseron.reload"):
+        with caplog.at_level("DEBUG", logger="tns.reload"):
             result = reload_config(vis)
 
         assert result is expected
         vis.initialized_event.wait.assert_called_once()
         assert "No configuration changes detected" in caplog.text
 
-    @patch("viseron.reload._reload_config")
+    @patch("tns.reload._reload_config")
     def test_reload_config_result_error(
         self, mock_inner: MagicMock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -1568,7 +1568,7 @@ class TestReloadConfigPublic:
         expected = ReloadResult(success=False)
         mock_inner.return_value = expected
 
-        with caplog.at_level("DEBUG", logger="viseron.reload"):
+        with caplog.at_level("DEBUG", logger="tns.reload"):
             result = reload_config(vis)
 
         assert result is expected

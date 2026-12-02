@@ -9,8 +9,8 @@ from typing import Annotated, Any
 import pytest
 from pydantic import Field, SecretStr, TypeAdapter, ValidationError
 
-from viseron.helpers.config_model import ConfigModel
-from viseron.helpers.config_types import (
+from tns.helpers.config_model import ConfigModel
+from tns.helpers.config_types import (
     CameraIdentifier,
     Coordinates,
     CronExpression,
@@ -27,7 +27,7 @@ from viseron.helpers.config_types import (
     Undefinable,
     Url,
 )
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers.validators import UNDEFINED
 
 Level = Annotated[Lower, OneOf({"info": 20, "debug": 10})]
 NullableOption = Annotated[Any, OneOf([None, "a", 1])]
@@ -245,7 +245,7 @@ def test_undefinable_is_dumped_without_warnings(config: dict, expected: dict) ->
 
 
 @pytest.mark.filterwarnings(
-    "ignore::viseron.helpers.config_model.LegacyConfigAccessWarning"
+    "ignore::tns.helpers.config_model.LegacyConfigAccessWarning"
 )
 def test_undefinable_reads_like_the_config_dict_did() -> None:
     """Code that compares the config dict with UNDEFINED works on the model."""

@@ -15,8 +15,8 @@ import cv2
 import numpy as np
 import pytest
 
-from viseron.components.storage.queries import TimelapseFrame
-from viseron.components.storage.timelapse_segments import (
+from tns.components.storage.queries import TimelapseFrame
+from tns.components.storage.timelapse_segments import (
     SegmentRequest,
     TimelapseSegmentBusyError,
     TimelapseSegmentEncoder,
@@ -27,7 +27,7 @@ from viseron.components.storage.timelapse_segments import (
     stream_size,
 )
 
-MODULE = "viseron.components.storage.timelapse_segments"
+MODULE = "tns.components.storage.timelapse_segments"
 
 
 def _jpeg(width: int = 64, height: int = 48) -> bytes:

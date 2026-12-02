@@ -1,9 +1,9 @@
-"""Tests for viseron.helpers.validators."""
+"""Tests for tns.helpers.validators."""
 
 import pytest
 import voluptuous as vol
 
-from viseron.helpers.validators import (
+from tns.helpers.validators import (
     UNDEFINED,
     CoerceNoneToDict,
     Maybe,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from viseron.domains.license_plate_recognition.binary_sensor import (
+from tns.domains.license_plate_recognition.binary_sensor import (
     LicensePlateRecognitionBinarySensor,
 )
 

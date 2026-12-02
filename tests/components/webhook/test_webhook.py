@@ -9,20 +9,20 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 
-from viseron.components.webhook import (
+from tns.components.webhook import (
     CONFIG_SCHEMA,
     _event_camera_identifier,
     setup,
     unload,
 )
-from viseron.components.webhook.const import COMPONENT
-from viseron.events import Event
-from viseron.helpers.config_validation import validate_config
+from tns.components.webhook.const import COMPONENT
+from tns.events import Event
+from tns.helpers.config_validation import validate_config
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
     Trigger = Callable[..., MagicMock]
 
@@ -39,12 +39,12 @@ def make_config(**keys: Any) -> dict[str, Any]:
 @pytest.fixture(name="request_mock")
 def fixture_request_mock() -> Iterator[MagicMock]:
     """Patch the HTTP request sent by the webhook."""
-    with patch("viseron.components.webhook.requests.request") as request:
+    with patch("tns.components.webhook.requests.request") as request:
         yield request
 
 
 @pytest.fixture(name="trigger")
-def fixture_trigger(vis: MockViseron, request_mock: MagicMock) -> Trigger:
+def fixture_trigger(vis: MockTNS, request_mock: MagicMock) -> Trigger:
     """Return a function that sets up the webhook and fires its event.
 
     It returns the patched requests.request.
@@ -65,7 +65,7 @@ def request_kwargs(request_mock: MagicMock) -> dict[str, Any]:
     return request_mock.call_args.kwargs
 
 
-def test_listens_to_the_event_of_each_hook(vis: MockViseron) -> None:
+def test_listens_to_the_event_of_each_hook(vis: MockTNS) -> None:
     """Each hook listens to its own trigger event, and unload stops listening."""
     config = make_config()
     config[COMPONENT]["other_hook"] = {"trigger": {"event": "other"}, "url": URL}
@@ -200,7 +200,7 @@ def test_header_values_are_not_logged(
     trigger: Trigger, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Header values can be secrets, so only the header names are logged."""
-    caplog.set_level(logging.DEBUG, logger="viseron.components.webhook")
+    caplog.set_level(logging.DEBUG, logger="tns.components.webhook")
     trigger(headers={"Authorization": "Bearer secret_token"})
     assert "Authorization" in caplog.text
     assert "secret_token" not in caplog.text
@@ -242,11 +242,11 @@ def test_event_camera_identifier(event_data: Any) -> None:
     ],
 )
 def test_paused_camera_is_skipped(
-    trigger: Trigger, vis: MockViseron, paused: bool, sent: bool
+    trigger: Trigger, vis: MockTNS, paused: bool, sent: bool
 ) -> None:
     """The event of a paused camera does not call the webhook."""
     with patch(
-        "viseron.components.webhook.notifications_paused", return_value=paused
+        "tns.components.webhook.notifications_paused", return_value=paused
     ) as notifications_paused:
         assert trigger({"camera_identifier": "cam"}).called is sent
     notifications_paused.assert_called_once_with(vis, "cam")

@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from viseron.components.edgetpu import EdgeTPU
+from tns.components.edgetpu import EdgeTPU
 
 
 @pytest.mark.parametrize(

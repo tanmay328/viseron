@@ -9,8 +9,8 @@ import pytest
 from pydantic import Field, RootModel, SecretStr
 from scripts.gen_docs.model_docs import convert_model
 
-from viseron.helpers.config_model import ComponentRoot, ConfigModel, MapKey
-from viseron.helpers.config_types import (
+from tns.helpers.config_model import ComponentRoot, ConfigModel, MapKey
+from tns.helpers.config_types import (
     CameraIdentifier,
     FloatZeroToOne,
     Lower,
@@ -19,7 +19,7 @@ from viseron.helpers.config_types import (
     Slug,
     Undefinable,
 )
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers.validators import UNDEFINED
 
 Level = Annotated[Lower, OneOf(["info", "debug"])]
 LoggerName = Annotated[str, MapKey(description="Logger name.", flag="required")]

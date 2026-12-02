@@ -11,7 +11,7 @@ from unittest.mock import MagicMock
 import pytest
 from tornado.ioloop import IOLoop
 
-from viseron.components.data_stream import DataStream
+from tns.components.data_stream import DataStream
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator

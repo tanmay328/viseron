@@ -73,7 +73,7 @@ def wait_for_log(
 # rely on bind-mounting because in the dev-container environment the test
 # process and the Docker daemon are on different filesystems.
 HTTP_PROBE_SOURCE = Path(__file__).parent / "scripts" / "http_probe.py"
-HTTP_PROBE_CONTAINER_PATH = "/tmp/viseron_http_probe.py"  # noqa: S108
+HTTP_PROBE_CONTAINER_PATH = "/tmp/tns_http_probe.py"  # noqa: S108
 
 
 def _make_tar(
@@ -238,4 +238,4 @@ def wait_for_http_in_container(
 
 def is_qemu(arch: str) -> bool:
     """Return True if the configured arch is being executed under qemu."""
-    return os.environ.get("VISERON_SMOKE_QEMU") == "1" or arch == "rpi3"
+    return os.environ.get("TNS_SMOKE_QEMU") == "1" or arch == "rpi3"

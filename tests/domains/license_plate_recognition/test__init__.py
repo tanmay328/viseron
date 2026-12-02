@@ -9,24 +9,24 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 import pytest
 
-from viseron.domains.license_plate_recognition import (
+from tns.domains.license_plate_recognition import (
     AbstractLicensePlateRecognition,
     DetectedLicensePlate,
 )
-from viseron.domains.license_plate_recognition.const import (
+from tns.domains.license_plate_recognition.const import (
     CONFIG_EXPIRE_AFTER,
     CONFIG_KNOWN_PLATES,
     CONFIG_MIN_CONFIDENCE,
     CONFIG_SAVE_PLATES,
     EVENT_PLATE_EXPIRED,
 )
-from viseron.domains.post_processor import PostProcessorFrame
-from viseron.domains.post_processor.const import (
+from tns.domains.post_processor import PostProcessorFrame
+from tns.domains.post_processor.const import (
     CONFIG_CAMERAS,
     CONFIG_LABELS,
     CONFIG_MASK,
 )
-from viseron.viseron_types import SnapshotDomain
+from tns.tns_types import SnapshotDomain
 
 from tests.common import MockCamera, MockComponent
 
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
     import numpy.typing as npt
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 CAMERA_IDENTIFIER = "test_camera"
 COMPONENT = "test_lpr"
@@ -105,7 +105,7 @@ class ConcreteLPR(AbstractLicensePlateRecognition):
 def patch_threads() -> Iterator[None]:
     """Patch RestartableThread and reset the controlled timer registry."""
     with patch(
-        "viseron.domains.post_processor.RestartableThread", autospec=True
+        "tns.domains.post_processor.RestartableThread", autospec=True
     ) as mock_thread_cls:
         mock_thread_cls.return_value = MagicMock()
         ControlledTimer.instances.clear()
@@ -114,7 +114,7 @@ def patch_threads() -> Iterator[None]:
 
 
 @pytest.fixture(name="lpr")
-def fixture_lpr(vis: MockViseron) -> ConcreteLPR:
+def fixture_lpr(vis: MockTNS) -> ConcreteLPR:
     """Return a license plate recognition post processor."""
     MockComponent(vis, COMPONENT)
     MockCamera(vis, identifier=CAMERA_IDENTIFIER)
@@ -130,7 +130,7 @@ def fixture_lpr(vis: MockViseron) -> ConcreteLPR:
     return lpr
 
 
-def _plate_expired_count(vis: MockViseron) -> int:
+def _plate_expired_count(vis: MockTNS) -> int:
     return sum(
         1
         for c in vis.dispatch_event.call_args_list
@@ -140,10 +140,10 @@ def _plate_expired_count(vis: MockViseron) -> int:
 
 
 def test_stale_expiry_does_not_expire_newer_detection(
-    lpr: ConcreteLPR, vis: MockViseron
+    lpr: ConcreteLPR, vis: MockTNS
 ) -> None:
     """A plate timer firing after a re-detection must not expire the new result."""
-    with patch("viseron.domains.license_plate_recognition.Timer", ControlledTimer):
+    with patch("tns.domains.license_plate_recognition.Timer", ControlledTimer):
         frame = MagicMock(spec=PostProcessorFrame)
         frame.shared_frame = None
 

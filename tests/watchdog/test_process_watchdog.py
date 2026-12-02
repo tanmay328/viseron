@@ -14,11 +14,11 @@ from typing import TYPE_CHECKING, Any
 import psutil
 import pytest
 
-from viseron.helpers.logs import (
+from tns.helpers.logs import (
     refresh_child_log_levels,
     unregister_child_log_levels,
 )
-from viseron.watchdog.process_watchdog import (
+from tns.watchdog.process_watchdog import (
     RestartableProcess,
     _ChildProcessTarget,
 )
@@ -132,8 +132,8 @@ class TestProcessGroupCleanup:
     ) -> None:
         """A process built by create_process_method never calls os.setsid.
 
-        It therefore shares Viseron's process group, and signalling that group
-        would take down Viseron itself.
+        It therefore shares TNS's process group, and signalling that group
+        would take down TNS itself.
         """
         pid_queue: mp.Queue = mp.Queue()
         sibling = sp.Popen(GRANDCHILD_COMMAND)  # noqa: S603

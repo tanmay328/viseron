@@ -8,9 +8,9 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from viseron.components.go2rtc import CONFIG_SCHEMA, setup
-from viseron.components.onvif.utils import extract_rtsp_from_go2rtc
-from viseron.helpers.config_validation import validate_config
+from tns.components.go2rtc import CONFIG_SCHEMA, setup
+from tns.components.onvif.utils import extract_rtsp_from_go2rtc
+from tns.helpers.config_validation import validate_config
 
 
 @pytest.mark.parametrize(
@@ -32,8 +32,8 @@ def test_onvif_stream_lookup(
     vis = Mock(data={})
     camera = Mock(_vis=vis, identifier="front")
     with (
-        patch("viseron.components.go2rtc.GO2RTC_CONFIG", str(tmp_path / "go2rtc.yaml")),
-        patch("viseron.components.go2rtc.Go2RTC.restart"),
+        patch("tns.components.go2rtc.GO2RTC_CONFIG", str(tmp_path / "go2rtc.yaml")),
+        patch("tns.components.go2rtc.Go2RTC.restart"),
     ):
         assert setup(vis, validate_config(CONFIG_SCHEMA, {"go2rtc": options}))
     assert extract_rtsp_from_go2rtc(camera) == expected

@@ -9,25 +9,25 @@ from unittest.mock import ANY, MagicMock, Mock, patch
 import numpy as np
 import pytest
 
-from viseron.components.nvr.const import (
+from tns.components.nvr.const import (
     MOTION_DETECTOR,
     OBJECT_DETECTOR,
 )
-from viseron.components.nvr.nvr import EVENT_MOTION_DETECTOR_RESULT, NVR
-from viseron.components.storage.models import TriggerTypes
-from viseron.domain_registry import DomainState
-from viseron.domains.camera import EventFrameBytesData
-from viseron.domains.camera.const import (
+from tns.components.nvr.nvr import EVENT_MOTION_DETECTOR_RESULT, NVR
+from tns.components.storage.models import TriggerTypes
+from tns.domain_registry import DomainState
+from tns.domains.camera import EventFrameBytesData
+from tns.domains.camera.const import (
     CONFIG_RECORDER,
     CONFIG_SCHEDULE_CONTINUOUS,
     CONFIG_SCHEDULE_EVENTS,
     CONFIG_SCHEDULE_TIMEZONE,
 )
-from viseron.domains.camera.recorder import ManualRecording
-from viseron.events import Event
-from viseron.helpers import utcnow
-from viseron.viseron_types import Domain
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.domains.camera.recorder import ManualRecording
+from tns.events import Event
+from tns.helpers import utcnow
+from tns.tns_types import Domain
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from tests.common import (
     MockCamera,
@@ -35,7 +35,7 @@ from tests.common import (
     MockMotionDetectorExternal,
     MockObjectDetector,
 )
-from tests.conftest import MockViseron
+from tests.conftest import MockTNS
 
 
 class FakeTime:
@@ -53,13 +53,13 @@ class FakeTime:
 
 def patch_nvr_utcnow(monkeypatch, fake_time: FakeTime) -> None:
     """Patch utcnow used by the NVR module."""
-    monkeypatch.setattr("viseron.components.nvr.nvr.utcnow", lambda: fake_time.now)
+    monkeypatch.setattr("tns.components.nvr.nvr.utcnow", lambda: fake_time.now)
 
 
 def patch_schedule_now(monkeypatch, fake_time: FakeTime) -> None:
     """Patch the clock used by the recording schedule evaluator."""
     monkeypatch.setattr(
-        "viseron.domains.camera.schedule.utcnow",
+        "tns.domains.camera.schedule.utcnow",
         lambda: fake_time.now,
     )
 
@@ -125,7 +125,7 @@ def feed_frame_to_nvr(nvr) -> None:
 
 
 def make_nvr(
-    vis: MockViseron,
+    vis: MockTNS,
     *,
     camera_output_fps=10,
     object_detector=None,
@@ -138,11 +138,9 @@ def make_nvr(
     )
 
     with (
+        patch("tns.components.nvr.nvr.OperationStateSensor", return_value=MagicMock()),
         patch(
-            "viseron.components.nvr.nvr.OperationStateSensor", return_value=MagicMock()
-        ),
-        patch(
-            "viseron.components.nvr.nvr.RestartableThread",
+            "tns.components.nvr.nvr.RestartableThread",
             return_value=MagicMock(spec=RestartableThread),
         ),
     ):
@@ -178,7 +176,7 @@ def make_nvr(
 class TestNVRInit:
     """Init tests."""
 
-    def test_init_no_detectors_no_scanners(self, vis: MockViseron):
+    def test_init_no_detectors_no_scanners(self, vis: MockTNS):
         """No detectors -> no frame scanners, output fps still recalculated."""
         nvr, cam = make_nvr(vis)
 
@@ -208,7 +206,7 @@ class TestNVRInit:
         assert nvr._frame_scanners[OBJECT_DETECTOR].scan is True
         assert MOTION_DETECTOR not in nvr._frame_scanners
 
-    def test_init_motion_only_scanner_enabled(self, vis: MockViseron):
+    def test_init_motion_only_scanner_enabled(self, vis: MockTNS):
         """Motion only -> motion scan on."""
         motion_detector = MockMotionDetector(fps=5, trigger_event_recording=True)
         nvr, cam = make_nvr(vis, motion_detector=motion_detector)
@@ -222,7 +220,7 @@ class TestNVRInit:
             ANY,
         )
 
-    def test_init_external_motion_only_no_scanners(self, vis: MockViseron):
+    def test_init_external_motion_only_no_scanners(self, vis: MockTNS):
         """External motion only -> no frame scanners, output fps still recalculated."""
         motion_detector = MockMotionDetectorExternal(trigger_event_recording=True)
         nvr, cam = make_nvr(vis, motion_detector=motion_detector)
@@ -292,7 +290,7 @@ class TestNVRInit:
         self, vis, caplog
     ):
         """require_motion disabled and warning logged if no motion detector."""
-        caplog.set_level(logging.WARNING, logger="viseron.components.nvr.nvr")
+        caplog.set_level(logging.WARNING, logger="tns.components.nvr.nvr")
         object_detector = MockObjectDetector(fps=5, scan_on_motion_only=False)
         object_detector.object_filters = {
             "person": SimpleNamespace(require_motion=True, require_motion_overlap=False)
@@ -1093,7 +1091,7 @@ class TestNVRRunManualRecording:
 
     def test_manual_recording_overrides_object_event(self, vis, monkeypatch, caplog):
         """Manual overrides ongoing object event recording."""
-        caplog.set_level(logging.DEBUG, logger="viseron.components.nvr.nvr")
+        caplog.set_level(logging.DEBUG, logger="tns.components.nvr.nvr")
         object_detector = MockObjectDetector(fps=5, scan_on_motion_only=False)
         nvr, camera = make_nvr(
             vis, camera_output_fps=5, object_detector=object_detector
@@ -1129,7 +1127,7 @@ class TestNVRRunManualRecording:
 
     def test_manual_recording_overrides_motion_event(self, vis, monkeypatch, caplog):
         """Manual overrides ongoing motion event recording."""
-        caplog.set_level(logging.DEBUG, logger="viseron.components.nvr.nvr")
+        caplog.set_level(logging.DEBUG, logger="tns.components.nvr.nvr")
         motion_detector = MockMotionDetector(fps=5, trigger_event_recording=True)
         nvr, camera = make_nvr(
             vis, camera_output_fps=5, motion_detector=motion_detector
@@ -1165,7 +1163,7 @@ class TestNVRRunManualRecording:
         self, vis, monkeypatch, caplog
     ):
         """Manual recording only triggers once."""
-        caplog.set_level(logging.DEBUG, logger="viseron.components.nvr.nvr")
+        caplog.set_level(logging.DEBUG, logger="tns.components.nvr.nvr")
         nvr, camera = make_nvr(vis, camera_output_fps=5)
         fake_time = FakeTime()
         patch_nvr_utcnow(monkeypatch, fake_time)
@@ -1193,7 +1191,7 @@ class TestNVRRunManualRecording:
 
     def test_manual_recording_no_duration(self, vis, monkeypatch, caplog):
         """Manual recording without duration."""
-        caplog.set_level(logging.DEBUG, logger="viseron.components.nvr.nvr")
+        caplog.set_level(logging.DEBUG, logger="tns.components.nvr.nvr")
         nvr, camera = make_nvr(vis, camera_output_fps=5)
         fake_time = FakeTime()
         patch_nvr_utcnow(monkeypatch, fake_time)
@@ -1222,7 +1220,7 @@ class TestNVRRunManualRecording:
         self, vis, monkeypatch, caplog
     ):
         """Manual recording without duration."""
-        caplog.set_level(logging.DEBUG, logger="viseron.components.nvr.nvr")
+        caplog.set_level(logging.DEBUG, logger="tns.components.nvr.nvr")
         nvr, camera = make_nvr(vis, camera_output_fps=5)
         fake_time = FakeTime()
         patch_nvr_utcnow(monkeypatch, fake_time)

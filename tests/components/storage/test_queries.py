@@ -9,12 +9,12 @@ import pytest
 from sqlalchemy import insert
 
 from tests.common import BaseTestWithRecordings
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIER_CATEGORY_TIMELAPSE,
     TIER_SUBCATEGORY_TIMELAPSE,
 )
-from viseron.components.storage.models import Files
-from viseron.components.storage.queries import (
+from tns.components.storage.models import Files
+from tns.components.storage.queries import (
     TimelapseFrame,
     TimelapseFrames,
     TimelapseSummary,

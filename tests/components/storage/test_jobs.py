@@ -1,4 +1,4 @@
-"""Tests for viseron.components.storage.jobs."""
+"""Tests for tns.components.storage.jobs."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 import pytest
 from apscheduler.triggers.cron import CronTrigger
 
-from viseron.components.storage.jobs import (
+from tns.components.storage.jobs import (
     CleanupJobConfig,
     EmptyFoldersCleanup,
     OrphanedDatabaseFilesCleanup,
@@ -20,13 +20,13 @@ from viseron.components.storage.jobs import (
     OrphanedFilesCleanup,
     OrphanedThumbnailsCleanup,
 )
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.viseron_types import SnapshotDomain
+from tns.exceptions import DomainNotRegisteredError
+from tns.tns_types import SnapshotDomain
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from viseron.components.storage.jobs import BaseCleanupJob
+    from tns.components.storage.jobs import BaseCleanupJob
 
 ALL_PATHS = [
     "/clips",
@@ -52,7 +52,7 @@ def _storage() -> MagicMock:
 
 
 def _vis() -> MagicMock:
-    """Return a Viseron instance with a single camera."""
+    """Return a TNS instance with a single camera."""
     vis = MagicMock()
     vis.get_registered_identifiers.return_value = {"camera": MagicMock()}
     return vis

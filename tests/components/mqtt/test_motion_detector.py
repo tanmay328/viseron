@@ -8,15 +8,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from viseron.components.mqtt.const import (
+from tns.components.mqtt.const import (
     COMPONENT as MQTT_COMPONENT,
     CONFIG_PAYLOAD_OFF,
     CONFIG_PAYLOAD_ON,
     CONFIG_TOPIC,
 )
-from viseron.components.mqtt.helpers import SubscribeTopic
-from viseron.components.mqtt.motion_detector import MQTTMotionDetector
-from viseron.domains.motion_detector.const import (
+from tns.components.mqtt.helpers import SubscribeTopic
+from tns.components.mqtt.motion_detector import MQTTMotionDetector
+from tns.domains.motion_detector.const import (
     CONFIG_CAMERAS,
     CONFIG_MAX_MOTION_DURATION,
     CONFIG_MAX_RECORDER_KEEPALIVE,
@@ -27,11 +27,11 @@ from viseron.domains.motion_detector.const import (
 from tests.common import MockCamera, MockComponent
 
 if TYPE_CHECKING:
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 CAMERA_IDENTIFIER = "test_camera"
-TOPIC = "viseron/test_camera/motion"
+TOPIC = "tns/test_camera/motion"
 
 
 class DummyMessage:
@@ -43,7 +43,7 @@ class DummyMessage:
 
 
 @pytest.fixture
-def mqtt_client(vis: MockViseron) -> MagicMock:
+def mqtt_client(vis: MockTNS) -> MagicMock:
     """Register a MagicMock MQTT client under the component slot."""
     client = MagicMock()
     vis.data[MQTT_COMPONENT] = client
@@ -52,7 +52,7 @@ def mqtt_client(vis: MockViseron) -> MagicMock:
 
 
 @pytest.fixture
-def camera(vis: MockViseron) -> MockCamera:
+def camera(vis: MockTNS) -> MockCamera:
     """Register a camera."""
     return MockCamera(vis, identifier=CAMERA_IDENTIFIER)
 
@@ -72,15 +72,13 @@ def _config(**overrides: Any) -> dict:
 
 
 def _make_detector(
-    vis: MockViseron, _mqtt_client: MagicMock, **overrides: Any
+    vis: MockTNS, _mqtt_client: MagicMock, **overrides: Any
 ) -> MQTTMotionDetector:
     return MQTTMotionDetector(vis, _config(**overrides), CAMERA_IDENTIFIER)
 
 
 @pytest.mark.usefixtures("camera")
-def test_subscribes_to_configured_topic(
-    vis: MockViseron, mqtt_client: MagicMock
-) -> None:
+def test_subscribes_to_configured_topic(vis: MockTNS, mqtt_client: MagicMock) -> None:
     """The detector must subscribe to the configured MQTT topic on init."""
     _make_detector(vis, mqtt_client)
     assert mqtt_client.subscribe.call_count == 1
@@ -90,7 +88,7 @@ def test_subscribes_to_configured_topic(
 
 
 @pytest.mark.usefixtures("camera")
-def test_payload_on_sets_motion_true(vis: MockViseron, mqtt_client: MagicMock) -> None:
+def test_payload_on_sets_motion_true(vis: MockTNS, mqtt_client: MagicMock) -> None:
     """A 'payload_on' message must mark motion as detected."""
     detector = _make_detector(vis, mqtt_client)
     detector._on_message(DummyMessage("on"))
@@ -98,9 +96,7 @@ def test_payload_on_sets_motion_true(vis: MockViseron, mqtt_client: MagicMock) -
 
 
 @pytest.mark.usefixtures("camera")
-def test_payload_off_sets_motion_false(
-    vis: MockViseron, mqtt_client: MagicMock
-) -> None:
+def test_payload_off_sets_motion_false(vis: MockTNS, mqtt_client: MagicMock) -> None:
     """A 'payload_off' message must clear motion."""
     detector = _make_detector(vis, mqtt_client)
     detector._on_message(DummyMessage("on"))
@@ -109,7 +105,7 @@ def test_payload_off_sets_motion_false(
 
 
 @pytest.mark.usefixtures("camera")
-def test_custom_payloads(vis: MockViseron, mqtt_client: MagicMock) -> None:
+def test_custom_payloads(vis: MockTNS, mqtt_client: MagicMock) -> None:
     """Custom payload_on / payload_off strings must be honoured."""
     detector = _make_detector(
         vis, mqtt_client, payload_on="MOTION", payload_off="CLEAR"
@@ -121,9 +117,7 @@ def test_custom_payloads(vis: MockViseron, mqtt_client: MagicMock) -> None:
 
 
 @pytest.mark.usefixtures("camera")
-def test_json_payload_with_detected_field(
-    vis: MockViseron, mqtt_client: MagicMock
-) -> None:
+def test_json_payload_with_detected_field(vis: MockTNS, mqtt_client: MagicMock) -> None:
     """JSON payloads of {detected: bool} must drive the state."""
     detector = _make_detector(vis, mqtt_client)
     detector._on_message(DummyMessage(json.dumps({"detected": True})))
@@ -133,9 +127,7 @@ def test_json_payload_with_detected_field(
 
 
 @pytest.mark.usefixtures("camera")
-def test_unrecognised_payload_is_ignored(
-    vis: MockViseron, mqtt_client: MagicMock
-) -> None:
+def test_unrecognised_payload_is_ignored(vis: MockTNS, mqtt_client: MagicMock) -> None:
     """Garbage payloads must not change motion state."""
     detector = _make_detector(vis, mqtt_client)
     detector._on_message(DummyMessage("on"))

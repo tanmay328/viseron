@@ -11,12 +11,12 @@ import numpy as np
 import pytest
 from apscheduler.jobstores.base import JobLookupError
 
-from viseron.components.storage.models import TriggerTypes
-from viseron.domains.camera import AbstractCamera
-from viseron.domains.camera.const import DEFAULT_OUTPUT_FPS
-from viseron.domains.camera.entity.sensor import CameraNotificationsPausedSensor
-from viseron.domains.camera.shared_frames import SharedFrame
-from viseron.viseron_types import SnapshotDomain
+from tns.components.storage.models import TriggerTypes
+from tns.domains.camera import AbstractCamera
+from tns.domains.camera.const import DEFAULT_OUTPUT_FPS
+from tns.domains.camera.entity.sensor import CameraNotificationsPausedSensor
+from tns.domains.camera.shared_frames import SharedFrame
+from tns.tns_types import SnapshotDomain
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -150,8 +150,8 @@ def _write_snapshot(frame: npt.NDArray[np.uint8], **kwargs) -> tuple[str, MagicM
         _logger=MagicMock(),
     )
     with (
-        patch("viseron.domains.camera.cv2.imwrite") as mock_imwrite,
-        patch("viseron.domains.camera.create_directory"),
+        patch("tns.domains.camera.cv2.imwrite") as mock_imwrite,
+        patch("tns.domains.camera.create_directory"),
     ):
         path = AbstractCamera.write_snapshot(
             stub,  # type: ignore[arg-type]
@@ -176,7 +176,7 @@ class TestBuildSnapshotFrame:
         frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
         detected_object = MagicMock()
 
-        with patch("viseron.domains.camera.draw_objects") as mock_draw_objects:
+        with patch("tns.domains.camera.draw_objects") as mock_draw_objects:
             result = _build_snapshot_frame(frame, detected_object=detected_object)
 
         mock_draw_objects.assert_called_once_with(frame, [detected_object])
@@ -186,7 +186,7 @@ class TestBuildSnapshotFrame:
         """A relative bbox is annotated using absolute coordinates."""
         frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
 
-        with patch("viseron.domains.camera.annotate_frame") as mock_annotate_frame:
+        with patch("tns.domains.camera.annotate_frame") as mock_annotate_frame:
             _build_snapshot_frame(frame, bbox=(0.1, 0.1, 0.2, 0.2), text="ABC123 90%")
 
         mock_annotate_frame.assert_called_once_with(
@@ -299,7 +299,7 @@ def _sensor_state(camera: _NotificationsStub) -> str:
 @pytest.fixture(name="utcnow")
 def fixture_utcnow():
     """Freeze the camera domain's clock at NOW."""
-    with patch("viseron.domains.camera.utcnow", return_value=NOW) as mock_utcnow:
+    with patch("tns.domains.camera.utcnow", return_value=NOW) as mock_utcnow:
         yield mock_utcnow
 
 

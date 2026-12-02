@@ -8,7 +8,7 @@ from unittest.mock import ANY, MagicMock, patch
 
 import pytest
 
-from viseron.components.ffmpeg.const import (
+from tns.components.ffmpeg.const import (
     CONFIG_AUDIO_CODEC,
     CONFIG_CODEC,
     CONFIG_FFMPEG_LOGLEVEL,
@@ -44,16 +44,16 @@ from viseron.components.ffmpeg.const import (
     DEFAULT_USERNAME,
     DEFAULT_WIDTH,
 )
-from viseron.components.ffmpeg.stream import FFprobe, Stream
-from viseron.const import (
+from tns.components.ffmpeg.stream import FFprobe, Stream
+from tns.const import (
     CAMERA_SEGMENT_DURATION,
     ENV_CUDA_SUPPORTED,
     ENV_JETSON_NANO,
     ENV_RASPBERRYPI3,
     ENV_RASPBERRYPI4,
 )
-from viseron.exceptions import StreamInformationError
-from viseron.helpers.validators import UNDEFINED
+from tns.exceptions import StreamInformationError
+from tns.helpers.validators import UNDEFINED
 
 from tests.common import MockCamera
 

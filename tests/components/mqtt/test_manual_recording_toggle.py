@@ -8,17 +8,17 @@ from unittest.mock import MagicMock, Mock
 
 import pytest
 
-from viseron.components.mqtt import MQTT
-from viseron.components.mqtt.const import COMPONENT as MQTT_COMPONENT
-from viseron.components.mqtt.entity.toggle import (
+from tns.components.mqtt import MQTT
+from tns.components.mqtt.const import COMPONENT as MQTT_COMPONENT
+from tns.components.mqtt.entity.toggle import (
     ManualRecordingToggleMQTTEntity,
     manual_recording_command_handler,
 )
-from viseron.components.storage.models import TriggerTypes
-from viseron.domains.camera.recorder import ManualRecording
+from tns.components.storage.models import TriggerTypes
+from tns.domains.camera.recorder import ManualRecording
 
 from tests.common import MockCamera
-from tests.conftest import MockViseron
+from tests.conftest import MockTNS
 
 
 class DummyMessage:
@@ -151,7 +151,7 @@ def test_stop_when_no_manual_recording_does_nothing(nvr):
     nvr.stop_manual_recording.assert_not_called()
 
 
-def test_entity_command_handler_routes_to_handler(vis: MockViseron, nvr, monkeypatch):
+def test_entity_command_handler_routes_to_handler(vis: MockTNS, nvr, monkeypatch):
     """MQTT entity forwards messages to the command handler."""
     vis.data[MQTT_COMPONENT] = MagicMock(spec=MQTT)
     toggle = types.SimpleNamespace(nvr=nvr, domain="nvr", object_id="manual_recording")
@@ -164,7 +164,7 @@ def test_entity_command_handler_routes_to_handler(vis: MockViseron, nvr, monkeyp
 
     spy = Mock()
     monkeypatch.setattr(
-        "viseron.components.mqtt.entity.toggle.manual_recording_command_handler", spy
+        "tns.components.mqtt.entity.toggle.manual_recording_command_handler", spy
     )
     message = make_message("on")
     entity.command_handler(message)

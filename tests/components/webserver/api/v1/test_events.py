@@ -10,10 +10,10 @@ from unittest.mock import PropertyMock, patch
 import pytest
 from sqlalchemy import insert
 
-from viseron.components.storage.models import Motion, PostProcessorResults
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role, User
-from viseron.domains.camera.const import CONFIG_LOOKBACK, CONFIG_RECORDER
+from tns.components.storage.models import Motion, PostProcessorResults
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role, User
+from tns.domains.camera.const import CONFIG_LOOKBACK, CONFIG_RECORDER
 
 from tests.common import BaseTestWithRecordings, MockCamera
 from tests.components.webserver.common import TestAppBaseNoAuth
@@ -98,15 +98,15 @@ class TestEventsApiHandler(TestAppBaseNoAuth, BaseTestWithRecordings):
         with (
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_camera"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_camera"
                 ),
                 return_value=mocked_camera,
             ),
             patch(
                 (
-                    "viseron.components.webserver.request_handler."
-                    "ViseronRequestHandler._get_session"
+                    "tns.components.webserver.request_handler."
+                    "TNSRequestHandler._get_session"
                 ),
                 return_value=get_db_session(),
             ),

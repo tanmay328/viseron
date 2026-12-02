@@ -1,9 +1,9 @@
-"""Tests for viseron.helpers.json."""
+"""Tests for tns.helpers.json."""
 
 import datetime
 import json
 
-from viseron.helpers.json import JSONEncoder
+from tns.helpers.json import JSONEncoder
 
 
 def test_naive_datetime_is_serialized_as_utc():

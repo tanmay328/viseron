@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from viseron.components.logger import CONFIG_SCHEMA
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
+from tns.components.logger import CONFIG_SCHEMA
+from tns.helpers.config_validation import ConfigValidationError, validate_config
 
 ACCEPTED = [
     pytest.param({"logger": {}}, id="minimal"),
@@ -16,8 +16,8 @@ ACCEPTED = [
             "logger": {
                 "default_level": "info",
                 "logs": {
-                    "viseron.components.ffmpeg": "debug",
-                    "viseron.components.edgetpu": "debug",
+                    "tns.components.ffmpeg": "debug",
+                    "tns.components.edgetpu": "debug",
                 },
                 "cameras": {"camera_one": "debug"},
             }
@@ -28,7 +28,7 @@ ACCEPTED = [
 
 REJECTED = [
     pytest.param({"logger": {"default_level": "loud"}}, id="unknown_default_level"),
-    pytest.param({"logger": {"logs": {"viseron": "loud"}}}, id="unknown_level_in_logs"),
+    pytest.param({"logger": {"logs": {"tns": "loud"}}}, id="unknown_level_in_logs"),
     pytest.param(
         {"logger": {"cameras": {"camera_one": "loud"}}}, id="unknown_level_in_cameras"
     ),
@@ -59,12 +59,12 @@ def test_config_is_rejected(config: dict) -> None:
         pytest.param(
             {
                 "default_level": "DEBUG",
-                "logs": {"viseron": "Info"},
+                "logs": {"tns": "Info"},
                 "cameras": {"camera_one": "WARNING"},
             },
             {
                 "default_level": "debug",
-                "logs": {"viseron": "info"},
+                "logs": {"tns": "info"},
                 "cameras": {"camera_one": "warning"},
             },
             id="levels_are_lowercased",

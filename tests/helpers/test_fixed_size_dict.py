@@ -1,6 +1,6 @@
 """Test the FixedSizeDict class."""
 
-from viseron.helpers.fixed_size_dict import FixedSizeDict
+from tns.helpers.fixed_size_dict import FixedSizeDict
 
 
 class TestFixedSizeDict:

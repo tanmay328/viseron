@@ -13,8 +13,8 @@ import pytest
 import voluptuous as vol
 from pydantic import RootModel
 
-from viseron.domain_registry import DomainEntry, DomainState
-from viseron.domains import (
+from tns.domain_registry import DomainEntry, DomainState
+from tns.domains import (
     OptionalDomain,
     RequireDomain,
     _handle_failed_domain,
@@ -28,18 +28,18 @@ from viseron.domains import (
     unload_domain_chain,
     unload_domain_identifier,
 )
-from viseron.exceptions import DomainNotReady
-from viseron.helpers.config_model import ConfigModel
-from viseron.helpers.config_types import CameraIdentifier
+from tns.exceptions import DomainNotReady
+from tns.helpers.config_model import ConfigModel
+from tns.helpers.config_types import CameraIdentifier
 
 from tests.common import MockComponent, MockDomainModule
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron.viseron_types import SupportedDomains
+    from tns.tns_types import SupportedDomains
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 class ModelCamera(ConfigModel):
@@ -55,7 +55,7 @@ class ModelCameras(RootModel[dict[CameraIdentifier, ModelCamera]]):
 class TestGetUnloadOrder:
     """Test get_unload_order function."""
 
-    def test_single_domain_no_dependents(self, vis: MockViseron):
+    def test_single_domain_no_dependents(self, vis: MockTNS):
         """Test unload order for a single domain with no dependents."""
         registry = vis.domain_registry
 
@@ -75,7 +75,7 @@ class TestGetUnloadOrder:
         assert result[0].domain == "camera"
         assert result[0].identifier == "cam1"
 
-    def test_domain_with_multiple_dependents(self, vis: MockViseron):
+    def test_domain_with_multiple_dependents(self, vis: MockTNS):
         """Test unload order with multiple dependent domains."""
         registry = vis.domain_registry
 
@@ -120,7 +120,7 @@ class TestGetUnloadOrder:
         assert "nvr" in domains[:2]
         assert "object_detector" in domains[:2]
 
-    def test_chain_of_dependents(self, vis: MockViseron):
+    def test_chain_of_dependents(self, vis: MockTNS):
         """Test unload order with a chain of dependencies."""
         registry = vis.domain_registry
 
@@ -164,7 +164,7 @@ class TestGetUnloadOrder:
         assert result[1].domain == "object_detector"
         assert result[2].domain == "camera"
 
-    def test_nonexistent_domain(self, vis: MockViseron):
+    def test_nonexistent_domain(self, vis: MockTNS):
         """Test unload order for a domain that doesn't exist."""
         result = get_unload_order(vis, "nonexistent", "id1")  # type: ignore[arg-type]
 
@@ -180,7 +180,7 @@ class TestGetUnloadOrder:
     )
     def test_different_identifiers(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         target_domain: SupportedDomains,
         target_id: str,
         expected_count: int,
@@ -214,7 +214,7 @@ class TestGetUnloadOrder:
 
         assert len(result) == expected_count
 
-    def test_optional_domain_dependency(self, vis: MockViseron):
+    def test_optional_domain_dependency(self, vis: MockTNS):
         """Test that optional dependencies are also included in unload order."""
         registry = vis.domain_registry
 
@@ -250,7 +250,7 @@ class TestGetUnloadOrder:
 class TestUnloadDomainIdentifier:
     """Test unload_domain_identifier function."""
 
-    def test_unload_domain_success(self, vis: MockViseron):
+    def test_unload_domain_success(self, vis: MockTNS):
         """Test successful domain unload."""
         # Create mock instance with unload method
         mock_instance = Mock()
@@ -275,7 +275,7 @@ class TestUnloadDomainIdentifier:
         mock_instance.unload.assert_called_once()
 
     def test_unload_without_unload_method(
-        self, vis: MockViseron, caplog: pytest.LogCaptureFixture
+        self, vis: MockTNS, caplog: pytest.LogCaptureFixture
     ):
         """Test unload succeeds even if domain has no unload method."""
         caplog.set_level(DEBUG)
@@ -300,7 +300,7 @@ class TestUnloadDomainIdentifier:
         assert registry.get("camera", "cam1") is None
         assert "Domain camera with identifier cam1 has no unload method" in caplog.text
 
-    def test_unload_handles_unload_exception(self, vis: MockViseron):
+    def test_unload_handles_unload_exception(self, vis: MockTNS):
         """Test that exceptions in unload method are handled gracefully."""
         # Create mock instance that raises exception
         mock_instance = Mock()
@@ -322,7 +322,7 @@ class TestUnloadDomainIdentifier:
         assert registry.get("camera", "cam1") is None
         mock_instance.unload.assert_called_once()
 
-    def test_unload_removes_entities(self, vis: MockViseron):
+    def test_unload_removes_entities(self, vis: MockTNS):
         """Test that entities are removed during unload."""
         # Set up entity ownership structure
         vis.states._register_entity_owner(
@@ -365,7 +365,7 @@ class TestUnloadDomainIdentifier:
         ],
     )
     def test_unload_handles_missing_entity_structure(
-        self, vis: MockViseron, entity_structure: dict[str, Any]
+        self, vis: MockTNS, entity_structure: dict[str, Any]
     ):
         """Test unload handles missing or incomplete entity structures."""
         vis.states._entity_owner = entity_structure
@@ -386,7 +386,7 @@ class TestUnloadDomainIdentifier:
             mock_unload_entity.assert_not_called()
 
     def test_unload_with_no_instance(
-        self, vis: MockViseron, caplog: pytest.LogCaptureFixture
+        self, vis: MockTNS, caplog: pytest.LogCaptureFixture
     ):
         """Test unload succeeds when entry has no instance."""
         caplog.set_level(DEBUG)
@@ -408,13 +408,13 @@ class TestUnloadDomainIdentifier:
 
     def test_unload_nonexistent_domain_returns_none(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
     ):
         """Test that unloading a domain that doesn't exist returns None."""
         result = unload_domain_identifier(vis, "camera", "nonexistent")
         assert result is None
 
-    def test_unload_cancels_retry(self, vis: MockViseron):
+    def test_unload_cancels_retry(self, vis: MockTNS):
         """Test that cancel_retry is called during unload."""
         registry = vis.domain_registry
         registry.register(
@@ -434,7 +434,7 @@ class TestUnloadDomainIdentifier:
 class TestUnloadDomainChain:
     """Test unload_domain_chain function."""
 
-    def test_returns_affected_components(self, vis: MockViseron):
+    def test_returns_affected_components(self, vis: MockTNS):
         """Test that only dependent component names are returned, not the root's."""
         registry = vis.domain_registry
         registry.register(
@@ -463,7 +463,7 @@ class TestUnloadDomainChain:
         assert registry.get("camera", "cam1") is None
         assert registry.get("nvr", "cam1") is None
 
-    def test_unloads_in_dependents_first_order(self, vis: MockViseron):
+    def test_unloads_in_dependents_first_order(self, vis: MockTNS):
         """Test that dependents are unloaded before their dependency."""
         unloaded_order: list[str] = []
 
@@ -498,7 +498,7 @@ class TestUnloadDomainChain:
 
         assert unloaded_order == ["nvr", "camera"]
 
-    def test_nonexistent_domain_returns_empty_set(self, vis: MockViseron):
+    def test_nonexistent_domain_returns_empty_set(self, vis: MockTNS):
         """Test that a nonexistent domain returns an empty set."""
         affected = unload_domain_chain(
             vis,
@@ -513,33 +513,33 @@ class TestUnloadDomain:
 
     def _register_domain(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         component_name: str = "test_comp",
         domain: SupportedDomains = "camera",
         identifier: str = "cam1",
     ) -> None:
         vis.domain_registry.register(
             component_name=component_name,
-            component_path=f"viseron.components.{component_name}",
+            component_path=f"tns.components.{component_name}",
             domain=domain,
             identifier=identifier,
             config={},
         )
         vis.domain_registry.set_state(domain, identifier, DomainState.LOADED)
 
-    def test_returns_none_when_component_not_found(self, vis: MockViseron):
+    def test_returns_none_when_component_not_found(self, vis: MockTNS):
         """Test that None is returned when the component is not in LOADED."""
         result = unload_domain(vis, "nonexistent_comp", "camera")
         assert result is None
 
-    def test_unloads_all_identifiers_for_domain(self, vis: MockViseron):
+    def test_unloads_all_identifiers_for_domain(self, vis: MockTNS):
         """Test that every identifier belonging to the component/domain is unloaded."""
         MockComponent(vis, "test_comp")
         self._register_domain(vis, identifier="cam1")
         self._register_domain(vis, identifier="cam2")
 
         with patch(
-            "viseron.domains.importlib.import_module",
+            "tns.domains.importlib.import_module",
             side_effect=ModuleNotFoundError,
         ):
             result = unload_domain(vis, "test_comp", "camera")
@@ -548,7 +548,7 @@ class TestUnloadDomain:
         assert vis.domain_registry.get("camera", "cam1") is None
         assert vis.domain_registry.get("camera", "cam2") is None
 
-    def test_returns_affected_components(self, vis: MockViseron):
+    def test_returns_affected_components(self, vis: MockTNS):
         """Test that only dependent component names are returned."""
         MockComponent(vis, "test_comp")
         self._register_domain(vis, identifier="cam1")
@@ -556,7 +556,7 @@ class TestUnloadDomain:
         # Register a dependent in another component
         vis.domain_registry.register(
             component_name="nvr_comp",
-            component_path="viseron.components.nvr_comp",
+            component_path="tns.components.nvr_comp",
             domain="nvr",
             identifier="cam1",
             config={},
@@ -565,7 +565,7 @@ class TestUnloadDomain:
         vis.domain_registry.set_state("nvr", "cam1", DomainState.LOADED)
 
         with patch(
-            "viseron.domains.importlib.import_module",
+            "tns.domains.importlib.import_module",
             side_effect=ModuleNotFoundError,
         ):
             result = unload_domain(vis, "test_comp", "camera")
@@ -574,7 +574,7 @@ class TestUnloadDomain:
         assert "test_comp" not in result
         assert "nvr_comp" in result
 
-    def test_calls_domain_module_unload(self, vis: MockViseron):
+    def test_calls_domain_module_unload(self, vis: MockTNS):
         """Test that the domain module's unload() is called if it exists."""
         MockComponent(vis, "test_comp")
         self._register_domain(vis, identifier="cam1")
@@ -584,13 +584,13 @@ class TestUnloadDomain:
         mock_module = Mock()
         mock_module.unload = lambda _vis: unload_called.append(True)
 
-        with patch("viseron.domains.importlib.import_module", return_value=mock_module):
+        with patch("tns.domains.importlib.import_module", return_value=mock_module):
             unload_domain(vis, "test_comp", "camera")
 
         assert unload_called, "domain module's unload() was not called"
 
     def test_no_domain_module_unload_method(
-        self, vis: MockViseron, caplog: pytest.LogCaptureFixture
+        self, vis: MockTNS, caplog: pytest.LogCaptureFixture
     ):
         """Test that missing unload() on domain module is handled gracefully."""
         caplog.set_level(DEBUG)
@@ -599,13 +599,13 @@ class TestUnloadDomain:
 
         mock_module = Mock(spec=[])  # no unload attribute
 
-        with patch("viseron.domains.importlib.import_module", return_value=mock_module):
+        with patch("tns.domains.importlib.import_module", return_value=mock_module):
             result = unload_domain(vis, "test_comp", "camera")
 
         assert result is not None
         assert "has no unload method" in caplog.text
 
-    def test_domain_module_unload_exception_is_handled(self, vis: MockViseron):
+    def test_domain_module_unload_exception_is_handled(self, vis: MockTNS):
         """Test that an exception in domain module unload() doesn't propagate."""
         MockComponent(vis, "test_comp")
         self._register_domain(vis, identifier="cam1")
@@ -613,18 +613,18 @@ class TestUnloadDomain:
         mock_module = Mock()
         mock_module.unload = Mock(side_effect=RuntimeError("unload boom"))
 
-        with patch("viseron.domains.importlib.import_module", return_value=mock_module):
+        with patch("tns.domains.importlib.import_module", return_value=mock_module):
             result = unload_domain(vis, "test_comp", "camera")  # must not raise
 
         assert result is not None
 
-    def test_module_not_found_returns_affected_components(self, vis: MockViseron):
+    def test_module_not_found_returns_affected_components(self, vis: MockTNS):
         """Test that a missing domain module still returns accumulated affected set."""
         MockComponent(vis, "test_comp")
         self._register_domain(vis, identifier="cam1")
 
         with patch(
-            "viseron.domains.importlib.import_module",
+            "tns.domains.importlib.import_module",
             side_effect=ModuleNotFoundError("no module"),
         ):
             result = unload_domain(vis, "test_comp", "camera")
@@ -633,14 +633,14 @@ class TestUnloadDomain:
         assert result is not None
         assert isinstance(result, set)
 
-    def test_no_identifiers_returns_empty_set(self, vis: MockViseron):
+    def test_no_identifiers_returns_empty_set(self, vis: MockTNS):
         """Test that a component with no registered identifiers returns an empty set."""
         MockComponent(vis, "test_comp")
         # No domains registered
 
         mock_module = Mock(spec=[])  # no unload
 
-        with patch("viseron.domains.importlib.import_module", return_value=mock_module):
+        with patch("tns.domains.importlib.import_module", return_value=mock_module):
             result = unload_domain(vis, "test_comp", "camera")
 
         assert result == set()
@@ -654,7 +654,7 @@ class TestHandleFailedDomain:
         [DomainState.FAILED, DomainState.RETRYING],
     )
     def test_handle_failed_domain_sets_state(
-        self, vis: MockViseron, state: Literal[DomainState.FAILED, DomainState.RETRYING]
+        self, vis: MockTNS, state: Literal[DomainState.FAILED, DomainState.RETRYING]
     ) -> None:
         """Test _handle_failed_domain sets the correct state."""
         vis.domain_registry.register(
@@ -667,7 +667,7 @@ class TestHandleFailedDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch("viseron.components.importlib.import_module") as mock_import:
+        with patch("tns.components.importlib.import_module") as mock_import:
             mock_import.side_effect = ModuleNotFoundError("No domain module")
             _handle_failed_domain(vis, entry, state, error="Test error")
 
@@ -676,13 +676,11 @@ class TestHandleFailedDomain:
         assert updated_entry.state == state
         assert updated_entry.error == "Test error"
 
-    def test_handle_failed_domain_with_setup_failed_handler(
-        self, vis: MockViseron
-    ) -> None:
+    def test_handle_failed_domain_with_setup_failed_handler(self, vis: MockTNS) -> None:
         """Test _handle_failed_domain calls setup_failed handler."""
         error_instance = Mock()
 
-        def setup_failed_handler(_vis_arg: MockViseron, _entry_arg: Mock) -> Mock:
+        def setup_failed_handler(_vis_arg: MockTNS, _entry_arg: Mock) -> Mock:
             return error_instance
 
         mock_domain_module = Mock()
@@ -699,7 +697,7 @@ class TestHandleFailedDomain:
         assert entry is not None
 
         with patch(
-            "viseron.components.importlib.import_module",
+            "tns.components.importlib.import_module",
             return_value=mock_domain_module,
         ):
             _handle_failed_domain(vis, entry, DomainState.FAILED, error="Test error")
@@ -709,7 +707,7 @@ class TestHandleFailedDomain:
         assert updated_entry.error_instance == error_instance
 
     def test_handle_failed_domain_no_handler(
-        self, vis: MockViseron, caplog: pytest.LogCaptureFixture
+        self, vis: MockTNS, caplog: pytest.LogCaptureFixture
     ) -> None:
         """Test _handle_failed_domain when domain module doesn't exist."""
         caplog.set_level(logging.DEBUG)
@@ -726,7 +724,7 @@ class TestHandleFailedDomain:
 
         # Domain module import will fail, triggering the exception handler
         with patch(
-            "viseron.components.importlib.import_module",
+            "tns.components.importlib.import_module",
             side_effect=ModuleNotFoundError("No module"),
         ):
             _handle_failed_domain(vis, entry, DomainState.FAILED, error="Test error")
@@ -737,7 +735,7 @@ class TestHandleFailedDomain:
         assert updated_entry.error_instance is None
         assert "No setup_failed handler" in caplog.text
 
-    def test_handle_failed_domain_no_setup_failed_attr(self, vis: MockViseron) -> None:
+    def test_handle_failed_domain_no_setup_failed_attr(self, vis: MockTNS) -> None:
         """Test _handle_failed_domain when module exists but has no setup_failed."""
         mock_domain_module = Mock(spec=[])
 
@@ -752,7 +750,7 @@ class TestHandleFailedDomain:
         assert entry is not None
 
         with patch(
-            "viseron.components.importlib.import_module",
+            "tns.components.importlib.import_module",
             return_value=mock_domain_module,
         ):
             _handle_failed_domain(vis, entry, DomainState.FAILED, error="Test error")
@@ -767,7 +765,7 @@ class TestHandleFailedDomain:
 class TestWaitForDependencies:
     """Test _wait_for_dependencies function."""
 
-    def test_no_dependencies_returns_true(self, vis: MockViseron) -> None:
+    def test_no_dependencies_returns_true(self, vis: MockTNS) -> None:
         """Test that no dependencies returns True immediately."""
         entry = DomainEntry(
             component_name="test",
@@ -782,7 +780,7 @@ class TestWaitForDependencies:
         result: bool = _wait_for_dependencies(vis, entry)
         assert result is True
 
-    def test_required_dependency_already_loaded(self, vis: MockViseron) -> None:
+    def test_required_dependency_already_loaded(self, vis: MockTNS) -> None:
         """Test skips already loaded required dependencies."""
         # Register and mark a dependency as loaded
         vis.domain_registry.register(
@@ -809,7 +807,7 @@ class TestWaitForDependencies:
         result: bool = _wait_for_dependencies(vis, entry)
         assert result is True
 
-    def test_required_dependency_future_success(self, vis: MockViseron) -> None:
+    def test_required_dependency_future_success(self, vis: MockTNS) -> None:
         """Test waits for required dependency future to complete."""
         # Register dependency
         vis.domain_registry.register(
@@ -839,7 +837,7 @@ class TestWaitForDependencies:
         assert result is True
 
     def test_required_dependency_future_failure(
-        self, vis: MockViseron, caplog: pytest.LogCaptureFixture
+        self, vis: MockTNS, caplog: pytest.LogCaptureFixture
     ) -> None:
         """Test returns False when required dependency fails."""
         vis.domain_registry.register(
@@ -868,7 +866,7 @@ class TestWaitForDependencies:
         assert result is False
         assert "Unable to setup dependencies for domain camera" in caplog.text
 
-    def test_optional_dependency_not_configured_skipped(self, vis: MockViseron) -> None:
+    def test_optional_dependency_not_configured_skipped(self, vis: MockTNS) -> None:
         """Test optional dependency not configured is skipped."""
         entry = DomainEntry(
             component_name="test",
@@ -884,7 +882,7 @@ class TestWaitForDependencies:
         result: bool = _wait_for_dependencies(vis, entry)
         assert result is True
 
-    def test_optional_dependency_configured_awaited(self, vis: MockViseron) -> None:
+    def test_optional_dependency_configured_awaited(self, vis: MockTNS) -> None:
         """Test optional dependency that is configured is awaited."""
         # Register optional dependency
         vis.domain_registry.register(
@@ -918,7 +916,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_success(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test successful domain setup."""
@@ -927,7 +925,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -935,9 +933,7 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
             assert result is True
@@ -947,13 +943,13 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_module_not_found(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test domain setup when module not found."""
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -962,7 +958,7 @@ class TestSetupSingleDomain:
         assert entry is not None
 
         with patch(
-            "viseron.components.importlib.import_module",
+            "tns.components.importlib.import_module",
             side_effect=ModuleNotFoundError("No module named camera"),
         ):
             result: bool = _setup_single_domain(vis, entry)
@@ -973,7 +969,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_config_vol_invalid(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test domain setup with vol.Invalid config error."""
@@ -984,7 +980,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={"bad": "config"},
@@ -992,9 +988,7 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
             assert result is False
@@ -1003,7 +997,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_config_generic_exception(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test domain setup with generic config validation exception."""
@@ -1014,7 +1008,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -1022,21 +1016,19 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
             assert result is False
             assert "Unknown error calling test_comp.camera CONFIG_SCHEMA" in caplog.text
 
-    def test_setup_domain_config_model(self, vis: MockViseron) -> None:
+    def test_setup_domain_config_model(self, vis: MockTNS) -> None:
         """Test domain setup with a Pydantic model as CONFIG_SCHEMA."""
         mock_domain = MockDomainModule(config_schema=ModelCameras)
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={"cam1": {}},
@@ -1045,9 +1037,7 @@ class TestSetupSingleDomain:
         assert entry is not None
 
         with (
-            patch(
-                "viseron.components.importlib.import_module", return_value=mock_domain
-            ),
+            patch("tns.components.importlib.import_module", return_value=mock_domain),
             patch.object(mock_domain, "setup", wraps=mock_domain.setup) as setup,
         ):
             result: bool = _setup_single_domain(vis, entry)
@@ -1060,7 +1050,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_config_model_invalid(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test domain setup with a Pydantic model that rejects the config."""
@@ -1068,7 +1058,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={"cam1": {"port": "abc"}},
@@ -1076,9 +1066,7 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
         assert result is False
@@ -1091,7 +1079,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_not_ready_retry_success(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test DomainNotReady triggers retry and eventually succeeds."""
@@ -1105,7 +1093,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -1114,10 +1102,8 @@ class TestSetupSingleDomain:
         assert entry is not None
 
         with (
-            patch("viseron.domains.DOMAIN_RETRY_INTERVAL", 0),
-            patch(
-                "viseron.components.importlib.import_module", return_value=mock_domain
-            ),
+            patch("tns.domains.DOMAIN_RETRY_INTERVAL", 0),
+            patch("tns.components.importlib.import_module", return_value=mock_domain),
         ):
             result: bool = _setup_single_domain(vis, entry)
 
@@ -1128,7 +1114,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_not_ready_shutdown_aborts(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test DomainNotReady aborts retry when shutdown is set."""
@@ -1138,7 +1124,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -1146,9 +1132,7 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
             assert result is False
@@ -1156,7 +1140,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_uncaught_exception(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test uncaught exception during domain setup."""
@@ -1164,7 +1148,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -1172,9 +1156,7 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
             assert result is False
@@ -1183,7 +1165,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_returns_false(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test domain setup returning False."""
@@ -1191,7 +1173,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -1199,9 +1181,7 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
             assert result is False
@@ -1210,7 +1190,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_returns_non_boolean(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test domain setup returning non-boolean."""
@@ -1218,7 +1198,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -1226,9 +1206,7 @@ class TestSetupSingleDomain:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             result: bool = _setup_single_domain(vis, entry)
 
             assert result is False
@@ -1236,7 +1214,7 @@ class TestSetupSingleDomain:
 
     def test_setup_domain_dependency_failure(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
     ) -> None:
         """Test domain setup fails when dependency fails."""
         # Register dependency that will fail
@@ -1253,7 +1231,7 @@ class TestSetupSingleDomain:
 
         vis.domain_registry.register(
             component_name="test_comp",
-            component_path="viseron.components.test_comp",
+            component_path="tns.components.test_comp",
             domain="camera",
             identifier="cam1",
             config={},
@@ -1273,7 +1251,7 @@ class TestSetupSingleDomain:
 class TestDomainScheduling:
     """Test domain scheduling functions."""
 
-    def test_submit_domain_setup_skips_if_future_exists(self, vis: MockViseron) -> None:
+    def test_submit_domain_setup_skips_if_future_exists(self, vis: MockTNS) -> None:
         """Test _submit_domain_setup skips if future already exists."""
         vis.domain_registry.register(
             component_name="test_comp",
@@ -1292,7 +1270,7 @@ class TestDomainScheduling:
             _submit_domain_setup(vis, executor, entry)
             assert vis.domain_registry.get_future("camera", "cam1") is future
 
-    def test_submit_domain_setup_creates_future(self, vis: MockViseron) -> None:
+    def test_submit_domain_setup_creates_future(self, vis: MockTNS) -> None:
         """Test _submit_domain_setup creates future when none exists."""
         mock_domain = MockDomainModule(setup_return=True)
 
@@ -1307,9 +1285,7 @@ class TestDomainScheduling:
         assert entry is not None
 
         with (
-            patch(
-                "viseron.components.importlib.import_module", return_value=mock_domain
-            ),
+            patch("tns.components.importlib.import_module", return_value=mock_domain),
             ThreadPoolExecutor(max_workers=1) as executor,
         ):
             _submit_domain_setup(vis, executor, entry)
@@ -1319,7 +1295,7 @@ class TestDomainScheduling:
             future.result()
 
     def test_schedule_domain_setup_schedules_dependencies_first(
-        self, vis: MockViseron
+        self, vis: MockTNS
     ) -> None:
         """Test _schedule_domain_setup schedules required deps first."""
         mock_domain = MockDomainModule(setup_return=True)
@@ -1346,9 +1322,7 @@ class TestDomainScheduling:
         assert entry is not None
 
         with (
-            patch(
-                "viseron.components.importlib.import_module", return_value=mock_domain
-            ),
+            patch("tns.components.importlib.import_module", return_value=mock_domain),
             ThreadPoolExecutor(max_workers=2) as executor,
         ):
             _schedule_domain_setup(vis, executor, entry)
@@ -1363,12 +1337,12 @@ class TestDomainScheduling:
             cam_future.result()
 
 
-def _cancel_retries(vis: MockViseron, _camera_module: MockDomainModule) -> None:
+def _cancel_retries(vis: MockTNS, _camera_module: MockDomainModule) -> None:
     """Cancel all retries, which also waits for the setups to exit."""
     vis.domain_registry.cancel_all_retries()
 
 
-def _camera_becomes_ready(vis: MockViseron, camera_module: MockDomainModule) -> None:
+def _camera_becomes_ready(vis: MockTNS, camera_module: MockDomainModule) -> None:
     """Let the next camera retry succeed and wait for its dependent to finish."""
     camera_module.setup_exception = None
     nvr_future = vis.domain_registry.get_future("nvr", "cam1")
@@ -1380,7 +1354,7 @@ class TestSetupDomains:
     """Test setup_domains function."""
 
     def test_setup_domains_validates_missing_dependencies(
-        self, vis: MockViseron, caplog: pytest.LogCaptureFixture
+        self, vis: MockTNS, caplog: pytest.LogCaptureFixture
     ) -> None:
         """Test setup_domains validates and fails domains with missing deps."""
         vis.domain_registry.register(
@@ -1405,15 +1379,13 @@ class TestSetupDomains:
         assert "has missing dependencies" in caplog.text
 
     def test_setup_domains_no_pending_returns_early(
-        self, vis: MockViseron, caplog: pytest.LogCaptureFixture
+        self, vis: MockTNS, caplog: pytest.LogCaptureFixture
     ) -> None:
         """Test setup_domains returns early when no pending domains."""
         setup_domains(vis)
         assert "Setting up" not in caplog.text
 
-    def test_setup_domains_clears_futures_after_completion(
-        self, vis: MockViseron
-    ) -> None:
+    def test_setup_domains_clears_futures_after_completion(self, vis: MockTNS) -> None:
         """Test setup_domains clears futures after all complete."""
         mock_domain = MockDomainModule(setup_return=True)
 
@@ -1427,9 +1399,7 @@ class TestSetupDomains:
         entry = vis.domain_registry.get("camera", "cam1")
         assert entry is not None
 
-        with patch(
-            "viseron.components.importlib.import_module", return_value=mock_domain
-        ):
+        with patch("tns.components.importlib.import_module", return_value=mock_domain):
             setup_domains(vis)
 
             future = vis.domain_registry.get_future("camera", "cam1")
@@ -1445,8 +1415,8 @@ class TestSetupDomains:
     )
     def test_setup_domains_does_not_wait_for_retrying_domains(
         self,
-        vis: MockViseron,
-        finish: Callable[[MockViseron, MockDomainModule], None],
+        vis: MockTNS,
+        finish: Callable[[MockTNS, MockDomainModule], None],
         expected_state: DomainState,
     ) -> None:
         """Test setup_domains returns while a domain and its dependent are retrying."""
@@ -1454,14 +1424,14 @@ class TestSetupDomains:
         modules = {"camera": camera_module, "nvr": MockDomainModule()}
         vis.domain_registry.register(
             component_name="cam_comp",
-            component_path="viseron.components.cam_comp",
+            component_path="tns.components.cam_comp",
             domain="camera",
             identifier="cam1",
             config={},
         )
         vis.domain_registry.register(
             component_name="nvr_comp",
-            component_path="viseron.components.nvr_comp",
+            component_path="tns.components.nvr_comp",
             domain="nvr",
             identifier="cam1",
             config={},
@@ -1473,9 +1443,9 @@ class TestSetupDomains:
         assert nvr is not None
 
         with (
-            patch("viseron.domains.DOMAIN_RETRY_INTERVAL", 0.1),
+            patch("tns.domains.DOMAIN_RETRY_INTERVAL", 0.1),
             patch(
-                "viseron.components.importlib.import_module",
+                "tns.components.importlib.import_module",
                 side_effect=lambda path: modules[path.rpartition(".")[2]],
             ),
         ):

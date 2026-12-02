@@ -1,22 +1,22 @@
-"""Tests for ViseronRequestHandler."""
+"""Tests for TNSRequestHandler."""
 
 from unittest.mock import MagicMock, patch
 
 import pytest
 from tornado.httputil import HTTPHeaders
 
-from viseron.components.webserver.request_handler import ViseronRequestHandler
+from tns.components.webserver.request_handler import TNSRequestHandler
 
 
 @pytest.fixture
 def handler():
-    """Create a ViseronRequestHandler with mocked internals."""
+    """Create a TNSRequestHandler with mocked internals."""
     with patch.object(
-        ViseronRequestHandler,
+        TNSRequestHandler,
         "__init__",
-        MagicMock(spec=ViseronRequestHandler, return_value=None),
+        MagicMock(spec=TNSRequestHandler, return_value=None),
     ):
-        _handler = ViseronRequestHandler.__new__(ViseronRequestHandler)
+        _handler = TNSRequestHandler.__new__(TNSRequestHandler)
         _handler.request = MagicMock()
         _handler._webserver = MagicMock()
         yield _handler
@@ -26,7 +26,7 @@ class TestGetSubpath:
     """Tests for get_subpath."""
 
     def test_returns_ingress_path_when_header_set(
-        self, handler: ViseronRequestHandler
+        self, handler: TNSRequestHandler
     ) -> None:
         """Ingress header should be returned, normalized."""
         handler.request.headers = HTTPHeaders(
@@ -39,7 +39,7 @@ class TestGetSubpath:
         assert result == "/api/hassio_ingress/abc123"
 
     def test_normalizes_ingress_path_trailing_slash(
-        self, handler: ViseronRequestHandler
+        self, handler: TNSRequestHandler
     ) -> None:
         """Trailing slash on ingress path should be stripped."""
         handler.request.headers = HTTPHeaders({"X-Ingress-Path": "/ingress/path/"})
@@ -50,7 +50,7 @@ class TestGetSubpath:
         assert result == "/ingress/path"
 
     def test_normalizes_ingress_path_no_leading_slash(
-        self, handler: ViseronRequestHandler
+        self, handler: TNSRequestHandler
     ) -> None:
         """Ingress path without leading slash gets one added."""
         handler.request.headers = HTTPHeaders({"X-Ingress-Path": "ingress/path"})
@@ -60,9 +60,7 @@ class TestGetSubpath:
 
         assert result == "/ingress/path"
 
-    def test_falls_back_to_configured_subpath(
-        self, handler: ViseronRequestHandler
-    ) -> None:
+    def test_falls_back_to_configured_subpath(self, handler: TNSRequestHandler) -> None:
         """Missing ingress header should fall back to configured_subpath."""
         handler.request.headers = HTTPHeaders()
         handler._webserver.configured_subpath = "/my-subpath"
@@ -72,7 +70,7 @@ class TestGetSubpath:
         assert result == "/my-subpath"
 
     def test_returns_empty_string_when_no_ingress_and_no_subpath(
-        self, handler: ViseronRequestHandler
+        self, handler: TNSRequestHandler
     ) -> None:
         """No ingress header and empty configured subpath returns empty string."""
         handler.request.headers = HTTPHeaders()
@@ -82,7 +80,7 @@ class TestGetSubpath:
 
         assert result == ""
 
-    def test_ignores_empty_ingress_header(self, handler: ViseronRequestHandler) -> None:
+    def test_ignores_empty_ingress_header(self, handler: TNSRequestHandler) -> None:
         """Empty X-Ingress-Path header should fall back to configured_subpath."""
         handler.request.headers = HTTPHeaders({"X-Ingress-Path": ""})
         handler._webserver.configured_subpath = "/fallback"
@@ -92,7 +90,7 @@ class TestGetSubpath:
         assert result == "/fallback"
 
     def test_ingress_path_takes_precedence_over_configured(
-        self, handler: ViseronRequestHandler
+        self, handler: TNSRequestHandler
     ) -> None:
         """Ingress path should always win over configured_subpath."""
         handler.request.headers = HTTPHeaders({"X-Ingress-Path": "/ingress"})

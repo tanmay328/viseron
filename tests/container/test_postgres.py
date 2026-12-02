@@ -2,7 +2,7 @@
 
 The default smoke container boots with no ``POSTGRES_DATABASE_URL`` and an empty
 ``/config``, so the init script takes its fresh-install path: ``initdb`` a new
-cluster, create the ``viseron`` database and ``abc`` role, then patch
+cluster, create the ``tns`` database and ``abc`` role, then patch
 ``postgresql.conf``.
 
 The major-version upgrade branch is covered separately in
@@ -81,12 +81,12 @@ def test_pg_isready(host: testinfra.host.Host) -> None:
     )
 
 
-def test_viseron_database_created(host: testinfra.host.Host) -> None:
-    """``create_db`` must have created the ``viseron`` database."""
-    cmd = _psql(host, "SELECT 1 FROM pg_database WHERE datname = 'viseron';")
+def test_tns_database_created(host: testinfra.host.Host) -> None:
+    """``create_db`` must have created the ``tns`` database."""
+    cmd = _psql(host, "SELECT 1 FROM pg_database WHERE datname = 'tns';")
     assert cmd.rc == 0, cmd.stderr
     assert cmd.stdout.strip() == "1", (
-        f"viseron db not present:\nstdout=\n{cmd.stdout}\nstderr=\n{cmd.stderr}"
+        f"tns db not present:\nstdout=\n{cmd.stdout}\nstderr=\n{cmd.stderr}"
     )
 
 
@@ -115,19 +115,19 @@ def test_log_checkpoints_disabled(host: testinfra.host.Host) -> None:
     )
 
 
-def test_viseron_database_is_usable_by_the_app(host: testinfra.host.Host) -> None:
+def test_tns_database_is_usable_by_the_app(host: testinfra.host.Host) -> None:
     """The storage component must have run its migrations against the DB.
 
     An ``alembic_version`` table proves the database 80-postgres created is
-    actually reachable and writable by Viseron, not just present.
+    actually reachable and writable by TNS, not just present.
     """
     cmd = _psql(
         host,
         "SELECT 1 FROM information_schema.tables WHERE table_name = 'alembic_version';",
-        database="viseron",
+        database="tns",
     )
     assert cmd.rc == 0, cmd.stderr
-    assert cmd.stdout.strip() == "1", "alembic_version table missing from viseron db"
+    assert cmd.stdout.strip() == "1", "alembic_version table missing from tns db"
 
 
 def test_no_upgrade_leftover_dir_on_fresh_install(host: testinfra.host.Host) -> None:
@@ -191,12 +191,12 @@ def test_rerun_is_idempotent_when_already_initialised(
 
     ready = host.run("pg_isready -h /var/run/postgresql")
     assert ready.rc == 0, f"server not accepting after script re-run: {ready.stdout}"
-    still_there = _psql(host, "SELECT 1 FROM pg_database WHERE datname = 'viseron';")
-    assert still_there.stdout.strip() == "1", "viseron db missing after script re-run"
+    still_there = _psql(host, "SELECT 1 FROM pg_database WHERE datname = 'tns';")
+    assert still_there.stdout.strip() == "1", "tns db missing after script re-run"
 
 
 def test_second_createdb_reports_database_exists(host: testinfra.host.Host) -> None:
-    """The guard ``create_db`` relies on: the ``viseron`` DB genuinely exists."""
-    cmd = host.run("s6-setuidgid postgres createdb -U postgres -O postgres viseron")
-    assert cmd.rc != 0, "createdb unexpectedly succeeded; the viseron db was missing"
+    """The guard ``create_db`` relies on: the ``tns`` DB genuinely exists."""
+    cmd = host.run("s6-setuidgid postgres createdb -U postgres -O postgres tns")
+    assert cmd.rc != 0, "createdb unexpectedly succeeded; the tns db was missing"
     assert "already exists" in (cmd.stdout + cmd.stderr).lower()

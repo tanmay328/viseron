@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from viseron.components.gotify import CONFIG_SCHEMA
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
+from tns.components.gotify import CONFIG_SCHEMA
+from tns.helpers.config_validation import ConfigValidationError, validate_config
 
 REQUIRED = {
     "gotify_url": "https://gotify.example.com",

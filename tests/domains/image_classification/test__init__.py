@@ -9,27 +9,27 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
-from viseron.components.storage.const import LATEST_SNAPSHOT_FILENAME
-from viseron.domains.camera.shared_frames import SharedFrame
-from viseron.domains.image_classification import (
+from tns.components.storage.const import LATEST_SNAPSHOT_FILENAME
+from tns.domains.camera.shared_frames import SharedFrame
+from tns.domains.image_classification import (
     AbstractImageClassification,
     ImageClassificationResult,
 )
-from viseron.domains.image_classification.const import CONFIG_EXPIRE_AFTER
-from viseron.domains.post_processor import PostProcessorFrame
-from viseron.domains.post_processor.const import (
+from tns.domains.image_classification.const import CONFIG_EXPIRE_AFTER
+from tns.domains.post_processor import PostProcessorFrame
+from tns.domains.post_processor.const import (
     CONFIG_CAMERAS,
     CONFIG_LABELS,
     CONFIG_MASK,
 )
-from viseron.viseron_types import SnapshotDomain
+from tns.tns_types import SnapshotDomain
 
 from tests.common import MockCamera, MockComponent
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 CAMERA_IDENTIFIER = "test_camera"
@@ -46,7 +46,7 @@ class ConcreteImageClassification(AbstractImageClassification):
 
     def __init__(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         config: dict[str, Any],
         camera_identifier: str,
     ) -> None:
@@ -72,14 +72,14 @@ class ConcreteImageClassification(AbstractImageClassification):
 def patch_restartable_thread() -> Iterator[MagicMock]:
     """Patch RestartableThread so no live thread is spawned by the constructor."""
     with patch(
-        "viseron.domains.post_processor.RestartableThread", autospec=True
+        "tns.domains.post_processor.RestartableThread", autospec=True
     ) as mock_thread_cls:
         mock_thread_cls.return_value = MagicMock()
         yield mock_thread_cls
 
 
 @pytest.fixture(name="mock_camera")
-def fixture_mock_camera(vis: MockViseron) -> MockCamera:
+def fixture_mock_camera(vis: MockTNS) -> MockCamera:
     """Return a registered mock camera with mocked snapshots."""
     camera = MockCamera(vis, identifier=CAMERA_IDENTIFIER)
     # The unique snapshot is written first, the latest snapshot second
@@ -89,7 +89,7 @@ def fixture_mock_camera(vis: MockViseron) -> MockCamera:
 
 @pytest.fixture(name="post_processor")
 def fixture_post_processor(
-    vis: MockViseron,
+    vis: MockTNS,
     mock_camera: MockCamera,  # noqa: ARG001  # pylint: disable=unused-argument
 ) -> ConcreteImageClassification:
     """Return a post processor with a registered camera, which must exist first."""

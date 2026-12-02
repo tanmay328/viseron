@@ -1,1 +1,1 @@
-"""Viseron tests."""
+"""TNS tests."""

@@ -17,9 +17,9 @@ import pytest
 from sqlalchemy import event, insert, select, text
 from watchdog.events import FileCreatedEvent, FileDeletedEvent
 
-from viseron.components.storage import TIER_CATEGORIES, Storage
-from viseron.components.storage.config import RecorderTier, Tier
-from viseron.components.storage.const import (
+from tns.components.storage import TIER_CATEGORIES, Storage
+from tns.components.storage.config import RecorderTier, Tier
+from tns.components.storage.const import (
     COMPONENT as STORAGE_COMPONENT,
     CONFIG_PATH,
     CONFIG_RECORDER,
@@ -33,7 +33,7 @@ from viseron.components.storage.const import (
     TIER_SUBCATEGORY_OBJECT_DETECTOR,
     TIER_SUBCATEGORY_SEGMENTS,
 )
-from viseron.components.storage.models import (
+from tns.components.storage.models import (
     Files,
     FilesMeta,
     Motion,
@@ -41,11 +41,11 @@ from viseron.components.storage.models import (
     PostProcessorResults,
     Recordings,
 )
-from viseron.components.storage.storage_subprocess import (
+from tns.components.storage.storage_subprocess import (
     DataItemDeleteFile,
     DataItemMoveFile,
 )
-from viseron.components.storage.tier_handler import (
+from tns.components.storage.tier_handler import (
     SNAPSHOT_REFERENCE_MODELS,
     EventClipTierHandler,
     RetentionTierHandler,
@@ -57,15 +57,15 @@ from viseron.components.storage.tier_handler import (
     handle_file,
     move_file,
 )
-from viseron.components.storage.util import EventFileCreated
-from viseron.domains.camera.const import (
+from tns.components.storage.util import EventFileCreated
+from tns.domains.camera.const import (
     CONFIG_CONTINUOUS_RECORDING,
     CONFIG_LOOKBACK,
     CONFIG_SCHEDULE,
     CONFIG_SCHEDULE_CONTINUOUS,
     CONFIG_SCHEDULE_TIMEZONE,
 )
-from viseron.helpers import utcnow
+from tns.helpers import utcnow
 
 from tests.common import BaseTestWithRecordings
 
@@ -76,15 +76,15 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import ExceptionContext
     from sqlalchemy.orm import Session, sessionmaker
 
-    from viseron import Viseron
+    from tns import TNS
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 _TierHandlerT = TypeVar("_TierHandlerT", bound=TierHandler)
 
 
-@patch("viseron.components.storage.tier_handler.delete_file")
-def test_handle_file_delete(mock_delete_file: Mock, vis: MockViseron) -> None:
+@patch("tns.components.storage.tier_handler.delete_file")
+def test_handle_file_delete(mock_delete_file: Mock, vis: MockTNS) -> None:
     """Test handle_file."""
     file = "/tmp/tier1/file1"
     tier_1 = Tier(path="/tmp/tier1")
@@ -109,8 +109,8 @@ def test_handle_file_delete(mock_delete_file: Mock, vis: MockViseron) -> None:
     mock_delete_file.assert_called_once_with(storage, file)
 
 
-@patch("viseron.components.storage.tier_handler.move_file")
-def test_handle_file_move(mock_move_file: Mock, vis: MockViseron) -> None:
+@patch("tns.components.storage.tier_handler.move_file")
+def test_handle_file_move(mock_move_file: Mock, vis: MockTNS) -> None:
     """Test handle_file."""
     tier_1_file = "/tmp/tier1/file1"
     tier_2_file = "/tmp/tier2/file1"
@@ -288,7 +288,7 @@ class TestSegmentsTierHandler(BaseTestWithRecordings):
     )
     def test__check_tier(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         tier: RecorderTier,
         data: NDArray[Any],
         recordings_amount: Literal[2, 3],
@@ -315,7 +315,7 @@ class TestSegmentsTierHandler(BaseTestWithRecordings):
             None,
         )
 
-        with patch("viseron.components.storage.tier_handler.handle_file"):
+        with patch("tns.components.storage.tier_handler.handle_file"):
             tier_handler._check_tier(self._get_db_session, data)
 
         with self._get_db_session() as session:
@@ -389,7 +389,7 @@ class TestSegmentsTierHandler(BaseTestWithRecordings):
     )
     def test__check_tier_next_tier(
         self,
-        vis: Viseron,
+        vis: TNS,
         tiers_config: list[RecorderTier],
         recording_id: int,
         force_delete: bool,
@@ -436,7 +436,7 @@ class TestSegmentsTierHandler(BaseTestWithRecordings):
         }
 
         with patch(
-            "viseron.components.storage.tier_handler.handle_file"
+            "tns.components.storage.tier_handler.handle_file"
         ) as mock_handle_file:
             data = np.array(
                 [
@@ -483,7 +483,7 @@ class TestSegmentsTierHandler(BaseTestWithRecordings):
 class TestCheckTierCallbackLifecycle:
     """Test that every check_tier request is matched by exactly one release."""
 
-    def _make_tier_handler(self, vis: MockViseron) -> SegmentsTierHandler:
+    def _make_tier_handler(self, vis: MockTNS) -> SegmentsTierHandler:
         mock_camera = Mock()
         mock_camera.identifier = "test"
         mock_camera.recorder.lookback = 5
@@ -511,7 +511,7 @@ class TestCheckTierCallbackLifecycle:
         tier_handler._time_of_last_call = utcnow() - datetime.timedelta(hours=1)
         return tier_handler
 
-    def test_check_tier_sends_once_while_in_flight(self, vis: MockViseron) -> None:
+    def test_check_tier_sends_once_while_in_flight(self, vis: MockTNS) -> None:
         """Only one request is sent until the reply releases the slot."""
         tier_handler = self._make_tier_handler(vis)
         send = cast("Mock", tier_handler._storage.tier_check_worker_send_command)
@@ -522,7 +522,7 @@ class TestCheckTierCallbackLifecycle:
 
         assert send.call_count == 1
 
-    def test_no_op_reply_releases_slot(self, vis: MockViseron) -> None:
+    def test_no_op_reply_releases_slot(self, vis: MockTNS) -> None:
         """A reply with no data releases the slot and advances the throttle."""
         tier_handler = self._make_tier_handler(vis)
         send = cast("Mock", tier_handler._storage.tier_check_worker_send_command)
@@ -543,7 +543,7 @@ class TestCheckTierCallbackLifecycle:
         tier_handler.check_tier()
         assert send.call_count == 2
 
-    def test_empty_result_releases_slot_without_thread(self, vis: MockViseron) -> None:
+    def test_empty_result_releases_slot_without_thread(self, vis: MockTNS) -> None:
         """An empty array releases the slot without spawning a worker thread."""
         tier_handler = self._make_tier_handler(vis)
 
@@ -552,7 +552,7 @@ class TestCheckTierCallbackLifecycle:
         item.data = np.empty(0, dtype=[("id", np.int64)])
 
         with patch(
-            "viseron.components.storage.tier_handler.RestartableThread"
+            "tns.components.storage.tier_handler.RestartableThread"
         ) as mock_thread:
             tier_handler.on_check_tier_result(item)
 
@@ -560,7 +560,7 @@ class TestCheckTierCallbackLifecycle:
         assert tier_handler._tier_check_in_progress is False
 
     @pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
-    def test_slot_released_when_check_tier_raises(self, vis: MockViseron) -> None:
+    def test_slot_released_when_check_tier_raises(self, vis: MockTNS) -> None:
         """The slot is released even if processing the payload raises.
 
         The RuntimeError is raised on purpose inside the worker thread, so the
@@ -591,7 +591,7 @@ class TestCheckTierCallbackLifecycle:
 
         assert tier_handler._tier_check_in_progress is False
 
-    def test_slot_released_if_send_raises(self, vis: MockViseron) -> None:
+    def test_slot_released_if_send_raises(self, vis: MockTNS) -> None:
         """The slot is released if the command never leaves the process."""
         tier_handler = self._make_tier_handler(vis)
         cast(
@@ -604,7 +604,7 @@ class TestCheckTierCallbackLifecycle:
         assert tier_handler._tier_check_in_progress is False
 
 
-def test_find_next_tier_segments(vis: Viseron):
+def test_find_next_tier_segments(vis: TNS):
     """Test find_next_tier_segments."""
     mock_storage = Mock(spec=Storage)
     mock_camera = Mock()
@@ -677,7 +677,7 @@ def test_find_next_tier_segments(vis: Viseron):
     assert result is None
 
 
-def test_continuous_enabled_is_structural_only(vis: MockViseron) -> None:
+def test_continuous_enabled_is_structural_only(vis: MockTNS) -> None:
     """continuous_enabled reflects config only, never live schedule state.
 
     The schedule is applied per-file inside the storage subprocess (see
@@ -719,7 +719,7 @@ def test_continuous_enabled_is_structural_only(vis: MockViseron) -> None:
 
 
 def test_create_dataitem_passes_continuous_schedule_entries(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """_create_dataitem forwards the configured continuous schedule and lookback."""
     mock_camera = Mock()
@@ -755,7 +755,7 @@ def test_create_dataitem_passes_continuous_schedule_entries(
 
 
 def test_create_dataitem_continuous_schedule_none_when_omitted(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """Omitting the schedule preserves the pre-existing always-on behavior."""
     mock_camera = Mock()
@@ -788,7 +788,7 @@ def test_create_dataitem_continuous_schedule_none_when_omitted(
 
 
 def test_continuous_enabled_now_false_when_continuous_recording_disabled(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """continuous_recording: false still disables continuous regardless of schedule."""
     mock_camera = Mock()
@@ -816,7 +816,7 @@ def test_continuous_enabled_now_false_when_continuous_recording_disabled(
 
 def _make_bare_tier_handler(
     handler_class: type[_TierHandlerT],
-    vis: MockViseron,
+    vis: MockTNS,
     storage: Mock,
     tier_id: int,
     tier_path: str,
@@ -862,7 +862,7 @@ def _file_keys(storage: Mock) -> dict[str, int]:
 
 def _two_tiers(
     handler_class: type[_TierHandlerT],
-    vis: MockViseron,
+    vis: MockTNS,
     storage: Mock,
     tmp_path: Path,
     category: str,
@@ -901,7 +901,7 @@ def _tier_file(tier_handler: TierHandler, filename: str) -> str:
 
 
 def _start_move(
-    vis: MockViseron,
+    vis: MockTNS,
     storage: Mock,
     src_handler: TierHandler,
     dst_handler: TierHandler,
@@ -930,7 +930,7 @@ def _start_move(
 
 
 def _simulate_move(
-    vis: MockViseron,
+    vis: MockTNS,
     storage: Mock,
     src_handler: TierHandler,
     dst_handler: TierHandler,
@@ -959,7 +959,7 @@ OBSERVER_ORDERS = [
 
 @pytest.mark.parametrize("observer_order", OBSERVER_ORDERS)
 def test_file_key_survives_move(
-    vis: MockViseron,
+    vis: MockTNS,
     db_storage: Mock,
     tmp_path: Path,
     observer_order: tuple[str, str],
@@ -985,7 +985,7 @@ def test_file_key_survives_move(
 
 
 def test_file_key_resolvable_before_destination_is_observed(
-    vis: MockViseron, db_storage: Mock, tmp_path: Path
+    vis: MockTNS, db_storage: Mock, tmp_path: Path
 ) -> None:
     """Test that the key still resolves when the source row is deleted first.
 
@@ -1012,7 +1012,7 @@ def test_file_key_resolvable_before_destination_is_observed(
 
 @pytest.mark.parametrize("observer_order", OBSERVER_ORDERS)
 def test_move_dispatches_file_created(
-    vis: MockViseron,
+    vis: MockTNS,
     db_storage: Mock,
     tmp_path: Path,
     observer_order: tuple[str, str],
@@ -1056,7 +1056,7 @@ def _wait_for_lock_waiter(storage: Mock) -> None:
 
 
 def test_hand_over_row_concurrent_with_destination_insert(
-    vis: MockViseron, db_storage: Mock, tmp_path: Path
+    vis: MockTNS, db_storage: Mock, tmp_path: Path
 ) -> None:
     """Test that the hand-over does not violate files_path_key.
 
@@ -1123,7 +1123,7 @@ def test_hand_over_row_concurrent_with_destination_insert(
 
 
 def test_failed_move_does_not_hand_over_row(
-    vis: MockViseron, db_storage: Mock, tmp_path: Path
+    vis: MockTNS, db_storage: Mock, tmp_path: Path
 ) -> None:
     """Test that the row is not moved to the destination after a failed move."""
     tier0, tier1 = _two_tiers(
@@ -1161,7 +1161,7 @@ def test_failed_move_does_not_hand_over_row(
 
 
 def test_move_file_without_row_only_deletes(
-    vis: MockViseron, db_storage: Mock, tmp_path: Path
+    vis: MockTNS, db_storage: Mock, tmp_path: Path
 ) -> None:
     """Test that a file without a database row is deleted instead of moved."""
     src = os.path.join(tmp_path, "tier0", "1.m4s")
@@ -1188,7 +1188,7 @@ def test_move_file_without_row_only_deletes(
 
 
 def test_new_files_get_distinct_file_keys(
-    vis: MockViseron, db_storage: Mock, tmp_path: Path
+    vis: MockTNS, db_storage: Mock, tmp_path: Path
 ) -> None:
     """Test that new files get fresh keys, including those with fragmenter meta."""
     tier0 = _make_bare_tier_handler(
@@ -1291,7 +1291,7 @@ def test_snapshot_reference_models_cover_all_snapshot_subcategories() -> None:
 @pytest.mark.parametrize("observer_order", OBSERVER_ORDERS)
 @pytest.mark.parametrize(("subcategory", "model", "values"), SNAPSHOT_REFERENCES)
 def test_snapshot_references_follow_move(
-    vis: MockViseron,
+    vis: MockTNS,
     db_storage: Mock,
     tmp_path: Path,
     subcategory: str,
@@ -1317,7 +1317,7 @@ def test_snapshot_references_follow_move(
 
 @pytest.mark.parametrize(("subcategory", "model", "values"), SNAPSHOT_REFERENCES)
 def test_snapshot_references_deleted_with_snapshot(
-    vis: MockViseron,
+    vis: MockTNS,
     db_storage: Mock,
     tmp_path: Path,
     subcategory: str,
@@ -1344,7 +1344,7 @@ def test_snapshot_references_deleted_with_snapshot(
 
 @pytest.mark.parametrize(("subcategory", "model", "values"), SNAPSHOT_REFERENCES)
 def test_snapshot_references_untouched_on_move_failure(
-    vis: MockViseron,
+    vis: MockTNS,
     db_storage: Mock,
     tmp_path: Path,
     subcategory: str,

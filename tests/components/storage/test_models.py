@@ -2,7 +2,7 @@
 
 import datetime
 
-from viseron.components.storage.models import Recordings
+from tns.components.storage.models import Recordings
 
 from tests.common import BaseTestWithRecordings
 

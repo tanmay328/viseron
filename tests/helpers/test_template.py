@@ -1,17 +1,17 @@
-"""Tests for viseron.helpers.template."""
+"""Tests for tns.helpers.template."""
 
 from types import SimpleNamespace
 
 import pytest
 
-from viseron.helpers.template import (
+from tns.helpers.template import (
     StateNamespace,
     _DomainNamespace,
     render_template,
     render_template_condition,
 )
 
-from tests.conftest import MockViseron
+from tests.conftest import MockTNS
 
 
 class DummyStates:
@@ -54,7 +54,7 @@ def test_state_namespace_missing_key():
         _ = ns.sensor["y"]
 
 
-def test_render_template_valid_and_empty(vis: MockViseron):
+def test_render_template_valid_and_empty(vis: MockTNS):
     """Test render_template with valid template, empty template, and extra kwargs."""
     vis.states._current_states = {  # pylint: disable=protected-access
         "sensor.temp": SimpleNamespace(state="23"),  # type: ignore[dict-item]
@@ -90,7 +90,7 @@ def test_render_template_valid_and_empty(vis: MockViseron):
         ("{{ states.sensor.x.state == 'on' }}"),
     ],
 )
-def test_render_template_condition_truthy(vis: MockViseron, template):
+def test_render_template_condition_truthy(vis: MockTNS, template):
     """Test render_template_condition for all truthy outputs."""
     vis.states._current_states = {  # pylint: disable=protected-access
         "sensor.x": SimpleNamespace(state="on"),  # type: ignore[dict-item]
@@ -114,7 +114,7 @@ def test_render_template_condition_truthy(vis: MockViseron, template):
         ("random text"),
     ],
 )
-def test_render_template_condition_false(vis: MockViseron, template):
+def test_render_template_condition_false(vis: MockTNS, template):
     """Test render_template_condition for all false outputs."""
     vis.states._current_states = {  # pylint: disable=protected-access
         "sensor.x": SimpleNamespace(state="on"),  # type: ignore[dict-item]
@@ -123,7 +123,7 @@ def test_render_template_condition_false(vis: MockViseron, template):
     assert result is False
 
 
-def test_render_template_missing_state_raises(vis: MockViseron):
+def test_render_template_missing_state_raises(vis: MockTNS):
     """Test that render_template raises KeyError if state is missing."""
     vis.states._current_states = {  # pylint: disable=protected-access
         "sensor.x": SimpleNamespace(state="on"),  # type: ignore[dict-item]

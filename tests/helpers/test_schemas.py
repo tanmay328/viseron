@@ -1,9 +1,9 @@
-"""Tests for viseron.helpers.schemas."""
+"""Tests for tns.helpers.schemas."""
 
 import pytest
 import voluptuous as vol
 
-from viseron.helpers.schemas import FLOAT_POSITIVE
+from tns.helpers.schemas import FLOAT_POSITIVE
 
 
 @pytest.mark.parametrize("value", [0, 0.0, "0", -1, -0.5])

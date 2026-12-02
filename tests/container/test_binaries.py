@@ -164,7 +164,7 @@ def test_ffmpeg_drawtext_smoke_encode(image_host: testinfra.host.Host) -> None:
     cmd = image_host.run(
         "/ffmpeg/bin/ffmpeg -hide_banner -nostats "
         "-f lavfi -i testsrc=duration=1:size=160x120:rate=10 "
-        '-vf "drawtext=text=viseron:x=4:y=4:fontcolor=white:fontsize=16" '
+        '-vf "drawtext=text=tns:x=4:y=4:fontcolor=white:fontsize=16" '
         "-f null -"
     )
     assert cmd.rc == 0, (

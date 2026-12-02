@@ -1,4 +1,4 @@
-"""Tests for viseron.__main__ signal handling."""
+"""Tests for tns.__main__ signal handling."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import time
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
-from viseron import __main__ as viseron_main
+from tns import __main__ as tns_main
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -17,8 +17,8 @@ if TYPE_CHECKING:
     from _pytest.logging import LogCaptureFixture
 
 
-def _make_viseron_mock() -> MagicMock:
-    """Create a MagicMock standing in for a Viseron instance."""
+def _make_tns_mock() -> MagicMock:
+    """Create a MagicMock standing in for a TNS instance."""
     vis = MagicMock()
     vis.shutdown_event = threading.Event()
     vis.exit_code = 0
@@ -30,23 +30,23 @@ class TestReloadConfigSafe:
 
     def test_calls_reload_config_with_vis(self) -> None:
         """_reload_config_safe should call reload_config with the given vis."""
-        vis = _make_viseron_mock()
-        with patch.object(viseron_main, "reload_config") as mock_reload_config:
-            viseron_main._reload_config_safe(vis)
+        vis = _make_tns_mock()
+        with patch.object(tns_main, "reload_config") as mock_reload_config:
+            tns_main._reload_config_safe(vis)
         mock_reload_config.assert_called_once_with(vis)
 
     def test_swallows_and_logs_exception(self, caplog: LogCaptureFixture) -> None:
         """Exceptions raised by reload_config must not propagate."""
-        vis = _make_viseron_mock()
+        vis = _make_tns_mock()
         with (
             patch.object(
-                viseron_main,
+                tns_main,
                 "reload_config",
                 side_effect=RuntimeError("boom"),
             ),
-            caplog.at_level(logging.ERROR, logger="viseron.main"),
+            caplog.at_level(logging.ERROR, logger="tns.main"),
         ):
-            viseron_main._reload_config_safe(vis)  # must not raise
+            tns_main._reload_config_safe(vis)  # must not raise
 
         assert "boom" in caplog.text
 
@@ -56,7 +56,7 @@ class TestMainSighupWiring:
 
     def test_sighup_triggers_reload_without_exiting_loop(self) -> None:
         """A SIGHUP should trigger a reload but keep the main loop running."""
-        mock_vis = _make_viseron_mock()
+        mock_vis = _make_tns_mock()
         captured_handlers: dict[int, Callable[[], None]] = {}
 
         def fake_signal(signum: int, handler: Callable[[], None]) -> None:
@@ -80,19 +80,19 @@ class TestMainSighupWiring:
                 captured_handlers[signal.SIGTERM]()
 
         with (
-            patch.object(viseron_main, "Viseron", return_value=mock_vis),
-            patch.object(viseron_main, "enable_logging"),
-            patch.object(viseron_main, "kill_zombie_processes"),
-            patch.object(viseron_main, "setup_viseron"),
+            patch.object(tns_main, "TNS", return_value=mock_vis),
+            patch.object(tns_main, "enable_logging"),
+            patch.object(tns_main, "kill_zombie_processes"),
+            patch.object(tns_main, "setup_tns"),
             patch.object(
-                viseron_main, "reload_config", side_effect=fake_reload_config
+                tns_main, "reload_config", side_effect=fake_reload_config
             ) as mock_reload_config,
-            patch.object(viseron_main, "NamedTimer"),
+            patch.object(tns_main, "NamedTimer"),
             patch("signal.signal", side_effect=fake_signal),
             patch("signal.pause", side_effect=fake_pause),
             patch("os.kill"),
         ):
-            exit_code = viseron_main.main()
+            exit_code = tns_main.main()
 
         assert signal.SIGHUP in captured_handlers
         mock_reload_config.assert_called_once_with(mock_vis)
@@ -104,7 +104,7 @@ class TestMainSighupWiring:
         self, caplog: LogCaptureFixture
     ) -> None:
         """Overlapping SIGHUP signals must not start a second reload thread."""
-        mock_vis = _make_viseron_mock()
+        mock_vis = _make_tns_mock()
         captured_handlers: dict[int, Callable[[], None]] = {}
 
         def fake_signal(signum: int, handler: Callable[[], None]) -> None:
@@ -129,23 +129,23 @@ class TestMainSighupWiring:
         # main() has already returned, and must still hit the mocked
         # reload_config rather than the real implementation.
         with (
-            patch.object(viseron_main, "Viseron", return_value=mock_vis),
-            patch.object(viseron_main, "enable_logging"),
-            patch.object(viseron_main, "kill_zombie_processes"),
-            patch.object(viseron_main, "setup_viseron"),
-            patch.object(viseron_main, "reload_config", side_effect=slow_reload_config),
-            patch.object(viseron_main, "NamedTimer"),
+            patch.object(tns_main, "TNS", return_value=mock_vis),
+            patch.object(tns_main, "enable_logging"),
+            patch.object(tns_main, "kill_zombie_processes"),
+            patch.object(tns_main, "setup_tns"),
+            patch.object(tns_main, "reload_config", side_effect=slow_reload_config),
+            patch.object(tns_main, "NamedTimer"),
             patch("signal.signal", side_effect=fake_signal),
             patch("signal.pause", side_effect=fake_pause),
             patch("os.kill"),
         ):
-            viseron_main.main()
+            tns_main.main()
 
             assert signal.SIGHUP in captured_handlers
             sighup_handler = captured_handlers[signal.SIGHUP]
 
             try:
-                with caplog.at_level(logging.WARNING, logger="viseron.main"):
+                with caplog.at_level(logging.WARNING, logger="tns.main"):
                     sighup_handler()
                     assert reload_started.wait(timeout=2), "reload was not started"
                     sighup_handler()  # should be ignored, reload still in progress

@@ -15,17 +15,17 @@ import numpy.typing as npt
 import pytest
 import voluptuous as vol
 
-from viseron.components.nvr.nvr import EventScanFrames
-from viseron.components.storage.const import LATEST_SNAPSHOT_FILENAME
-from viseron.domain_registry import DomainState
-from viseron.domains.camera.shared_frames import SharedFrame
-from viseron.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
-from viseron.domains.object_detector import (
+from tns.components.nvr.nvr import EventScanFrames
+from tns.components.storage.const import LATEST_SNAPSHOT_FILENAME
+from tns.domain_registry import DomainState
+from tns.domains.camera.shared_frames import SharedFrame
+from tns.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
+from tns.domains.object_detector import (
     LABEL_SCHEMA,
     AbstractObjectDetector,
     ensure_min_max,
 )
-from viseron.domains.object_detector.const import (
+from tns.domains.object_detector.const import (
     CONFIG_CAMERAS,
     CONFIG_COORDINATES,
     CONFIG_FPS,
@@ -64,18 +64,18 @@ from viseron.domains.object_detector.const import (
     DEFAULT_MAX_FRAME_AGE,
     DEFAULT_SCAN_ON_MOTION_ONLY,
 )
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.domains.object_detector.zone import Zone
-from viseron.events import Event
-from viseron.helpers.filter import Filter, Filters
-from viseron.viseron_types import SnapshotDomain
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.domains.object_detector.zone import Zone
+from tns.events import Event
+from tns.helpers.filter import Filter, Filters
+from tns.tns_types import SnapshotDomain
 
 from tests.common import MockCamera, MockComponent
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 # ============================================================================
@@ -109,7 +109,7 @@ class ConcreteObjectDetector(AbstractObjectDetector):
 
     def __init__(
         self,
-        vis: MockViseron,
+        vis: MockTNS,
         config: dict[str, Any],
         camera_identifier: str,
     ) -> None:
@@ -137,15 +137,15 @@ class ConcreteObjectDetector(AbstractObjectDetector):
 
 
 @pytest.fixture(name="_setup_camera")
-def fixture_setup_camera(vis: MockViseron) -> MockCamera:
-    """Register a camera and the test component in the Viseron registry.
+def fixture_setup_camera(vis: MockTNS) -> MockCamera:
+    """Register a camera and the test component in the TNS registry.
 
     MockCamera registers itself under CAMERA_DOMAIN when passed a vis instance.
     MockComponent registers the component so the detector's domain registration
     succeeds.
 
     Args:
-        vis: MockViseron instance (dispatch_event already mocked).
+        vis: MockTNS instance (dispatch_event already mocked).
 
     Returns:
         Registered MockCamera with CAMERA_RESOLUTION set.
@@ -161,7 +161,7 @@ def patch_restartable_thread():
     This is the *only* constructor side effect that requires patching:
     RestartableThread.start() would launch a background OS thread. All other
     heavyweight operations (add_entity, listen_event, register_signal_handler,
-    dispatch_event) are already no-ops on MockViseron.
+    dispatch_event) are already no-ops on MockTNS.
 
     The patch targets the import site inside the object_detector domain module
     so that ConcreteObjectDetector.__init__ → AbstractObjectDetector.__init__
@@ -172,7 +172,7 @@ def patch_restartable_thread():
         on thread construction or startup can request this fixture by name.
     """
     with patch(
-        "viseron.domains.object_detector.RestartableThread", autospec=True
+        "tns.domains.object_detector.RestartableThread", autospec=True
     ) as mock_thread_cls:
         # Make the constructor return a controllable mock instance so that
         # tests which inspect _object_detection_thread can use it naturally.
@@ -318,7 +318,7 @@ def add_label_config(
     )
 
 
-def _register_motion_detector(vis: MockViseron) -> None:
+def _register_motion_detector(vis: MockTNS) -> None:
     """Register a stub motion detector domain so scan_on_motion_only is honoured.
 
     Without this, the real constructor falls into the DomainNotRegisteredError
@@ -326,7 +326,7 @@ def _register_motion_detector(vis: MockViseron) -> None:
     """
     vis._domain_registry.register(
         component_name="motion",
-        component_path="viseron.domains.motion_detector",
+        component_path="tns.domains.motion_detector",
         domain=MOTION_DETECTOR_DOMAIN,
         identifier=CAMERA_IDENTIFIER,
         config={},
@@ -413,7 +413,7 @@ def test_label_schema_motion_overlap_defaults_and_explicit_values() -> None:
 
 
 def test_constructor_default_properties(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Constructor sets expected default property values."""
@@ -428,7 +428,7 @@ def test_constructor_default_properties(
 
 
 def test_constructor_creates_filters_from_labels(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Constructor creates a Filter for each configured label."""
@@ -443,7 +443,7 @@ def test_constructor_creates_filters_from_labels(
 
 
 def test_constructor_creates_zones(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Constructor creates a Zone for each zone config entry."""
@@ -468,7 +468,7 @@ def test_constructor_creates_zones(
 
 
 def test_constructor_computes_min_confidence_from_labels(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """min_confidence is the lowest confidence across all configured labels."""
@@ -482,7 +482,7 @@ def test_constructor_computes_min_confidence_from_labels(
 
 
 def test_constructor_warns_when_no_labels_or_zones(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -495,7 +495,7 @@ def test_constructor_warns_when_no_labels_or_zones(
 
 
 def test_constructor_populates_listeners_list(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Constructor populates _listeners with exactly three unsubscribe callables.
@@ -503,12 +503,12 @@ def test_constructor_populates_listeners_list(
     AbstractObjectDetector.__init__ appends three entries to _listeners:
       1. listen_event(EVENT_OBJECT_DETECTOR_SCAN, ...)
       2. listen_event(EVENT_SCAN_FRAMES, ...)
-      3. register_signal_handler(VISERON_SIGNAL_SHUTDOWN, stop)
+      3. register_signal_handler(TNS_SIGNAL_SHUTDOWN, stop)
 
     We assert the length of det._listeners rather than raw mock call counts,
     because other parts of the initialisation chain (binary sensors, zone
     construction) may also call vis.listen_event internally, making absolute
-    call-count assertions fragile across Viseron versions.
+    call-count assertions fragile across TNS versions.
     """
     det = ConcreteObjectDetector(vis, base_config, CAMERA_IDENTIFIER)
 
@@ -516,7 +516,7 @@ def test_constructor_populates_listeners_list(
 
 
 def test_constructor_adds_entities(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Constructor calls add_entity for all object detector entities."""
@@ -531,7 +531,7 @@ def test_constructor_adds_entities(
 
 
 def test_constructor_builds_mask_image(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """When a mask is configured the constructor generates _mask and _mask_image."""
@@ -553,7 +553,7 @@ def test_constructor_builds_mask_image(
 
 
 def test_constructor_scan_on_motion_only_disabled_without_motion_detector(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """scan_on_motion_only is forced False when no motion detector is registered."""
@@ -565,7 +565,7 @@ def test_constructor_scan_on_motion_only_disabled_without_motion_detector(
 
 
 def test_constructor_scan_on_motion_only_honoured_with_motion_detector(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """scan_on_motion_only stays True when a motion detector is registered."""
@@ -578,7 +578,7 @@ def test_constructor_scan_on_motion_only_honoured_with_motion_detector(
 
 
 def test_constructor_scan_on_motion_only_stays_false_when_configured_false(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """When scan_on_motion_only is False the motion detector is not consulted."""
@@ -590,7 +590,7 @@ def test_constructor_scan_on_motion_only_stays_false_when_configured_false(
 
 
 def test_constructor_starts_detection_thread(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     patch_restartable_thread: MagicMock,
 ) -> None:
@@ -615,7 +615,7 @@ def test_constructor_starts_detection_thread(
 
 
 def test_filter_fov_confidence_pass(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -631,7 +631,7 @@ def test_filter_fov_confidence_pass(
 
 
 def test_filter_fov_confidence_fail(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -648,7 +648,7 @@ def test_filter_fov_confidence_fail(
 
 
 def test_filter_fov_confidence_boundary(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -669,7 +669,7 @@ def test_filter_fov_confidence_boundary(
 
 
 def test_filter_fov_width_pass(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -686,7 +686,7 @@ def test_filter_fov_width_pass(
 
 
 def test_filter_fov_width_too_small(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -704,7 +704,7 @@ def test_filter_fov_width_too_small(
 
 
 def test_filter_fov_width_too_large(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -727,7 +727,7 @@ def test_filter_fov_width_too_large(
 
 
 def test_filter_fov_height_pass(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -744,7 +744,7 @@ def test_filter_fov_height_pass(
 
 
 def test_filter_fov_height_too_small(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -762,7 +762,7 @@ def test_filter_fov_height_too_small(
 
 
 def test_filter_fov_height_too_large(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -785,7 +785,7 @@ def test_filter_fov_height_too_large(
 
 
 def test_filter_fov_all_filters_pass(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -818,7 +818,7 @@ def test_filter_fov_all_filters_pass(
 
 
 def test_filter_fov_confidence_blocks_before_width_and_height(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -843,7 +843,7 @@ def test_filter_fov_confidence_blocks_before_width_and_height(
 
 
 def test_filter_fov_width_blocks_before_height(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -872,7 +872,7 @@ def test_filter_fov_width_blocks_before_height(
 
 
 def test_filter_fov_multiple_objects_mixed_results(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -898,7 +898,7 @@ def test_filter_fov_multiple_objects_mixed_results(
 
 
 def test_filter_fov_unknown_label_is_ignored(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -914,7 +914,7 @@ def test_filter_fov_unknown_label_is_ignored(
 
 
 def test_filter_fov_empty_objects_list(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -933,7 +933,7 @@ def test_filter_fov_empty_objects_list(
 
 
 def test_filter_fov_trigger_event_recording_set_when_enabled(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -948,7 +948,7 @@ def test_filter_fov_trigger_event_recording_set_when_enabled(
 
 
 def test_filter_fov_trigger_event_recording_not_set_when_disabled(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -968,7 +968,7 @@ def test_filter_fov_trigger_event_recording_not_set_when_disabled(
 
 
 def test_filter_fov_store_flag_set_on_first_detection(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -983,7 +983,7 @@ def test_filter_fov_store_flag_set_on_first_detection(
 
 
 def test_filter_fov_store_flag_not_set_when_disabled(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -998,7 +998,7 @@ def test_filter_fov_store_flag_not_set_when_disabled(
 
 
 def test_filter_fov_store_interval_prevents_consecutive_stores(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1026,7 +1026,7 @@ def test_filter_fov_store_interval_prevents_consecutive_stores(
 
 
 def test_filter_fov_dispatches_event_when_objects_change(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1042,7 +1042,7 @@ def test_filter_fov_dispatches_event_when_objects_change(
 
 
 def test_filter_fov_no_event_when_objects_unchanged(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1063,7 +1063,7 @@ def test_filter_fov_no_event_when_objects_unchanged(
 
 
 def test_filter_fov_log_all_objects_branch(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1082,7 +1082,7 @@ def test_filter_fov_log_all_objects_branch(
 
 
 def test_filter_fov_log_filtered_objects_branch(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1104,7 +1104,7 @@ def test_filter_fov_log_filtered_objects_branch(
 
 
 def test_objects_in_fov_setter_dispatches_on_change(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """_objects_in_fov_setter fires exactly one event when the list changes."""
@@ -1118,7 +1118,7 @@ def test_objects_in_fov_setter_dispatches_on_change(
 
 
 def test_objects_in_fov_setter_suppresses_event_when_unchanged(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """_objects_in_fov_setter does not fire an event when the list is identical."""
@@ -1137,7 +1137,7 @@ def test_objects_in_fov_setter_suppresses_event_when_unchanged(
 
 
 def test_filter_zones_no_zones_does_not_raise(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1149,7 +1149,7 @@ def test_filter_zones_no_zones_does_not_raise(
 
 
 def test_filter_zones_calls_filter_zone_on_each_zone(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1190,7 +1190,7 @@ def test_filter_zones_calls_filter_zone_on_each_zone(
 
 
 def test_filter_zones_object_inside_zone_is_marked_relevant(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1237,7 +1237,7 @@ def test_filter_zones_object_inside_zone_is_marked_relevant(
 
 
 def test_filter_zones_object_outside_zone_is_excluded(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1286,7 +1286,7 @@ def test_filter_zones_object_outside_zone_is_excluded(
 
 
 def test_filter_zones_logs_objects_in_zone(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1338,7 +1338,7 @@ def test_filter_zones_logs_objects_in_zone(
 
 
 def test_objects_in_fov_property_returns_filtered_objects(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1357,7 +1357,7 @@ def test_objects_in_fov_property_returns_filtered_objects(
 
 
 def test_fps_property(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Fps property reads directly from the configuration dict."""
@@ -1368,7 +1368,7 @@ def test_fps_property(
 
 
 def test_scan_on_motion_only_property(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """scan_on_motion_only property reflects the (possibly overridden) config value."""
@@ -1381,7 +1381,7 @@ def test_scan_on_motion_only_property(
 
 
 def test_mask_property_empty_by_default(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Mask property is an empty list when no mask is configured."""
@@ -1389,7 +1389,7 @@ def test_mask_property_empty_by_default(
 
 
 def test_min_confidence_property(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """min_confidence is the lowest confidence across all label filters."""
@@ -1402,7 +1402,7 @@ def test_min_confidence_property(
 
 
 def test_avg_fps_properties_empty_at_start(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """FPS properties return 0 when no measurements have been recorded yet."""
@@ -1414,7 +1414,7 @@ def test_avg_fps_properties_empty_at_start(
 
 
 def test_avg_fps_properties_after_measurements(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """FPS properties compute the rounded average of recorded measurements."""
@@ -1435,7 +1435,7 @@ def test_avg_fps_properties_after_measurements(
 
 
 def test_concat_labels_empty_when_no_labels_or_zones(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """concat_labels returns an empty list when no FoV labels/zones are configured."""
@@ -1445,7 +1445,7 @@ def test_concat_labels_empty_when_no_labels_or_zones(
 
 
 def test_concat_labels_fov_labels_only(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """concat_labels returns only FoV filters when no zones are configured."""
@@ -1462,7 +1462,7 @@ def test_concat_labels_fov_labels_only(
 
 
 def test_concat_labels_zone_labels_only(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """concat_labels returns only zone filters when no FoV labels are configured."""
@@ -1503,7 +1503,7 @@ def test_concat_labels_zone_labels_only(
 
 
 def test_concat_labels_fov_and_zone_labels_combined(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """concat_labels merges FoV filters first, then zone filters, in order.
@@ -1575,7 +1575,7 @@ def test_concat_labels_fov_and_zone_labels_combined(
 
 
 def test_concat_labels_multiple_zones_appended_in_order(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Zone filters from multiple zones are appended in zone-declaration order.
@@ -1648,7 +1648,7 @@ def test_concat_labels_multiple_zones_appended_in_order(
 
 
 def test_concat_labels_same_label_in_fov_and_zone_produces_two_entries(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Same label names in both FoV and a zone produces two independent Filter entries.
@@ -1708,7 +1708,7 @@ def _scan_event(scan: bool) -> Event[EventScanFrames]:
 
 
 def test_handle_stop_scan_clears_fov_and_zones(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1732,7 +1732,7 @@ def test_handle_stop_scan_clears_fov_and_zones(
 
 
 def test_handle_stop_scan_dispatches_fov_event(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1750,7 +1750,7 @@ def test_handle_stop_scan_dispatches_fov_event(
 
 
 def test_handle_stop_scan_noop_when_scan_true(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1774,7 +1774,7 @@ def test_handle_stop_scan_noop_when_scan_true(
 
 
 def test_full_detection_flow_with_filters(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1808,7 +1808,7 @@ def test_full_detection_flow_with_filters(
 
 
 def test_multiple_labels_with_independent_filters(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1851,7 +1851,7 @@ def make_session() -> MagicMock:
 
 
 def test_insert_object_calls_db_session(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """_insert_object opens a session, executes an INSERT statement, and commits.
@@ -1879,7 +1879,7 @@ def test_insert_object_calls_db_session(
 
 
 def test_insert_objects_skips_non_stored_objects(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1907,7 +1907,7 @@ def test_insert_objects_skips_non_stored_objects(
 
 
 def test_insert_objects_snapshot_and_dispatch_when_stored(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -1993,7 +1993,7 @@ class FrameEvent:
 
 
 def test_object_detection_loop_runs_detect_and_respects_kill_flag(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """_object_detection calls preprocess and return_objects, then stops on kill flag.
@@ -2042,7 +2042,7 @@ def test_object_detection_loop_runs_detect_and_respects_kill_flag(
 
 
 def test_object_detection_loop_discards_stale_frames(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """_object_detection skips frames older than max_frame_age and logs a debug msg."""
@@ -2100,7 +2100,7 @@ def test_object_detection_loop_discards_stale_frames(
     ],
 )
 def test_stop_sets_kill_flag_and_joins_thread(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     thread_alive: bool,
     expected_warnings: list[Any],
@@ -2125,7 +2125,7 @@ def test_stop_sets_kill_flag_and_joins_thread(
 
 
 def test_unload_calls_all_listener_unsubscribes_and_stop(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """unload() calls every listener unsubscribe function then calls stop()."""
@@ -2142,7 +2142,7 @@ def test_unload_calls_all_listener_unsubscribes_and_stop(
 
 
 def test_latest_snapshot_entity_is_registered_for_unload(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
 ) -> None:
     """Test the entity is registered with the keys unload_domain_identifier uses."""
@@ -2157,7 +2157,7 @@ def test_latest_snapshot_entity_is_registered_for_unload(
 
 
 def test_save_snapshot_writes_unique_and_latest_file(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:
@@ -2188,7 +2188,7 @@ def test_save_snapshot_writes_unique_and_latest_file(
 
 
 def test_save_snapshot_updates_entity_without_rereading_from_disk(
-    vis: MockViseron,
+    vis: MockTNS,
     base_config: dict[str, Any],
     mock_shared_frame: SharedFrame,
 ) -> None:

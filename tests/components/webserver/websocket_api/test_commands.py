@@ -11,17 +11,17 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 import voluptuous as vol
 
-from viseron.components.storage.const import TIMELAPSE_RENDER_MANAGER
-from viseron.components.storage.timelapse_render import (
+from tns.components.storage.const import TIMELAPSE_RENDER_MANAGER
+from tns.components.storage.timelapse_render import (
     TimelapseNoFramesError,
     TimelapseRenderBusyError,
     TimelapseRenderCancelled,
     TimelapseRenderError,
     TimelapseRenderJob,
 )
-from viseron.components.webserver.auth import Role, User
-from viseron.components.webserver.websocket_api import commands
-from viseron.components.webserver.websocket_api.commands import (
+from tns.components.webserver.auth import Role, User
+from tns.components.webserver.websocket_api import commands
+from tns.components.webserver.websocket_api.commands import (
     _camera_identifier_from_event,
     _event_allowed,
     _state_changed_allowed,
@@ -32,13 +32,13 @@ from viseron.components.webserver.websocket_api.commands import (
     subscribe_states,
     unsubscribe_event,
 )
-from viseron.events import Event, EventData
-from viseron.states import EventStateChangedData, State
+from tns.events import Event, EventData
+from tns.states import EventStateChangedData, State
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-COMMANDS = "viseron.components.webserver.websocket_api.commands"
+COMMANDS = "tns.components.webserver.websocket_api.commands"
 
 
 class _CameraEventData(EventData):
@@ -346,12 +346,11 @@ def test_export_timespan_filename() -> None:
     start = 1723111156
     with (
         patch(
-            "viseron.components.webserver.websocket_api.commands."
-            "get_time_period_fragments",
+            "tns.components.webserver.websocket_api.commands.get_time_period_fragments",
             return_value=[MagicMock()],
         ),
-        patch("viseron.components.webserver.websocket_api.commands.shutil.move"),
-        patch("viseron.components.webserver.websocket_api.commands.create_directory"),
+        patch("tns.components.webserver.websocket_api.commands.shutil.move"),
+        patch("tns.components.webserver.websocket_api.commands.create_directory"),
     ):
         asyncio.run(
             export_timespan(
@@ -425,7 +424,7 @@ class TestRenderTimelapse:
             ]
             assert 1 in connection.subscriptions
 
-            future.set_result("/tmp/viseron/timelapse-abc.mp4")
+            future.set_result("/tmp/tns/timelapse-abc.mp4")
             await _wait_for_render_tasks()
 
         with (
@@ -443,7 +442,7 @@ class TestRenderTimelapse:
             f"/cam_a-timelapse-{start_string}-{end_string}-{token.token[:8]}.mp4"
         )
         assert token.delete_after_download
-        move.assert_called_once_with("/tmp/viseron/timelapse-abc.mp4", token.filename)
+        move.assert_called_once_with("/tmp/tns/timelapse-abc.mp4", token.filename)
         assert self._sent(connection)[1:] == [
             {
                 "command_id": 1,
@@ -592,7 +591,7 @@ class TestRenderTimelapse:
             await render_timelapse(connection, self._message())
             if not cancel_during_move:
                 connection.subscriptions.pop(1)
-            future.set_result("/tmp/viseron/timelapse-abc.mp4")
+            future.set_result("/tmp/tns/timelapse-abc.mp4")
             await _wait_for_render_tasks()
 
         with (
@@ -612,7 +611,7 @@ class TestRenderTimelapse:
 
         async def _test() -> None:
             await render_timelapse(connection, self._message())
-            future.set_result("/tmp/viseron/timelapse-abc.mp4")
+            future.set_result("/tmp/tns/timelapse-abc.mp4")
             await _wait_for_render_tasks()
 
         with (

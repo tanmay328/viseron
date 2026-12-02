@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from viseron.watchdog import WatchDog
+from tns.watchdog import WatchDog
 
 
 class _DummyWatchDog(WatchDog):

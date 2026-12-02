@@ -1,4 +1,4 @@
-"""Tests for viseron.components.ffmpeg.frame_reader."""
+"""Tests for tns.components.ffmpeg.frame_reader."""
 
 from __future__ import annotations
 
@@ -8,13 +8,13 @@ import queue
 from contextlib import ExitStack
 from unittest.mock import MagicMock, patch
 
-from viseron.components.ffmpeg import stream
-from viseron.components.ffmpeg.const import (
+from tns.components.ffmpeg import stream
+from tns.components.ffmpeg.const import (
     DEFAULT_RESTART_DELAY,
     MAX_EMPTY_FRAMES,
     MAX_RESTART_DELAY,
 )
-from viseron.components.ffmpeg.frame_reader import (
+from tns.components.ffmpeg.frame_reader import (
     FrameReaderConfig,
     frame_reader_logger_name,
     run_frame_reader,
@@ -54,7 +54,7 @@ def _config(**overrides) -> FrameReaderConfig:
 
 def _enter_patches(stack: ExitStack) -> tuple[MagicMock, MagicMock]:
     """Patch the child process side effects, returning the pipe and os.kill mocks."""
-    module = "viseron.components.ffmpeg.frame_reader"
+    module = "tns.components.ffmpeg.frame_reader"
     ffmpeg_pipe = stack.enter_context(patch(f"{module}.FFmpegPipe"))
     stack.enter_context(patch(f"{module}.enable_child_logging"))
     stack.enter_context(patch(f"{module}.setproctitle"))
@@ -138,7 +138,7 @@ def test_decode_error_restarts_the_same_pipe() -> None:
 
     with ExitStack() as stack:
         ffmpeg_pipe, _ = _enter_patches(stack)
-        stack.enter_context(patch("viseron.components.ffmpeg.frame_reader.time.sleep"))
+        stack.enter_context(patch("tns.components.ffmpeg.frame_reader.time.sleep"))
         ffmpeg_pipe.return_value.read.return_value = b"1234"
         run_frame_reader(_config(), frame_queue, capture_frames, decode_error)
 
@@ -159,7 +159,7 @@ def test_restart_delay_backs_off_exponentially() -> None:
     with ExitStack() as stack:
         ffmpeg_pipe, _ = _enter_patches(stack)
         sleep = stack.enter_context(
-            patch("viseron.components.ffmpeg.frame_reader.time.sleep")
+            patch("tns.components.ffmpeg.frame_reader.time.sleep")
         )
         ffmpeg_pipe.return_value.read.return_value = None
         run_frame_reader(_config(), frame_queue, capture_frames, decode_error)
@@ -188,7 +188,7 @@ def test_restart_delay_resets_after_a_frame() -> None:
     with ExitStack() as stack:
         ffmpeg_pipe, _ = _enter_patches(stack)
         sleep = stack.enter_context(
-            patch("viseron.components.ffmpeg.frame_reader.time.sleep")
+            patch("tns.components.ffmpeg.frame_reader.time.sleep")
         )
         ffmpeg_pipe.return_value.read.side_effect = [None, None, b"1234", None]
         run_frame_reader(_config(), frame_queue, capture_frames, decode_error)

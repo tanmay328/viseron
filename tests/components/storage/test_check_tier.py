@@ -8,7 +8,7 @@ import numpy as np
 from croniter import croniter
 from sqlalchemy import update
 
-from viseron.components.storage.check_tier import (
+from tns.components.storage.check_tier import (
     FILES_DTYPE,
     Worker,
     get_continuous_files_to_move,
@@ -17,10 +17,10 @@ from viseron.components.storage.check_tier import (
     load_recordings,
     load_tier,
 )
-from viseron.components.storage.models import Recordings
-from viseron.components.storage.storage_subprocess import DataItem
-from viseron.const import CAMERA_SEGMENT_DURATION
-from viseron.domains.camera.schedule import schedule_active
+from tns.components.storage.models import Recordings
+from tns.components.storage.storage_subprocess import DataItem
+from tns.const import CAMERA_SEGMENT_DURATION
+from tns.domains.camera.schedule import schedule_active
 
 from tests.common import BaseTestWithRecordings
 
@@ -870,7 +870,7 @@ class TestGetContinuousFilesToMove:
         lookback_seconds = 30
 
         with patch(
-            "viseron.domains.camera.schedule.croniter", wraps=croniter
+            "tns.domains.camera.schedule.croniter", wraps=croniter
         ) as mock_croniter:
             result = get_continuous_files_to_move(
                 data=data,
@@ -998,9 +998,7 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
         worker = self._make_worker()
         item = self._make_item(max_age=datetime.timedelta(hours=1))
         future_now = self._now + datetime.timedelta(hours=2)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is True
 
     def test_max_age_exceeded_but_min_bytes_not_reached_returns_false(self) -> None:
@@ -1011,9 +1009,7 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
             min_bytes=9999,
         )
         future_now = self._now + datetime.timedelta(hours=2)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is False
 
     def test_max_age_not_exceeded_returns_false(self) -> None:
@@ -1031,9 +1027,7 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
         worker = self._make_worker()
         item = self._make_item(max_bytes=0, max_age=datetime.timedelta(0))
         future_now = self._now + datetime.timedelta(hours=24)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is False
 
     def test_both_gates_bytes_triggers(self) -> None:
@@ -1053,9 +1047,7 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
             max_age=datetime.timedelta(hours=1),
         )
         future_now = self._now + datetime.timedelta(hours=2)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is True
 
     def test_both_gates_neither_triggers_returns_false(self) -> None:
@@ -1083,9 +1075,7 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
             continuous_lookback_seconds=1,
         )
         future_now = self._now + datetime.timedelta(minutes=10)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is True
 
     def test_continuous_schedule_oldest_file_within_lookback_returns_false(
@@ -1119,9 +1109,7 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
             continuous_lookback_seconds=1,
         )
         future_now = self._now + datetime.timedelta(minutes=10)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is False
 
     def test_continuous_schedule_inactive_file_newer_than_oldest_returns_true(
@@ -1151,9 +1139,7 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
             continuous_lookback_seconds=1,
         )
         future_now = self._now + datetime.timedelta(minutes=10)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is True
 
     def test_continuous_schedule_too_many_windows_returns_true(self) -> None:
@@ -1181,11 +1167,9 @@ class TestShouldCheckTierFiles(BaseTestWithRecordings):
             continuous_lookback_seconds=1,
         )
         future_now = self._now + datetime.timedelta(minutes=10)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             assert worker._should_check_tier_files(item) is False
-            with patch("viseron.components.storage.check_tier.MAX_SCHEDULE_CHANGES", 2):
+            with patch("tns.components.storage.check_tier.MAX_SCHEDULE_CHANGES", 2):
                 assert worker._should_check_tier_files(item) is True
 
 
@@ -1235,9 +1219,7 @@ class TestCheckTierIntegration(BaseTestWithRecordings):
             max_bytes=100,
             min_age=datetime.timedelta(seconds=1),
         )
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=mock_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=mock_now):
             worker.check_tier(item)
 
         assert item.data is not None
@@ -1256,9 +1238,7 @@ class TestCheckTierIntegration(BaseTestWithRecordings):
         )
         # Mock now so oldest file exceeds 1h age
         future_now = self._now + datetime.timedelta(hours=2)
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=future_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=future_now):
             worker.check_tier(item)
 
         assert item.data is not None
@@ -1274,9 +1254,7 @@ class TestCheckTierIntegration(BaseTestWithRecordings):
             min_age=datetime.timedelta(seconds=1),
             drain=True,
         )
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=mock_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=mock_now):
             worker.check_tier(item)
 
         assert item.data is not None
@@ -1320,9 +1298,7 @@ class TestCheckTierIntegration(BaseTestWithRecordings):
             min_age=datetime.timedelta(seconds=10),
         )
 
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=mock_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=mock_now):
             worker.check_tier(item)
 
         # Compute expected via standalone path with same params
@@ -1359,9 +1335,7 @@ class TestCheckTierIntegration(BaseTestWithRecordings):
             drain=True,
         )
 
-        with patch(
-            "viseron.components.storage.check_tier.utcnow", return_value=mock_now
-        ):
+        with patch("tns.components.storage.check_tier.utcnow", return_value=mock_now):
             worker.check_tier(item)
 
         expected_data = load_tier(

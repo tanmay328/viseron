@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from viseron.domains.motion_detector import AbstractMotionDetectorExternal
-from viseron.domains.motion_detector.const import (
+from tns.domains.motion_detector import AbstractMotionDetectorExternal
+from tns.domains.motion_detector.const import (
     CONFIG_CAMERAS,
     CONFIG_MAX_MOTION_DURATION,
     CONFIG_MAX_RECORDER_KEEPALIVE,
@@ -19,7 +19,7 @@ from viseron.domains.motion_detector.const import (
 from tests.common import MockCamera, MockComponent
 
 if TYPE_CHECKING:
-    from tests.conftest import MockViseron
+    from tests.conftest import MockTNS
 
 
 CAMERA_IDENTIFIER = "test_camera"
@@ -31,7 +31,7 @@ class ConcreteExternal(AbstractMotionDetectorExternal):
 
 
 @pytest.fixture(name="_setup_camera")
-def fixture_setup_camera(vis: MockViseron) -> MockCamera:
+def fixture_setup_camera(vis: MockTNS) -> MockCamera:
     """Register a camera and the test component."""
     MockComponent(vis, COMPONENT)
     return MockCamera(vis, identifier=CAMERA_IDENTIFIER)
@@ -52,7 +52,7 @@ def _config(max_motion_duration: int = 0) -> dict:
 
 @pytest.mark.usefixtures("_setup_camera")
 def test_set_motion_detected_on_then_off(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """Toggling motion on then off must dispatch events and update state."""
     detector = ConcreteExternal(vis, COMPONENT, _config(), CAMERA_IDENTIFIER)
@@ -66,7 +66,7 @@ def test_set_motion_detected_on_then_off(
 
 @pytest.mark.usefixtures("_setup_camera")
 def test_set_motion_detected_repeated_on_is_idempotent(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """Setting motion to the same value should not duplicate database inserts."""
     detector = ConcreteExternal(vis, COMPONENT, _config(), CAMERA_IDENTIFIER)
@@ -78,7 +78,7 @@ def test_set_motion_detected_repeated_on_is_idempotent(
 
 @pytest.mark.usefixtures("_setup_camera")
 def test_safety_timer_clears_motion(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """The safety timer should auto-clear motion after max_motion_duration."""
     # A very small duration keeps the test fast.
@@ -99,7 +99,7 @@ def test_safety_timer_clears_motion(
 
 @pytest.mark.usefixtures("_setup_camera")
 def test_stop_cancels_safety_timer(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """stop() must cancel any pending safety timer."""
     detector = ConcreteExternal(
@@ -117,7 +117,7 @@ def test_stop_cancels_safety_timer(
 
 @pytest.mark.usefixtures("_setup_camera")
 def test_no_safety_timer_when_max_duration_zero(
-    vis: MockViseron,
+    vis: MockTNS,
 ) -> None:
     """A max_motion_duration of 0 disables the safety timer."""
     detector = ConcreteExternal(

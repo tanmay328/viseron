@@ -1,30 +1,30 @@
-"""Test Viseron."""
+"""Test TNS."""
 
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron import Viseron, setup_viseron
-from viseron.components.nvr.const import COMPONENT as NVR_COMPONENT
-from viseron.const import LOADED
+from tns import TNS, setup_tns
+from tns.components.nvr.const import COMPONENT as NVR_COMPONENT
+from tns.const import LOADED
 
 from tests.common import MockCamera, MockComponent
 
 
-def test_setup_viseron_nvr_loaded(vis, caplog):
-    """Test setup viseron when NVR is loaded."""
+def test_setup_tns_nvr_loaded(vis, caplog):
+    """Test setup tns when NVR is loaded."""
     vis.data[LOADED] = {NVR_COMPONENT: "Testing"}
     MockCamera(vis=vis, identifier="camera1")
     MockCamera(vis=vis, identifier="camera2")
 
     with (
-        patch("viseron.Viseron", return_value=vis),
-        patch("viseron.setup_components") as mocked_setup_components,
-        patch("viseron.setup_domains") as mocked_setup_domains,
-        patch("viseron.load_config", return_value="Testing") as mocked_load_config,
-        patch("viseron.components.get_component"),
+        patch("tns.TNS", return_value=vis),
+        patch("tns.setup_components") as mocked_setup_components,
+        patch("tns.setup_domains") as mocked_setup_domains,
+        patch("tns.load_config", return_value="Testing") as mocked_load_config,
+        patch("tns.components.get_component"),
     ):
-        setup_viseron(vis)
+        setup_tns(vis)
 
     mocked_setup_components.assert_called_once()
     mocked_setup_domains.assert_called_once()
@@ -40,20 +40,20 @@ def test_setup_viseron_nvr_loaded(vis, caplog):
     caplog.clear()
 
 
-def test_setup_viseron_nvr_missing(vis, caplog):
-    """Test setup viseron when NVR is NOT loaded."""
+def test_setup_tns_nvr_missing(vis, caplog):
+    """Test setup tns when NVR is NOT loaded."""
     MockCamera(vis=vis, identifier="camera1")
     MockCamera(vis=vis, identifier="camera2")
 
     with (
-        patch("viseron.Viseron", return_value=vis),
-        patch("viseron.setup_components") as mocked_setup_components,
-        patch("viseron.setup_component") as mocked_setup_component,
-        patch("viseron.setup_domains") as mocked_setup_domains,
-        patch("viseron.load_config", return_value="Testing") as mocked_load_config,
-        patch("viseron.components.get_component"),
+        patch("tns.TNS", return_value=vis),
+        patch("tns.setup_components") as mocked_setup_components,
+        patch("tns.setup_component") as mocked_setup_component,
+        patch("tns.setup_domains") as mocked_setup_domains,
+        patch("tns.load_config", return_value="Testing") as mocked_load_config,
+        patch("tns.components.get_component"),
     ):
-        setup_viseron(vis)
+        setup_tns(vis)
 
     mocked_setup_components.assert_called_once()
     mocked_setup_component.assert_called_once()
@@ -70,17 +70,17 @@ def test_setup_viseron_nvr_missing(vis, caplog):
     caplog.clear()
 
 
-def test_setup_viseron_cameras_missing(vis, caplog):
-    """Test setup viseron when no cameras are loaded."""
+def test_setup_tns_cameras_missing(vis, caplog):
+    """Test setup tns when no cameras are loaded."""
     with (
-        patch("viseron.Viseron", return_value=vis),
-        patch("viseron.setup_components") as mocked_setup_components,
-        patch("viseron.setup_component"),
-        patch("viseron.setup_domains") as mocked_setup_domains,
-        patch("viseron.load_config", return_value="Testing") as mocked_load_config,
-        patch("viseron.components.get_component"),
+        patch("tns.TNS", return_value=vis),
+        patch("tns.setup_components") as mocked_setup_components,
+        patch("tns.setup_component"),
+        patch("tns.setup_domains") as mocked_setup_domains,
+        patch("tns.load_config", return_value="Testing") as mocked_load_config,
+        patch("tns.components.get_component"),
     ):
-        setup_viseron(vis)
+        setup_tns(vis)
 
     mocked_setup_components.assert_called_once()
     mocked_setup_domains.assert_called_once()
@@ -88,19 +88,19 @@ def test_setup_viseron_cameras_missing(vis, caplog):
     caplog.clear()
 
 
-def test_setup_viseron_cameras_missing_nvr_loaded(vis, caplog):
-    """Test setup viseron when no cameras are loaded but nvr is loaded."""
+def test_setup_tns_cameras_missing_nvr_loaded(vis, caplog):
+    """Test setup tns when no cameras are loaded but nvr is loaded."""
     vis.data[LOADED] = {NVR_COMPONENT: "Testing"}
 
     with (
-        patch("viseron.Viseron", return_value=vis),
-        patch("viseron.setup_components") as mocked_setup_components,
-        patch("viseron.setup_component") as mocked_setup_component,
-        patch("viseron.setup_domains") as mocked_setup_domains,
-        patch("viseron.load_config", return_value="Testing") as mocked_load_config,
-        patch("viseron.components.get_component"),
+        patch("tns.TNS", return_value=vis),
+        patch("tns.setup_components") as mocked_setup_components,
+        patch("tns.setup_component") as mocked_setup_component,
+        patch("tns.setup_domains") as mocked_setup_domains,
+        patch("tns.load_config", return_value="Testing") as mocked_load_config,
+        patch("tns.components.get_component"),
     ):
-        setup_viseron(vis)
+        setup_tns(vis)
 
     mocked_setup_components.assert_called_once()
     mocked_setup_component.assert_not_called()
@@ -110,15 +110,15 @@ def test_setup_viseron_cameras_missing_nvr_loaded(vis, caplog):
 
 
 class TestAddEntity:
-    """Tests for Viseron.add_entity."""
+    """Tests for TNS.add_entity."""
 
     def test_rejects_a_domain_without_an_identifier(self, vis):
         """A domain without an identifier must not be silently dropped."""
         MockComponent(vis, "test_comp")
 
         with pytest.raises(ValueError, match="domain and identifier"):
-            # add_entity is mocked on MockViseron, call the real implementation
-            Viseron.add_entity(
+            # add_entity is mocked on MockTNS, call the real implementation
+            TNS.add_entity(
                 vis,
                 "test_comp",
                 MagicMock(),
@@ -130,7 +130,7 @@ class TestAddEntity:
         MockComponent(vis, "test_comp")
 
         with pytest.raises(ValueError, match="domain and identifier"):
-            Viseron.add_entity(
+            TNS.add_entity(
                 vis,
                 "test_comp",
                 MagicMock(),

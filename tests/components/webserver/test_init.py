@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from tests.components.webserver.common import TestAppBase
 
 if TYPE_CHECKING:
-    from viseron.components.webserver.rate_limit import RateLimiter
+    from tns.components.webserver.rate_limit import RateLimiter
 
 
 def _limits(limiter: RateLimiter) -> tuple[int, float]:

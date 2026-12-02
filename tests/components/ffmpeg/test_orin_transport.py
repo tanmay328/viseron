@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from viseron.components.ffmpeg.const import (
+from tns.components.ffmpeg.const import (
     CONFIG_CODEC,
     CONFIG_FFMPEG_RECOVERABLE_ERRORS,
     CONFIG_PIX_FMT,
@@ -23,14 +23,14 @@ from viseron.components.ffmpeg.const import (
     FFMPEG_BACKEND_JETSON_ORIN_R39,
     ORIN_RAWVIDEO_OUTPUT,
 )
-from viseron.components.ffmpeg.frame_reader import FrameReaderConfig, run_frame_reader
-from viseron.components.ffmpeg.pipe import FFmpegPipe
-from viseron.components.ffmpeg.stream import (
+from tns.components.ffmpeg.frame_reader import FrameReaderConfig, run_frame_reader
+from tns.components.ffmpeg.pipe import FFmpegPipe
+from tns.components.ffmpeg.stream import (
     Stream,
     StreamInformation,
     validate_jetson_orin_r39_ffmpeg,
 )
-from viseron.const import ENV_FFMPEG_BACKEND, ENV_JETSON_NANO, ENV_RASPBERRYPI3
+from tns.const import ENV_FFMPEG_BACKEND, ENV_JETSON_NANO, ENV_RASPBERRYPI3
 
 LOGGER = logging.getLogger(__name__)
 
@@ -83,13 +83,13 @@ def test_stream_selects_orin_only_with_explicit_backend(
     }
     information = StreamInformation(4, 4, 10, "h264", None, "url", config)
     monkeypatch.setenv(ENV_JETSON_NANO, "true")
-    monkeypatch.setenv("VISERON_FFMPEG_PATH", "/fake/ffmpeg")
+    monkeypatch.setenv("TNS_FFMPEG_PATH", "/fake/ffmpeg")
     with (
-        patch("viseron.components.ffmpeg.stream.FFprobe"),
+        patch("tns.components.ffmpeg.stream.FFprobe"),
         patch.object(Stream, "get_stream_information", return_value=information),
         patch.object(Stream, "create_symlink"),
         patch(
-            "viseron.components.ffmpeg.stream.validate_jetson_orin_r39_ffmpeg"
+            "tns.components.ffmpeg.stream.validate_jetson_orin_r39_ffmpeg"
         ) as validate,
     ):
         monkeypatch.delenv(ENV_FFMPEG_BACKEND, raising=False)
@@ -117,7 +117,7 @@ def test_capability_validation_accepts_decoders_and_nv12() -> None:
         MagicMock(returncode=0, stdout="Supported pixel formats: nv12", stderr=""),
         MagicMock(returncode=0, stdout="Supported pixel formats: nv12", stderr=""),
     ]
-    with patch("viseron.components.ffmpeg.stream.sp.run", side_effect=results) as run:
+    with patch("tns.components.ffmpeg.stream.sp.run", side_effect=results) as run:
         validate_jetson_orin_r39_ffmpeg("/fake/ffmpeg")
     assert run.call_count == 3
     validate_jetson_orin_r39_ffmpeg.cache_clear()
@@ -132,7 +132,7 @@ def test_capability_validation_rejects_missing_output() -> None:
         MagicMock(returncode=0, stdout="Supported pixel formats: nv12", stderr=""),
     ]
     with (
-        patch("viseron.components.ffmpeg.stream.sp.run", side_effect=results),
+        patch("tns.components.ffmpeg.stream.sp.run", side_effect=results),
         pytest.raises(RuntimeError, match="lacks NV12"),
     ):
         validate_jetson_orin_r39_ffmpeg("/fake/ffmpeg")
@@ -224,7 +224,7 @@ def test_spawn_failure_after_segment_start_rolls_back() -> None:
     )
     with (
         patch(
-            "viseron.components.ffmpeg.pipe.RestartablePopen",
+            "tns.components.ffmpeg.pipe.RestartablePopen",
             side_effect=[segment, OSError("spawn failed")],
         ),
         pytest.raises(OSError, match="spawn failed"),
@@ -239,7 +239,7 @@ def test_spawn_failure_after_segment_start_rolls_back() -> None:
 
 def test_pass_fds_contains_only_rawvideo_writer() -> None:
     """The decoder inherits the write end alone; the child retains the reader."""
-    with patch("viseron.components.ffmpeg.pipe.RestartablePopen") as popen:
+    with patch("tns.components.ffmpeg.pipe.RestartablePopen") as popen:
         pipe = FFmpegPipe(
             "cam", LOGGER, logging.INFO, _decoder_command(), dedicated_rawvideo_fd=True
         )

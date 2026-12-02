@@ -6,15 +6,15 @@ from typing import Any
 
 import pytest
 
-from viseron.components.webserver import CONFIG_SCHEMA
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
+from tns.components.webserver import CONFIG_SCHEMA
+from tns.helpers.config_validation import ConfigValidationError, validate_config
 
 EVERY_KEY = {
     "webserver": {
         "port": 8888,
         "debug": True,
-        "subpath": "/viseron",
-        "public_base_url": "https://viseron.example.com",
+        "subpath": "/tns",
+        "public_base_url": "https://tns.example.com",
         "public_url_expiry_hours": 240,
         "public_url_max_downloads": 3,
         "auth": {
@@ -34,14 +34,14 @@ ACCEPTED = [
         {
             "webserver": {
                 "port": 8888,
-                "public_base_url": "https://public.dns-viseron.org",
+                "public_base_url": "https://public.dns-tns.org",
                 "public_url_expiry_hours": 240,
                 "public_url_max_downloads": 3,
             }
         },
         id="docs_example",
     ),
-    pytest.param({"webserver": {"subpath": "/viseron"}}, id="docs_subpath_example"),
+    pytest.param({"webserver": {"subpath": "/tns"}}, id="docs_subpath_example"),
     pytest.param({"webserver": {"auth": None}}, id="docs_auth_example"),
     pytest.param({"webserver": {"port": 1024}}, id="port_min"),
     pytest.param({"webserver": {"port": 49151}}, id="port_max"),

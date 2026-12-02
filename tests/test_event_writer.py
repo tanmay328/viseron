@@ -10,8 +10,8 @@ from unittest.mock import MagicMock
 import pytest
 from sqlalchemy import select
 
-from viseron.components.storage.models import Events
-from viseron.event_writer import EventWriter
+from tns.components.storage.models import Events
+from tns.event_writer import EventWriter
 
 if TYPE_CHECKING:
     from collections.abc import Generator

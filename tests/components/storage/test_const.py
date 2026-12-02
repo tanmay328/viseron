@@ -4,30 +4,30 @@ from __future__ import annotations
 
 import pytest
 
-from viseron.components.storage.const import _database_url
+from tns.components.storage.const import _database_url
 
 
 @pytest.mark.parametrize(
     ("url", "expected"),
     [
         pytest.param(
-            "postgresql://postgres@localhost/viseron",
-            "postgresql+psycopg2://postgres@localhost/viseron",
+            "postgresql://postgres@localhost/tns",
+            "postgresql+psycopg2://postgres@localhost/tns",
             id="default",
         ),
         pytest.param(
-            "postgresql://viseron:p%40ss@db:5432/viseron",
-            "postgresql+psycopg2://viseron:p%40ss@db:5432/viseron",
+            "postgresql://tns:p%40ss@db:5432/tns",
+            "postgresql+psycopg2://tns:p%40ss@db:5432/tns",
             id="password_kept",
         ),
         pytest.param(
-            "postgresql+psycopg2://postgres@localhost/viseron",
-            "postgresql+psycopg2://postgres@localhost/viseron",
+            "postgresql+psycopg2://postgres@localhost/tns",
+            "postgresql+psycopg2://postgres@localhost/tns",
             id="psycopg2_unchanged",
         ),
         pytest.param(
-            "postgresql+psycopg://postgres@localhost/viseron",
-            "postgresql+psycopg://postgres@localhost/viseron",
+            "postgresql+psycopg://postgres@localhost/tns",
+            "postgresql+psycopg://postgres@localhost/tns",
             id="explicit_driver_unchanged",
         ),
     ],

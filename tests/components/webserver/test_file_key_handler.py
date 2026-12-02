@@ -11,9 +11,9 @@ from unittest.mock import Mock, patch
 import pytest
 from sqlalchemy import insert
 
-from viseron.components.storage.models import Files
-from viseron.domain_registry import DomainState
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.components.storage.models import Files
+from tns.domain_registry import DomainState
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
 
 from tests.common import MockCamera
 from tests.components.webserver.common import TestAppBaseAuth, TestAppBaseNoAuth
@@ -40,8 +40,7 @@ class FileKeyTestMixin:
         self._get_db_session = get_db_session
         self._tmp_path = tmp_path
         with patch(
-            "viseron.components.webserver.request_handler.ViseronRequestHandler"
-            "._get_session",
+            "tns.components.webserver.request_handler.TNSRequestHandler._get_session",
             side_effect=get_db_session,
         ) as handler_get_session:
             self._handler_get_session = handler_get_session

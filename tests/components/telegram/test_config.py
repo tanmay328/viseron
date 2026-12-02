@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from viseron.components.telegram import CONFIG_SCHEMA
-from viseron.helpers.config_validation import validate_config
+from tns.components.telegram import CONFIG_SCHEMA
+from tns.helpers.config_validation import validate_config
 
 REQUIRED = {
     "telegram_bot_token": "123456:AbCdEf",

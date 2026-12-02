@@ -2,8 +2,8 @@
 
 from datetime import timedelta
 
-from viseron.domains.motion_detector.const import CONFIG_TRIGGER_EVENT_RECORDING
-from viseron.domains.object_detector.const import (
+from tns.domains.motion_detector.const import CONFIG_TRIGGER_EVENT_RECORDING
+from tns.domains.object_detector.const import (
     CONFIG_LABEL_CONFIDENCE,
     CONFIG_LABEL_HEIGHT_MAX,
     CONFIG_LABEL_HEIGHT_MIN,
@@ -16,9 +16,9 @@ from viseron.domains.object_detector.const import (
     CONFIG_LABEL_WIDTH_MAX,
     CONFIG_LABEL_WIDTH_MIN,
 )
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.helpers import utcnow
-from viseron.helpers.filter import Filter
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.helpers import utcnow
+from tns.helpers.filter import Filter
 
 FRAME_RES = (1920, 1080)
 

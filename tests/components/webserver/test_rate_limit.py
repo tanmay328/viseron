@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from viseron.components.webserver.rate_limit import RateLimiter
+from tns.components.webserver.rate_limit import RateLimiter
 
 
 class TestRateLimiterConstruction:
@@ -62,7 +62,7 @@ class TestRateLimiterCheck:
             return current[0]
 
         monkeypatch.setattr(
-            "viseron.components.webserver.rate_limit.time.monotonic",
+            "tns.components.webserver.rate_limit.time.monotonic",
             fake_monotonic,
         )
 
@@ -85,7 +85,7 @@ class TestRateLimiterCheck:
             return current[0]
 
         monkeypatch.setattr(
-            "viseron.components.webserver.rate_limit.time.monotonic",
+            "tns.components.webserver.rate_limit.time.monotonic",
             fake_monotonic,
         )
 
@@ -105,7 +105,7 @@ class TestRateLimiterCheck:
             return current[0]
 
         monkeypatch.setattr(
-            "viseron.components.webserver.rate_limit.time.monotonic",
+            "tns.components.webserver.rate_limit.time.monotonic",
             fake_monotonic,
         )
 

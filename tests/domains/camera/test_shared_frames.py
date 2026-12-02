@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pytest
 
-from viseron.domains.camera.shared_frames import (
+from tns.domains.camera.shared_frames import (
     COLOR_MODEL_GRAY,
     COLOR_MODEL_RGB,
     PIXEL_FORMAT_YUV420P,

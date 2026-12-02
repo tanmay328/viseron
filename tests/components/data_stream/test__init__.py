@@ -11,8 +11,8 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from tornado.queues import Queue as TornadoQueue
 
-from viseron.components.data_stream import DataStream
-from viseron.components.data_stream.const import DATA_QUEUE_MAXSIZE
+from tns.components.data_stream import DataStream
+from tns.components.data_stream.const import DATA_QUEUE_MAXSIZE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -147,9 +147,9 @@ class TestCallbackSubscriber:
         stage: str | None,
         expected_daemon: bool,
     ) -> None:
-        """Viseron.shutdown joins non-daemon threads tagged with a stage.
+        """TNS.shutdown joins non-daemon threads tagged with a stage.
 
-        See wait_for_threads_and_processes_to_exit in viseron/__init__.py.
+        See wait_for_threads_and_processes_to_exit in tns/__init__.py.
         """
         observed: dict[str, Any] = {}
         done = threading.Event()
@@ -376,8 +376,8 @@ class TestUnsubscribe:
     ) -> None:
         """Unsubscribing from a topic that was never subscribed to is a no-op.
 
-        Every unsub() closure handed out by Viseron.listen_event is called
-        during teardown, which happens after Viseron.shutdown has already
+        Every unsub() closure handed out by TNS.listen_event is called
+        during teardown, which happens after TNS.shutdown has already
         called remove_all_subscriptions.
         """
         data_stream.unsubscribe_data("never/subscribed", uuid.uuid4())
@@ -403,7 +403,7 @@ class TestSignalTopics:
         for index in range(overflow):
             stopped_data_stream.publish_data("some/data/topic", data=index)
         for index in range(overflow):
-            stopped_data_stream.publish_data("viseron/signal/shutdown", data=index)
+            stopped_data_stream.publish_data("tns/signal/shutdown", data=index)
 
         assert DataStream._data_queue.qsize() == DATA_QUEUE_MAXSIZE
         assert DataStream._signal_queue.qsize() == overflow
@@ -414,11 +414,11 @@ class TestSignalTopics:
         """The consumer handles pending signals before it touches queued data."""
         delivered: Queue = Queue()
         stopped_data_stream.subscribe_data("some/data/topic", delivered)
-        stopped_data_stream.subscribe_data("viseron/signal/shutdown", delivered)
+        stopped_data_stream.subscribe_data("tns/signal/shutdown", delivered)
 
         for index in range(500):
             stopped_data_stream.publish_data("some/data/topic", data=f"data_{index}")
-        stopped_data_stream.publish_data("viseron/signal/shutdown", data="signal")
+        stopped_data_stream.publish_data("tns/signal/shutdown", data="signal")
 
         stopped_data_stream._drain_signals()
 
@@ -429,11 +429,9 @@ class TestSignalTopics:
     ) -> None:
         """A signal reaches its handler through the separate signal queue."""
         seen = threading.Event()
-        data_stream.subscribe_data(
-            "viseron/signal/shutdown", seen.set, stage="shutdown"
-        )
+        data_stream.subscribe_data("tns/signal/shutdown", seen.set, stage="shutdown")
 
-        data_stream.publish_data("viseron/signal/shutdown")
+        data_stream.publish_data("tns/signal/shutdown")
 
         wait_for(seen)
 

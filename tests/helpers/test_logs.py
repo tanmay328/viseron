@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from viseron.helpers.logs import (
+from tns.helpers.logs import (
     NOISY_LOGGERS,
     ChildLogLevels,
     SensitiveInformationFilter,
@@ -33,9 +33,7 @@ def restore_logging_fixture(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[None]:
     """Restore the root logger and excepthooks after each test."""
-    monkeypatch.setattr(
-        "viseron.helpers.logs.VISERON_LOG_PATH", str(tmp_path / "viseron.log")
-    )
+    monkeypatch.setattr("tns.helpers.logs.TNS_LOG_PATH", str(tmp_path / "tns.log"))
     root_logger = logging.getLogger()
     original_handlers = root_logger.handlers[:]
     original_level = root_logger.level
@@ -301,26 +299,26 @@ def test_setup_logging_configures_the_same_things(setup_logging) -> None:
     for logger_name, level in NOISY_LOGGERS.items():
         assert logging.getLogger(logger_name).level == level
 
-    assert sys.excepthook.__module__ == "viseron.helpers.logs"
-    assert threading.excepthook.__module__ == "viseron.helpers.logs"
+    assert sys.excepthook.__module__ == "tns.helpers.logs"
+    assert threading.excepthook.__module__ == "tns.helpers.logs"
 
 
 def test_enable_logging_rotates_the_log_file(tmp_path: Path) -> None:
     """The main process starts every run with a fresh log file."""
-    log_path = tmp_path / "viseron.log"
+    log_path = tmp_path / "tns.log"
     log_path.write_text("old log")
 
     enable_logging()
 
-    assert (tmp_path / "viseron.log.1").read_text() == "old log"
+    assert (tmp_path / "tns.log.1").read_text() == "old log"
 
 
 def test_enable_child_logging_does_not_rotate_the_log_file(tmp_path: Path) -> None:
     """Children must not rotate the log file the parent already rotated."""
-    log_path = tmp_path / "viseron.log"
+    log_path = tmp_path / "tns.log"
     log_path.write_text("parent log")
 
     enable_child_logging((), logging.INFO)
 
-    assert not (tmp_path / "viseron.log.1").exists()
+    assert not (tmp_path / "tns.log.1").exists()
     assert log_path.read_text() == "parent log"

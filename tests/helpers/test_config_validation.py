@@ -6,7 +6,7 @@ import pytest
 import voluptuous as vol
 from pydantic import BaseModel, ConfigDict, Field
 
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
+from tns.helpers.config_validation import ConfigValidationError, validate_config
 
 
 class Stream(BaseModel):

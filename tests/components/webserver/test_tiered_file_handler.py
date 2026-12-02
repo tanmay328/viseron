@@ -7,15 +7,15 @@ from unittest.mock import Mock
 
 import tornado.web
 
-from viseron.components.storage import RequestedFilesCount
-from viseron.components.storage.config import Tier
-from viseron.components.storage.const import COMPONENT as STORAGE_COMPONENT
-from viseron.components.webserver.tiered_file_handler import TieredFileHandler
+from tns.components.storage import RequestedFilesCount
+from tns.components.storage.config import Tier
+from tns.components.storage.const import COMPONENT as STORAGE_COMPONENT
+from tns.components.webserver.tiered_file_handler import TieredFileHandler
 
 from tests.components.webserver.common import TestAppBaseNoAuth
 
 if TYPE_CHECKING:
-    from viseron.components.storage import Storage
+    from tns.components.storage import Storage
 
 
 class TestTieredFileHandler(TestAppBaseNoAuth):
@@ -30,8 +30,8 @@ class TestTieredFileHandler(TestAppBaseNoAuth):
         storage: Storage = self.vis.data[STORAGE_COMPONENT]
         storage.camera_requested_files_count["test_camera"] = RequestedFilesCount()
 
-        tier1 = "/tmp/viseron/test/tier1"
-        tier2 = "/tmp/viseron/test/tier2"
+        tier1 = "/tmp/tns/test/tier1"
+        tier2 = "/tmp/tns/test/tier2"
         os.makedirs(tier1, exist_ok=True)
         os.makedirs(tier2, exist_ok=True)
 

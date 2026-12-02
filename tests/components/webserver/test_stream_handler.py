@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 from tornado.httputil import HTTPHeaders
 
-from viseron.components.webserver.stream_handler import StreamHandler
-from viseron.domains.camera.config import MJPEG_STREAM_SCHEMA
+from tns.components.webserver.stream_handler import StreamHandler
+from tns.domains.camera.config import MJPEG_STREAM_SCHEMA
 
 LABELS = {"a": "person", "b": "person", "c": "dog"}
 
@@ -44,7 +44,7 @@ def test_process_frame_draws_objects(
     processed_frame = MagicMock(objects_in_fov=[objects[name] for name in in_fov])
     config = MJPEG_STREAM_SCHEMA({"draw_zones": False, "draw_objects": draw_objects})
 
-    with patch("viseron.components.webserver.stream_handler.draw_objects") as draw:
+    with patch("tns.components.webserver.stream_handler.draw_objects") as draw:
         StreamHandler.process_frame(nvr, processed_frame, config)
 
     if expected is None:
