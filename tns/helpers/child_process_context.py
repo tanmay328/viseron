@@ -16,9 +16,7 @@ from __future__ import annotations
 import multiprocessing as mp
 import sys
 
-CHILD_PROCESS_START_METHOD: str = (
-    "spawn" if sys.platform == "win32" else "forkserver"
-)
+CHILD_PROCESS_START_METHOD: str = "spawn" if sys.platform == "win32" else "forkserver"
 
 _PRELOAD_SET = False
 
