@@ -29,13 +29,7 @@ import supervision as sv
 import tornado.queues as tq
 import tzlocal
 
-from tns.const import (
-    FONT,
-    FONT_SIZE,
-    FONT_THICKNESS,
-    MIN_LABEL_Y_POSITION,
-    ULIMIT_WARNING_THRESHOLD,
-)
+import tns.const
 
 resource: ModuleType | None
 try:
@@ -255,7 +249,7 @@ def put_object_label_relative(
     )
 
     # If label is outside the top of the frame, put it below the bounding box
-    if coordinates[1] < MIN_LABEL_Y_POSITION:
+    if coordinates[1] < tns.const.MIN_LABEL_Y_POSITION:
         coordinates = (
             math.floor(obj.rel_x1 * frame_res[0]),
             (math.floor(obj.rel_y2 * frame_res[1])) + 5,
@@ -264,9 +258,9 @@ def put_object_label_relative(
     text = f"{obj.label} {int(obj.confidence * 100)}%"
     (text_width, text_height) = cv2.getTextSize(
         text=text,
-        fontFace=FONT,
-        fontScale=FONT_SIZE,
-        thickness=FONT_THICKNESS,
+        fontFace=tns.const.FONT,
+        fontScale=tns.const.FONT_SIZE,
+        thickness=tns.const.FONT_THICKNESS,
     )[0]
 
     filter_text = ""
@@ -274,9 +268,9 @@ def put_object_label_relative(
         filter_text = f"Filter: {obj.filter_hit.value}"
         (filter_text_width, filter_text_height) = cv2.getTextSize(
             text=filter_text,
-            fontFace=FONT,
-            fontScale=FONT_SIZE,
-            thickness=FONT_THICKNESS,
+            fontFace=tns.const.FONT,
+            fontScale=tns.const.FONT_SIZE,
+            thickness=tns.const.FONT_THICKNESS,
         )[0]
         text_width = max(text_width, filter_text_width)
         text_height += filter_text_height + 6
@@ -292,29 +286,29 @@ def put_object_label_relative(
             img=frame,
             text=text,
             org=(coordinates[0], coordinates[1] - filter_text_height - 6),
-            fontFace=FONT,
-            fontScale=FONT_SIZE,
+            fontFace=tns.const.FONT,
+            fontScale=tns.const.FONT_SIZE,
             color=(255, 255, 255),
-            thickness=FONT_THICKNESS,
+            thickness=tns.const.FONT_THICKNESS,
         )
         cv2.putText(
             img=frame,
             text=filter_text,
             org=coordinates,
-            fontFace=FONT,
-            fontScale=FONT_SIZE,
+            fontFace=tns.const.FONT,
+            fontScale=tns.const.FONT_SIZE,
             color=(255, 255, 255),
-            thickness=FONT_THICKNESS,
+            thickness=tns.const.FONT_THICKNESS,
         )
     else:
         cv2.putText(
             img=frame,
             text=text,
             org=coordinates,
-            fontFace=FONT,
-            fontScale=FONT_SIZE,
+            fontFace=tns.const.FONT,
+            fontScale=tns.const.FONT_SIZE,
             color=(255, 255, 255),
-            thickness=FONT_THICKNESS,
+            thickness=tns.const.FONT_THICKNESS,
         )
 
 
@@ -441,10 +435,10 @@ def draw_zones(frame, zones) -> None:
             frame,
             zone.name,
             (zone.coordinates[0][0] + 5, zone.coordinates[0][1] + 15),
-            FONT,
-            FONT_SIZE,
+            tns.const.FONT,
+            tns.const.FONT_SIZE,
             color,
-            FONT_THICKNESS,
+            tns.const.FONT_THICKNESS,
         )
 
 
@@ -495,18 +489,18 @@ def draw_mask(
             center_y = int(image_moment["m01"] / image_moment["m00"])
             text_size = cv2.getTextSize(
                 text=text,
-                fontFace=FONT,
-                fontScale=FONT_SIZE,
-                thickness=FONT_THICKNESS,
+                fontFace=tns.const.FONT,
+                fontScale=tns.const.FONT_SIZE,
+                thickness=tns.const.FONT_THICKNESS,
             )[0]
             cv2.putText(
                 frame,
                 text,
                 (center_x - (int(text_size[0] / 2)), center_y + 5),
-                FONT,
-                FONT_SIZE,
+                tns.const.FONT,
+                tns.const.FONT_SIZE,
                 (255, 255, 255),
-                FONT_THICKNESS,
+                tns.const.FONT_THICKNESS,
             )
     except ZeroDivisionError:
         LOGGER.warning("Center of mask could not be calculated. No text will be drawn.")
@@ -915,7 +909,7 @@ def check_fd_usage(logger: logging.Logger) -> None:
     soft_limit, _hard_limit = resource.getrlimit(resource.RLIMIT_NOFILE)
     pct = (num_fds / soft_limit) * 100
 
-    if pct > ULIMIT_WARNING_THRESHOLD:
+    if pct > tns.const.ULIMIT_WARNING_THRESHOLD:
         logger.warning(
             "File descriptor usage critical: %d/%d (%.0f%%). "
             "Configure ulimit or restart to prevent EMFILE errors.",

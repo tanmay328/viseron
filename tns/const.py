@@ -5,13 +5,15 @@ from typing import Final
 
 import cv2
 
+from tns.helpers.platform import get_default_config_dir, get_default_temp_dir
+
 DEFAULT_PORT = 9999
-CONFIG_DIR = os.getenv("TNS_CONFIG_DIR", "/config")
-CONFIG_PATH = f"{CONFIG_DIR}/config.yaml"
-SECRETS_PATH = f"{CONFIG_DIR}/secrets.yaml"
-STORAGE_PATH = f"{CONFIG_DIR}/.tns"
-TNS_LOG_PATH = f"{CONFIG_DIR}/tns.log"
-TEMP_DIR = "/tmp/tns"
+CONFIG_DIR = get_default_config_dir()
+CONFIG_PATH = os.path.join(CONFIG_DIR, "config.yaml")
+SECRETS_PATH = os.path.join(CONFIG_DIR, "secrets.yaml")
+STORAGE_PATH = os.path.join(CONFIG_DIR, ".tns")
+TNS_LOG_PATH = os.path.join(CONFIG_DIR, "tns.log")
+TEMP_DIR = get_default_temp_dir()
 DEFAULT_CONFIG = """# Thanks for trying out TNS!
 # This is a small walkthrough of the configuration to get you started.
 # There are far more components and options available than what is listed here.
