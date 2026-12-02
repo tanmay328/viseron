@@ -10,7 +10,6 @@ import logging
 import math
 import os
 import re
-import resource
 import socket
 import sys
 import time
@@ -18,6 +17,7 @@ import tracemalloc
 import urllib.parse
 from functools import lru_cache
 from queue import Empty, Full, Queue
+from types import ModuleType
 from typing import TYPE_CHECKING, Any, Literal, overload
 from zoneinfo import ZoneInfoNotFoundError
 
@@ -36,6 +36,12 @@ from tns.const import (
     MIN_LABEL_Y_POSITION,
     ULIMIT_WARNING_THRESHOLD,
 )
+
+resource: ModuleType | None
+try:
+    import resource
+except ImportError:
+    resource = None
 
 if TYPE_CHECKING:
     import multiprocessing as mp
@@ -898,6 +904,9 @@ def memory_usage_profiler(logger, key_type="lineno", limit=5) -> None:
 
 def check_fd_usage(logger: logging.Logger) -> None:
     """Warn if file descriptor usage approaches the limit."""
+    if resource is None:
+        return
+
     try:
         num_fds = len(os.listdir("/proc/self/fd"))
     except FileNotFoundError:
