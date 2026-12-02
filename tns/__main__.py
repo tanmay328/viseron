@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import multiprocessing as mp
-import os
 import signal
 import sys
 import threading
@@ -13,6 +12,7 @@ from tns import TNS, setup_tns
 from tns.helpers import kill_zombie_processes
 from tns.helpers.logs import enable_logging
 from tns.helpers.named_timer import NamedTimer
+from tns.helpers.platform import force_exit_process
 from tns.reload import reload_config
 
 LOGGER = logging.getLogger("tns.main")
@@ -64,7 +64,8 @@ def main() -> int:
     # Listen to signals
     signal.signal(signal.SIGTERM, signal_term)
     signal.signal(signal.SIGINT, signal_term)
-    signal.signal(signal.SIGHUP, signal_hup)
+    if hasattr(signal, "SIGHUP"):
+        signal.signal(signal.SIGHUP, signal_hup)
 
     tns = TNS()
     enable_logging()
@@ -74,7 +75,7 @@ def main() -> int:
     # Keep the process alive until a shutdown signal is received. A SIGHUP
     # only triggers a config reload and must not end this loop.
     while shutdown_thread is None and not tns.shutdown_event.is_set():
-        signal.pause()
+        tns.shutdown_event.wait(timeout=1.0)
 
     # Wait for the shutdown thread to finish if it was started by the signal
     if shutdown_thread is not None:
@@ -84,7 +85,7 @@ def main() -> int:
         LOGGER.debug("Shutdown failed. Exiting forcefully.")
         LOGGER.debug(f"Active threads: {threading.enumerate()}")
         LOGGER.debug(f"Active processes: {mp.active_children()}")
-        os.kill(os.getpid(), signal.SIGKILL)
+        force_exit_process(exit_code=tns.exit_code if tns else 1)
 
     LOGGER.debug(f"Active threads: {threading.enumerate()}")
     shutdown_timer = NamedTimer(2, shutdown_failed, name="ShutdownTimer")
