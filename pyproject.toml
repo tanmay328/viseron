@@ -1,8 +1,8 @@
 [tool.ruff]
 target-version = "py310"
 line-length = 88
-src = ["viseron", "tests", "scripts"]
-include = ["viseron/**/*.py", "tests/**/*.py", "scripts/**/*.py", "manager.py"]
+src = ["tns", "tests", "scripts"]
+include = ["tns/**/*.py", "tests/**/*.py", "scripts/**/*.py", "manager.py"]
 
 [tool.ruff.lint]
 select = [
@@ -210,7 +210,7 @@ max-complexity = 30
 convention = "google"
 
 [tool.ruff.lint.isort]
-known-first-party = ["viseron","tests","manager"]
+known-first-party = ["tns", "tests", "manager"]
 combine-as-imports = true
 forced-separate = ["tests"]
 
