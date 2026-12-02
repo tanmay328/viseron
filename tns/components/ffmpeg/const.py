@@ -1,7 +1,10 @@
 """FFmpeg constants."""
 
 import logging
+import os
 from typing import Final
+
+from tns.const import CONFIG_DIR
 
 COMPONENT = "ffmpeg"
 
@@ -170,7 +173,10 @@ DEFAULT_RECORDER_AUDIO_CODEC = "unset"
 DEFAULT_RECORDER_VIDEO_FILTERS: list[str] = []
 DEFAULT_RECORDER_AUDIO_FILTERS: list[str] = []
 DEFAULT_RECORDER_OUTPUT_ARGS: list[str] = []
-DEFAULT_SEGMENTS_FOLDER = "/segments"
+DEFAULT_SEGMENTS_FOLDER = os.getenv(
+    "TNS_SEGMENTS_DIR",
+    "/segments" if os.path.isdir("/segments") else os.path.join(CONFIG_DIR, "segments"),
+)
 
 DESC_RECORDER_HWACCEL_ARGS = "FFmpeg encoder hardware acceleration arguments."
 DESC_RECORDER_CODEC = (

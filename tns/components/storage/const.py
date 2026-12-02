@@ -8,6 +8,8 @@ from typing import Any, Final
 
 from sqlalchemy import create_engine, make_url
 
+from tns.const import TEMP_DIR
+
 COMPONENT: Final = "storage"
 
 
@@ -76,7 +78,7 @@ TIMELAPSE_MAX_QUEUED_RENDERS = 8
 TIMELAPSE_RENDER_TIMEOUT = 1800
 TIMELAPSE_STREAM_FPS = 15
 TIMELAPSE_SEGMENT_FRAMES = 60
-TIMELAPSE_SEGMENT_CACHE_PATH = "/tmp/timelapse_segments"
+TIMELAPSE_SEGMENT_CACHE_PATH = os.path.join(TEMP_DIR, "timelapse_segments")
 TIMELAPSE_SEGMENT_CACHE_MAX_BYTES = 256 * 1024 * 1024
 # Segments used this recently are about to be read, so they are never evicted
 TIMELAPSE_SEGMENT_CACHE_MIN_AGE = 60

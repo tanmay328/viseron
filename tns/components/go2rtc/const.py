@@ -1,10 +1,13 @@
 """go2rtc constants."""
 
+import os
 from typing import Final
+
+from tns.const import TEMP_DIR
 
 COMPONENT: Final = "go2rtc"
 
-GO2RTC_CONFIG = "/tmp/go2rtc.yaml"
+GO2RTC_CONFIG = os.path.join(TEMP_DIR, "go2rtc.yaml")
 
 # CONFIG_SCHEMA constants
 DESC_COMPONENT = (

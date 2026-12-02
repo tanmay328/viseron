@@ -1,9 +1,10 @@
 """Webserver constants."""
 
+import os
 from datetime import timedelta
 from typing import Final
 
-from tns.const import CONFIG_DIR
+from tns.const import CONFIG_DIR, TEMP_DIR
 
 COMPONENT: Final = "webserver"
 
@@ -14,7 +15,7 @@ ONBOARDING_STORAGE_KEY = "onboarding"
 ACCESS_TOKEN_EXPIRATION = timedelta(minutes=30)
 MAX_FILE_SEARCH_TRIES = 10
 
-DOWNLOAD_PATH = "/tmp/downloads"
+DOWNLOAD_PATH = os.path.join(TEMP_DIR, "downloads")
 
 TIMELAPSE_DEFAULT_MAX_FRAMES = 1800
 TIMELAPSE_MAX_FRAMES = 20000
