@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 import cv2
 import numpy as np
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIMELAPSE_SEGMENT_CACHE_MAX_BYTES,
     TIMELAPSE_SEGMENT_CACHE_MIN_AGE,
     TIMELAPSE_SEGMENT_ENCODE_TIMEOUT,
@@ -25,11 +25,11 @@ from viseron.components.storage.const import (
     TIMELAPSE_SEGMENT_MAX_PENDING_ENCODES,
     TIMELAPSE_STREAM_FPS,
 )
-from viseron.components.storage.queries import (
+from tns.components.storage.queries import (
     TimelapseFrame,
     get_timelapse_frame_paths,
 )
-from viseron.helpers import create_directory
+from tns.helpers import create_directory
 
 if TYPE_CHECKING:
     from collections.abc import Callable

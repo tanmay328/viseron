@@ -10,16 +10,16 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.domains.post_processor import (
+from tns.domains.post_processor import (
     BASE_CONFIG_SCHEMA,
     AbstractPostProcessor,
     PostProcessorFrame,
 )
-from viseron.events import EventData
-from viseron.helpers import calculate_relative_coords
-from viseron.helpers.schemas import FLOAT_MIN_ZERO
-from viseron.helpers.validators import Deprecated
-from viseron.viseron_types import SnapshotDomain
+from tns.events import EventData
+from tns.helpers import calculate_relative_coords
+from tns.helpers.schemas import FLOAT_MIN_ZERO
+from tns.helpers.validators import Deprecated
+from tns.tns_types import SnapshotDomain
 
 from .binary_sensor import FaceDetectionBinarySensor
 from .const import (
@@ -44,9 +44,9 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.camera.shared_frames import SharedFrame
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns import TNS
+    from tns.domains.camera.shared_frames import SharedFrame
+    from tns.domains.object_detector.detected_object import DetectedObject
 
 BASE_CONFIG_SCHEMA = BASE_CONFIG_SCHEMA.extend(
     {
@@ -121,7 +121,7 @@ class AbstractFaceRecognition(AbstractPostProcessor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict,
         camera_identifier: str,

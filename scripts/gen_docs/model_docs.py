@@ -9,9 +9,9 @@ import annotated_types
 from pydantic import BaseModel, RootModel, SecretStr
 from pydantic.fields import FieldInfo
 
-from viseron.helpers.config_model import MapKey, deprecation_warning
-from viseron.helpers.config_types import OneOf
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers.config_model import MapKey, deprecation_warning
+from tns.helpers.config_types import OneOf
+from tns.helpers.validators import UNDEFINED
 
 TYPES_MAP = {
     int: "integer",

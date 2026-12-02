@@ -14,30 +14,30 @@ from typing import TYPE_CHECKING
 import voluptuous as vol
 from sqlalchemy import func, select
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIER_CATEGORY_RECORDER,
     TIER_SUBCATEGORY_SEGMENTS,
 )
-from viseron.components.storage.models import Files, Recordings
-from viseron.components.storage.queries import get_time_period_fragments
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.const import CAMERA_SEGMENT_DURATION, HLS_SKIP_BOUNDARY_TARGET_DURATIONS
-from viseron.domains.camera import AbstractCamera
-from viseron.domains.camera.fragmenter import (
+from tns.components.storage.models import Files, Recordings
+from tns.components.storage.queries import get_time_period_fragments
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.const import CAMERA_SEGMENT_DURATION, HLS_SKIP_BOUNDARY_TARGET_DURATIONS
+from tns.domains.camera import AbstractCamera
+from tns.domains.camera.fragmenter import (
     Fragment,
     gap_in_fragments,
     generate_playlist,
     get_available_timespans,
 )
-from viseron.helpers import client_current_datetime, daterange_to_utc, utcnow
-from viseron.helpers.fixed_size_dict import FixedSizeDict
+from tns.helpers import client_current_datetime, daterange_to_utc, utcnow
+from tns.helpers.fixed_size_dict import FixedSizeDict
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from sqlalchemy.orm import Session
 
-    from viseron.domains.camera import FailedCamera
+    from tns.domains.camera import FailedCamera
 
 LOGGER = logging.getLogger(__name__)
 

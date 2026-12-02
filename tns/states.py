@@ -1,4 +1,4 @@
-"""Viseron states registry."""
+"""TNS states registry."""
 
 from __future__ import annotations
 
@@ -8,16 +8,16 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, TypedDict, overload
 
-from viseron.const import EVENT_ENTITY_ADDED, EVENT_STATE_CHANGED
-from viseron.events import EventData
-from viseron.helpers import slugify
-from viseron.helpers.logs import development_warning
+from tns.const import EVENT_ENTITY_ADDED, EVENT_STATE_CHANGED
+from tns.events import EventData
+from tns.helpers import slugify
+from tns.helpers.logs import development_warning
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.components import Component
-    from viseron.helpers.entity import Entity, EntityT
-    from viseron.viseron_types import SupportedDomains
+    from tns import TNS
+    from tns.components import Component
+    from tns.helpers.entity import Entity, EntityT
+    from tns.tns_types import SupportedDomains
 
 LOGGER = logging.getLogger(__name__)
 
@@ -121,7 +121,7 @@ class State:
 class States:
     """Keep track of entity states."""
 
-    def __init__(self, vis: Viseron) -> None:
+    def __init__(self, vis: TNS) -> None:
         self._vis = vis
         self._registry: dict[str, Entity] = {}
         self._registry_lock = threading.Lock()

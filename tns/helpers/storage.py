@@ -9,28 +9,28 @@ from tempfile import NamedTemporaryFile
 from threading import Lock
 from typing import TYPE_CHECKING, Any
 
-from viseron.const import STORAGE_PATH
-from viseron.exceptions import ViseronError
-from viseron.helpers.json import JSONEncoder
+from tns.const import STORAGE_PATH
+from tns.exceptions import TNSError
+from tns.helpers.json import JSONEncoder
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
 
-class StorageWriteError(ViseronError):
+class StorageWriteError(TNSError):
     """Error writing storage data to file."""
 
 
-class StorageReadError(ViseronError):
+class StorageReadError(TNSError):
     """Error reading storage data from file."""
 
 
 class Storage:
     """Class used to store JSON data in files."""
 
-    def __init__(self, vis: Viseron, key: str, version: int = 1) -> None:
+    def __init__(self, vis: TNS, key: str, version: int = 1) -> None:
         """Initialize the storage class.
 
         Should only be used to save and load data, it does not HOLD the data.

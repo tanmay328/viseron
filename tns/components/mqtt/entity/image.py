@@ -4,8 +4,8 @@ import json
 
 import cv2
 
-from viseron.components.mqtt.helpers import PublishPayload
-from viseron.helpers.entity.image import ImageEntity
+from tns.components.mqtt.helpers import PublishPayload
+from tns.helpers.entity.image import ImageEntity
 
 from . import MQTTEntity
 

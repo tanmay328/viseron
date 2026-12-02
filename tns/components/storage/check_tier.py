@@ -13,11 +13,11 @@ import numpy as np
 from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import scoped_session, sessionmaker
 
-from viseron.components.storage.const import ENGINE
-from viseron.components.storage.models import Files, Recordings
-from viseron.const import CAMERA_SEGMENT_DURATION
-from viseron.domains.camera.schedule import schedule_state_changes
-from viseron.helpers import utcnow
+from tns.components.storage.const import ENGINE
+from tns.components.storage.models import Files, Recordings
+from tns.const import CAMERA_SEGMENT_DURATION
+from tns.domains.camera.schedule import schedule_state_changes
+from tns.helpers import utcnow
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from sqlalchemy import ColumnElement
     from sqlalchemy.orm import Session
 
-    from viseron.components.storage.storage_subprocess import (
+    from tns.components.storage.storage_subprocess import (
         DataItem,
         DataItemDeleteFile,
         DataItemMoveFile,

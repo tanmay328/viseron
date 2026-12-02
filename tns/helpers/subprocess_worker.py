@@ -12,15 +12,15 @@ from queue import Empty, Queue
 from typing import TYPE_CHECKING
 
 from manager import QueueManager, start, stop
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.helpers import get_free_port, pop_if_full
-from viseron.helpers.logs import LogPipe
-from viseron.helpers.storage import Storage
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.helpers import get_free_port, pop_if_full
+from tns.helpers.logs import LogPipe
+from tns.helpers.storage import Storage
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.watchdog.subprocess_watchdog import RestartablePopen
+    from tns import TNS
+    from tns.watchdog.subprocess_watchdog import RestartablePopen
 
 BASE_MANAGER_AUTHKEY_STORAGE_KEY = "base_manager_authkey"
 
@@ -38,7 +38,7 @@ class SubProcessWorker(ABC):
     Work is then performed in the child process and returned through output queue.
     """
 
-    def __init__(self, vis: Viseron, name: str, qsize: int = 100) -> None:
+    def __init__(self, vis: TNS, name: str, qsize: int = 100) -> None:
         self._name = name
         self._qsize = qsize
 
@@ -47,7 +47,7 @@ class SubProcessWorker(ABC):
         with WORKER_START_LOCK:
             self.start()
 
-        vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+        vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
 
     def start(self) -> None:
         """Start the subprocess worker."""
@@ -202,7 +202,7 @@ class Server:
 class BaseManagerAuthkeyStore:
     """BaseManager authkey store."""
 
-    def __init__(self, vis: Viseron) -> None:
+    def __init__(self, vis: TNS) -> None:
         self._store = Storage(vis, BASE_MANAGER_AUTHKEY_STORAGE_KEY)
         self._data = self._store.load()
 

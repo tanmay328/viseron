@@ -7,9 +7,9 @@ from typing import Any
 
 import voluptuous as vol
 
-from viseron import Viseron
-from viseron.domains import setup_domain
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns import TNS
+from tns.domains import setup_domain
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
 
 from .const import COMPONENT, CONFIG_CAMERA, DESC_CAMERA, DESC_COMPONENT
 
@@ -25,7 +25,7 @@ CONFIG_SCHEMA = vol.Schema(
 LOGGER = logging.getLogger(__name__)
 
 
-def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
+def setup_domains(vis: TNS, config: dict[str, Any]) -> None:
     """Set up ffmpeg domains."""
     config = config[COMPONENT]
 

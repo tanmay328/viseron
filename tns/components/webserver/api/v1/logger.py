@@ -11,15 +11,15 @@ from typing import Any
 
 import voluptuous as vol
 
-from viseron.components.logger.const import (
+from tns.components.logger.const import (
     COMPONENT as LOGGER_COMPONENT,
     CONFIG_CAMERAS,
     CONFIG_DEFAULT_LEVEL,
     CONFIG_LOGS,
 )
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role
-from viseron.const import VISERON_LOG_PATH
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role
+from tns.const import TNS_LOG_PATH
 
 LOGGER = logging.getLogger(__name__)
 
@@ -182,7 +182,7 @@ class LoggerAPIHandler(BaseAPIHandler):
     ]
 
     async def get_logs(self) -> None:
-        """Return parsed log entries from viseron.log."""
+        """Return parsed log entries from tns.log."""
         lines: int = self.request_arguments["lines"]
         search: str | None = self.request_arguments.get("search")
         level_filter: str | None = self.request_arguments.get("level")
@@ -190,9 +190,9 @@ class LoggerAPIHandler(BaseAPIHandler):
         levels = [level_filter] if level_filter else None
 
         def _get_logs() -> dict[str, Any]:
-            parsed_lines = _tail_file(VISERON_LOG_PATH, lines, search, levels)
-            log_exists = os.path.exists(VISERON_LOG_PATH)
-            file_size = os.path.getsize(VISERON_LOG_PATH) if log_exists else 0
+            parsed_lines = _tail_file(TNS_LOG_PATH, lines, search, levels)
+            log_exists = os.path.exists(TNS_LOG_PATH)
+            file_size = os.path.getsize(TNS_LOG_PATH) if log_exists else 0
             return {
                 "logs": parsed_lines,
                 "total_lines_returned": len(parsed_lines),

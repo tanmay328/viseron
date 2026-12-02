@@ -9,7 +9,7 @@ import uuid
 import cv2
 import numpy as np
 
-from viseron.helpers.decorators import return_copy
+from tns.helpers.decorators import return_copy
 
 LOGGER = logging.getLogger(__name__)
 

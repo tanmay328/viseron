@@ -17,8 +17,8 @@ from typing import TYPE_CHECKING
 import gi
 import setproctitle
 
-from viseron.helpers import pop_if_full
-from viseron.helpers.logs import enable_child_logging
+from tns.helpers import pop_if_full
+from tns.helpers.logs import enable_child_logging
 
 from .const import CONFIG_LOGLEVEL_TO_GSTREAMER, GSTREAMER_LOGLEVEL_TO_PYTHON
 
@@ -56,7 +56,7 @@ def gst_logger_names(camera_identifier: str) -> tuple[str, ...]:
     Kept here instead of derived from the stream module so that the parent can
     resolve their log levels without duplicating the names.
     """
-    logger_name = f"viseron.components.gstreamer.stream.{camera_identifier}"
+    logger_name = f"tns.components.gstreamer.stream.{camera_identifier}"
     return (logger_name, f"{logger_name}.gstreamer")
 
 

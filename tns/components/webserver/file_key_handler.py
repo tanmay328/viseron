@@ -9,13 +9,13 @@ from typing import TYPE_CHECKING
 import tornado.web
 from sqlalchemy import select
 
-from viseron.components.storage.models import Files
-from viseron.components.webserver.static_file_handler import (
+from tns.components.storage.models import Files
+from tns.components.webserver.static_file_handler import (
     AccessTokenStaticFileHandler,
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 # Larger keys make PostgreSQL compare the BIGINT column as numeric, which cannot use
 # the index and scans the whole table
@@ -30,7 +30,7 @@ class FileKeyHandler(AccessTokenStaticFileHandler):
     """
 
     # pylint: disable-next=arguments-differ
-    def initialize(self, vis: Viseron) -> None:  # type: ignore[override]
+    def initialize(self, vis: TNS) -> None:  # type: ignore[override]
         """Initialize the handler."""
         super().initialize("/", vis, camera_identifier="", failed=True)
         self._encoded_file_key = ""

@@ -10,13 +10,13 @@ from typing import TYPE_CHECKING, Any
 
 import tornado.routing
 
-from viseron.components.webserver.api.handlers import APINotFoundHandler
+from tns.components.webserver.api.handlers import APINotFoundHandler
 
 if TYPE_CHECKING:
     from tornado.httputil import HTTPServerRequest
     from tornado.web import Application, _HandlerDelegate
 
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -34,7 +34,7 @@ def get_handler(api_version: str, endpoint: str):
     if module_path.is_file():
         try:
             module = importlib.import_module(
-                f"viseron.components.webserver.api.{api_version}.{endpoint}"
+                f"tns.components.webserver.api.{api_version}.{endpoint}"
             )
             handler_name = f"{endpoint.title()}APIHandler"
             if hasattr(module, handler_name):
@@ -56,8 +56,7 @@ def get_handler(api_version: str, endpoint: str):
             try:
                 module_import_path = ".".join(module_parts)
                 module = importlib.import_module(
-                    f"viseron.components.webserver.api.{api_version}."
-                    f"{module_import_path}"
+                    f"tns.components.webserver.api.{api_version}.{module_import_path}"
                 )
 
                 handler_name = (
@@ -79,7 +78,7 @@ class APIRouter(tornado.routing.Router):
     """Catch-all API Router."""
 
     def __init__(
-        self, vis: Viseron, application: Application, **_kwargs: dict[str, Any]
+        self, vis: TNS, application: Application, **_kwargs: dict[str, Any]
     ) -> None:
         self._vis = vis
         self._application = application

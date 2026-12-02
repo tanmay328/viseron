@@ -7,12 +7,12 @@ from typing import TYPE_CHECKING, Any
 
 import requests
 
-from viseron.helpers.notifications import (
+from tns.helpers.notifications import (
     notifications_paused,
     register_notification_cameras,
     unregister_notification_cameras,
 )
-from viseron.helpers.template import render_template, render_template_condition
+from tns.helpers.template import render_template, render_template_condition
 
 from .config import HookConfig, WebhookRoot
 from .const import COMPONENT
@@ -20,8 +20,8 @@ from .const import COMPONENT
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Viseron
-    from viseron.events import Event
+    from tns import TNS
+    from tns.events import Event
 
 LOGGER = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ def _event_camera_identifier(event: Any) -> str | None:
     return camera_identifier if isinstance(camera_identifier, str) else None
 
 
-def setup(vis: Viseron, config: WebhookRoot) -> bool:
+def setup(vis: TNS, config: WebhookRoot) -> bool:
     """Set up the webhook component."""
     vis.data[COMPONENT] = Webhook(vis, config.webhook)
     # Camera events are named <camera_identifier>/<event>
@@ -56,7 +56,7 @@ def setup(vis: Viseron, config: WebhookRoot) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> bool:
+def unload(vis: TNS) -> bool:
     """Unload the webhook component."""
     if COMPONENT in vis.data:
         vis.data[COMPONENT].unload()
@@ -68,7 +68,7 @@ def unload(vis: Viseron) -> bool:
 class Webhook:
     """Initialize the webhook component."""
 
-    def __init__(self, vis: Viseron, config: dict[str, HookConfig]) -> None:
+    def __init__(self, vis: TNS, config: dict[str, HookConfig]) -> None:
         self.vis = vis
         self.config = config
         self._event_listeners: list[Callable] = []

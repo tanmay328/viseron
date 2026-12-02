@@ -8,23 +8,23 @@ from typing import Any
 from ruamel.yaml import YAML, YAMLError
 from ruamel.yaml.scalarstring import ScalarString
 
-from viseron.components.discord.const import COMPONENT as DISCORD_COMPONENT
-from viseron.components.gotify.const import COMPONENT as GOTIFY_COMPONENT
-from viseron.components.logger.const import COMPONENT as LOGGER_COMPONENT
-from viseron.components.nvr.const import COMPONENT as NVR_COMPONENT
-from viseron.components.onvif.const import COMPONENT as ONVIF_COMPONENT
-from viseron.components.telegram.const import COMPONENT as TELEGRAM_COMPONENT
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role
-from viseron.const import CONFIG_PATH
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
-from viseron.domains.license_plate_recognition import (
+from tns.components.discord.const import COMPONENT as DISCORD_COMPONENT
+from tns.components.gotify.const import COMPONENT as GOTIFY_COMPONENT
+from tns.components.logger.const import COMPONENT as LOGGER_COMPONENT
+from tns.components.nvr.const import COMPONENT as NVR_COMPONENT
+from tns.components.onvif.const import COMPONENT as ONVIF_COMPONENT
+from tns.components.telegram.const import COMPONENT as TELEGRAM_COMPONENT
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role
+from tns.const import CONFIG_PATH
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
+from tns.domains.license_plate_recognition import (
     DOMAIN as LICENSE_PLATE_RECOGNITION_DOMAIN,
 )
-from viseron.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
-from viseron.domains.object_detector.const import DOMAIN as OBJECT_DETECTOR_DOMAIN
-from viseron.domains.post_processor.const import CONFIG_CAMERAS
+from tns.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
+from tns.domains.object_detector.const import DOMAIN as OBJECT_DETECTOR_DOMAIN
+from tns.domains.post_processor.const import CONFIG_CAMERAS
 
 from .tuning import (
     CameraTuningHandler,
@@ -59,7 +59,7 @@ class TuneAPIHandler(BaseAPIHandler):
     Handler for API calls related to camera tuning.
 
     Provides programmable access to get and update camera and all related domain
-    configurations without leaving Viseron interface. Technically this will convert
+    configurations without leaving TNS interface. Technically this will convert
     config.yaml settings to JSON and vice versa.
 
     Structure:

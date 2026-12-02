@@ -9,13 +9,13 @@ from typing import TYPE_CHECKING, Final
 
 import voluptuous as vol
 
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.helpers import utcnow
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.exceptions import DomainNotRegisteredError
+from tns.helpers import utcnow
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.camera import AbstractCamera
+    from tns import TNS
+    from tns.domains.camera import AbstractCamera
 
 LOGGER = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ DATA_NOTIFICATION_CAMERAS: Final = "notification_cameras"
 
 
 def register_notification_cameras(
-    vis: Viseron, component: str, camera_identifiers: Iterable[str]
+    vis: TNS, component: str, camera_identifiers: Iterable[str]
 ) -> None:
     """Register the cameras a notification component sends notifications for."""
     vis.data.setdefault(DATA_NOTIFICATION_CAMERAS, {})[component] = set(
@@ -31,12 +31,12 @@ def register_notification_cameras(
     )
 
 
-def unregister_notification_cameras(vis: Viseron, component: str) -> None:
+def unregister_notification_cameras(vis: TNS, component: str) -> None:
     """Unregister the cameras of a notification component."""
     vis.data.get(DATA_NOTIFICATION_CAMERAS, {}).pop(component, None)
 
 
-def notifications_configured(vis: Viseron, camera_identifier: str) -> bool:
+def notifications_configured(vis: TNS, camera_identifier: str) -> bool:
     """Return if any notification component sends notifications for a camera."""
     return any(
         camera_identifier in camera_identifiers
@@ -44,7 +44,7 @@ def notifications_configured(vis: Viseron, camera_identifier: str) -> bool:
     )
 
 
-def notifications_paused(vis: Viseron, camera_identifier: str | None) -> bool:
+def notifications_paused(vis: TNS, camera_identifier: str | None) -> bool:
     """Return if notifications for a camera are paused.
 
     Unknown cameras are never paused, so events without a camera still notify.

@@ -24,7 +24,7 @@ from watchdog.events import (
 from watchdog.observers import Observer
 from watchdog.observers.polling import PollingObserverVFS
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     COMPONENT,
     EVENT_CHECK_TIER,
     EVENT_FILE_CREATED,
@@ -41,7 +41,7 @@ from viseron.components.storage.const import (
     TIER_SUBCATEGORY_THUMBNAILS,
     CleanupJobNames,
 )
-from viseron.components.storage.models import (
+from tns.components.storage.models import (
     FILE_KEY_SEQUENCE,
     Files,
     FilesMeta,
@@ -52,12 +52,12 @@ from viseron.components.storage.models import (
     PostProcessorResults,
     Recordings,
 )
-from viseron.components.storage.storage_subprocess import (
+from tns.components.storage.storage_subprocess import (
     DataItem,
     DataItemDeleteFile,
     DataItemMoveFile,
 )
-from viseron.components.storage.util import (
+from tns.components.storage.util import (
     EventFileCreated,
     EventFileDeleted,
     get_event_clips_path,
@@ -65,22 +65,22 @@ from viseron.components.storage.util import (
     get_thumbnails_path,
     get_timelapse_path,
 )
-from viseron.components.webserver.const import COMPONENT as WEBSERVER_COMPONENT
-from viseron.const import VISERON_SIGNAL_LAST_WRITE, VISERON_SIGNAL_STOPPING
-from viseron.domains.camera import FailedCamera
-from viseron.domains.camera.const import (
+from tns.components.webserver.const import COMPONENT as WEBSERVER_COMPONENT
+from tns.const import TNS_SIGNAL_LAST_WRITE, TNS_SIGNAL_STOPPING
+from tns.domains.camera import FailedCamera
+from tns.domains.camera.const import (
     CONFIG_CONTINUOUS_RECORDING,
     CONFIG_RECORDER,
     CONFIG_RETAIN,
     CONFIG_SCHEDULE,
     CONFIG_SCHEDULE_CONTINUOUS,
 )
-from viseron.domains.camera.schedule import resolve_timezone
-from viseron.events import Event, EventEmptyData
-from viseron.helpers import utcnow
-from viseron.helpers.named_timer import NamedTimer
-from viseron.helpers.validators import UNDEFINED
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.domains.camera.schedule import resolve_timezone
+from tns.events import Event, EventEmptyData
+from tns.helpers import utcnow
+from tns.helpers.named_timer import NamedTimer
+from tns.helpers.validators import UNDEFINED
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -89,23 +89,23 @@ if TYPE_CHECKING:
     from sqlalchemy.orm import Session
     from sqlalchemy.sql.dml import ReturningDelete
 
-    from viseron import Viseron
-    from viseron.components.storage import Storage
-    from viseron.components.storage.config import (
+    from tns import TNS
+    from tns.components.storage import Storage
+    from tns.components.storage.config import (
         RecorderTier,
         SnapshotsTier,
         Tier,
         TimelapseTier,
     )
-    from viseron.components.webserver import Webserver
-    from viseron.domains.camera import AbstractCamera
+    from tns.components.webserver import Webserver
+    from tns.domains.camera import AbstractCamera
 
 
 def _src_path(event: FileSystemEvent) -> str:
     """Return the source path of a watchdog event as a str.
 
     watchdog types ``src_path`` as ``bytes | str`` because a watched path may be
-    given as bytes. Viseron always schedules str paths, so it is always a str.
+    given as bytes. TNS always schedules str paths, so it is always a str.
     """
     return cast("str", event.src_path)
 
@@ -115,7 +115,7 @@ class TierHandler(FileSystemEventHandler):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
         tier_id: int,
         category: str,
@@ -139,8 +139,8 @@ class TierHandler(FileSystemEventHandler):
         self._next_tier = next_tier
 
         self.initialize()
-        vis.register_signal_handler(VISERON_SIGNAL_LAST_WRITE, self._shutdown)
-        vis.register_signal_handler(VISERON_SIGNAL_STOPPING, self._stop_observer)
+        vis.register_signal_handler(TNS_SIGNAL_LAST_WRITE, self._shutdown)
+        vis.register_signal_handler(TNS_SIGNAL_STOPPING, self._stop_observer)
         vis.listen_event(
             EVENT_CHECK_TIER.format(
                 camera_identifier=camera.identifier,
@@ -159,7 +159,7 @@ class TierHandler(FileSystemEventHandler):
             target=self._process_events,
             daemon=True,
             name=f"tier_handler_{camera.identifier}",
-            stage=VISERON_SIGNAL_LAST_WRITE,
+            stage=TNS_SIGNAL_LAST_WRITE,
         )
         self._event_thread.start()
 
@@ -1110,7 +1110,7 @@ def find_next_tier_segments(
 
 
 def handle_file(
-    vis: Viseron,
+    vis: TNS,
     get_session: Callable[..., Session],
     storage: Storage,
     camera_identifier: str,
@@ -1141,7 +1141,7 @@ def handle_file(
         if new_path == path:
             logger.warning(
                 "Failed to move file %s to next tier, new path is the same as old. "
-                "Viseron tries to mitigate this, but it can happen if you recently "
+                "TNS tries to mitigate this, but it can happen if you recently "
                 "changed the tier paths or a previous move failed.",
                 path,
             )
@@ -1165,7 +1165,7 @@ def handle_file(
     # - tier_path is not the same as curr_tier.path. This is an
     #   indication that the tier configuration has changed and since the old
     #   path is not monitored, the delete signal will not be received by
-    #   Viseron.
+    #   TNS.
     # - the move target equals the source (stuck_row). The row points at a
     #   path this handler can never move or delete, so each tier-check pass
     #   would re-process it and slowly leak SQLAlchemy connection objects in
@@ -1201,7 +1201,7 @@ def delete_file(
 
 
 def move_file(
-    vis: Viseron,
+    vis: TNS,
     storage: Storage,
     get_session: Callable[..., Session],
     camera_identifier: str,
@@ -1306,7 +1306,7 @@ def _hand_over_row(session: Session, src: str, pending_move: PendingMove) -> Non
 
 
 def force_move_files(
-    vis: Viseron,
+    vis: TNS,
     storage: Storage,
     get_session: Callable[..., Session],
     category: str,
@@ -1346,7 +1346,7 @@ def force_move_files(
 
 
 def add_file_handler(
-    vis: Viseron,
+    vis: TNS,
     webserver: Webserver,
     path: str,
     pattern: str,
@@ -1357,7 +1357,7 @@ def add_file_handler(
     """Add file handler to webserver."""
     # We have to import this here to avoid circular imports
     # pylint: disable-next=import-outside-toplevel
-    from viseron.components.webserver.tiered_file_handler import (  # noqa: PLC0415
+    from tns.components.webserver.tiered_file_handler import (  # noqa: PLC0415
         TieredFileHandler,
     )
 

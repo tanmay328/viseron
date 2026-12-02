@@ -12,7 +12,7 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-from viseron.components.storage.models import UTCNow
+from tns.components.storage.models import UTCNow
 
 # revision identifiers, used by Alembic.
 revision: str | None = "5e76f713b35c"

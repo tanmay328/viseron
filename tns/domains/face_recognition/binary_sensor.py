@@ -4,20 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.domains.camera.entity.binary_sensor import CameraBinarySensor
+from tns.domains.camera.entity.binary_sensor import CameraBinarySensor
 
 from .const import EVENT_FACE_DETECTED, EVENT_FACE_EXPIRED
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.face_recognition import EventFaceDetected, FaceDict
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.face_recognition import EventFaceDetected, FaceDict
 
 
 class FaceDetectionBinarySensor(CameraBinarySensor):
     """Entity that keeps track of face detection."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera, face_name: str) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera, face_name: str) -> None:
         super().__init__(vis, camera)
         self._face_name = face_name
         self.object_id = f"{camera.identifier}_face_detected_{face_name}"

@@ -48,7 +48,7 @@ DEFAULT_TRAIN = True
 DEFAULT_MIN_CONFIDENCE = 0.6
 
 DESC_TRAIN = (
-    "Train CodeProject.AI to recognize faces on Viseron start. "
+    "Train CodeProject.AI to recognize faces on TNS start. "
     "Disable this when you have a good model trained."
 )
 DESC_MIN_CONFIDENCE = "Minimum confidence for a face to be considered a match."

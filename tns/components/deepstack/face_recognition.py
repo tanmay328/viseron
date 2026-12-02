@@ -11,9 +11,9 @@ import deepstack.core as ds
 import numpy as np
 import requests
 
-from viseron.domains.face_recognition import AbstractFaceRecognition
-from viseron.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH
-from viseron.helpers import calculate_absolute_coords, get_image_files_in_folder
+from tns.domains.face_recognition import AbstractFaceRecognition
+from tns.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH
+from tns.helpers import calculate_absolute_coords, get_image_files_in_folder
 
 from .const import (
     COMPONENT,
@@ -26,14 +26,14 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.object_detector.detected_object import DetectedObject
-    from viseron.domains.post_processor import PostProcessorFrame
+    from tns import TNS
+    from tns.domains.object_detector.detected_object import DetectedObject
+    from tns.domains.post_processor import PostProcessorFrame
 
 LOGGER = logging.getLogger(__name__)
 
 
-def setup(vis: Viseron, config, identifier) -> bool:
+def setup(vis: TNS, config, identifier) -> bool:
     """Set up the deepstack face_recognition domain."""
     FaceRecognition(vis, config, identifier)
 
@@ -43,7 +43,7 @@ def setup(vis: Viseron, config, identifier) -> bool:
 class FaceRecognition(AbstractFaceRecognition):
     """DeepSTack face recognition processor."""
 
-    def __init__(self, vis: Viseron, config, camera_identifier) -> None:
+    def __init__(self, vis: TNS, config, camera_identifier) -> None:
         super().__init__(
             vis, COMPONENT, config[CONFIG_FACE_RECOGNITION], camera_identifier
         )

@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from viseron.domains.camera.entity.sensor import CameraSensor
+from tns.domains.camera.entity.sensor import CameraSensor
 
 if TYPE_CHECKING:
     from apscheduler.schedulers.base import Job
 
-    from viseron import Viseron
-    from viseron.domains.camera import AbstractCamera
+    from tns import TNS
+    from tns.domains.camera import AbstractCamera
 
     from . import AbstractObjectDetector
 
@@ -22,7 +22,7 @@ class ObjectDetectorFPSSensor(CameraSensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         object_detector: AbstractObjectDetector,
         camera: AbstractCamera,
     ) -> None:

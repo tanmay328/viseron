@@ -30,7 +30,7 @@ from .const import (
 from .utils import operation
 
 if TYPE_CHECKING:
-    from viseron.domains.camera import AbstractCamera
+    from tns.domains.camera import AbstractCamera
 
 LOGGER = logging.getLogger(__name__)
 
@@ -214,7 +214,7 @@ class Imaging:
     # appropriate parameters.
 
     # Not yet used anywhere, implemented here to ease future development so that
-    # Viseron can directly change imaging settings per parameter without needing
+    # TNS can directly change imaging settings per parameter without needing
     # to combine all parameters.
 
     async def set_brightness(self, force_persistence: bool, brightness: float) -> bool:

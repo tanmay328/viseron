@@ -12,14 +12,14 @@ from sqlalchemy import ColumnElement, and_, desc, distinct, func, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.functions import coalesce
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIER_CATEGORY_RECORDER,
     TIER_CATEGORY_TIMELAPSE,
     TIER_SUBCATEGORY_SEGMENTS,
     TIER_SUBCATEGORY_TIMELAPSE,
 )
-from viseron.components.storage.models import Files, Recordings
-from viseron.helpers import utcnow
+from tns.components.storage.models import Files, Recordings
+from tns.helpers import utcnow
 
 LOGGER = logging.getLogger(__name__)
 

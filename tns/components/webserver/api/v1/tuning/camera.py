@@ -3,7 +3,7 @@
 import logging
 from typing import Any
 
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
 
 from .base import BaseTuningHandler
 

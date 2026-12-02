@@ -6,13 +6,13 @@ import logging
 import threading
 from typing import TYPE_CHECKING
 
-from viseron.components.mqtt.const import (
+from tns.components.mqtt.const import (
     COMPONENT,
     EVENT_MQTT_BROKER_RECONNECT,
     EVENT_MQTT_ENTITY_ADDED,
 )
-from viseron.components.mqtt.event import EventMQTTEntityAddedData
-from viseron.events import EventEmptyData
+from tns.components.mqtt.event import EventMQTTEntityAddedData
+from tns.events import EventEmptyData
 
 from .binary_sensor import HassMQTTBinarySensor
 from .camera import HassMQTTCamera
@@ -21,8 +21,8 @@ from .sensor import HassMQTTSensor
 from .switch import HassMQTTSwitch
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.components.mqtt.entity import MQTTEntity
+    from tns import Event, TNS
+    from tns.components.mqtt.entity import MQTTEntity
 
 LOGGER = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ DOMAIN_MAP = {
 class HassMQTTInterface:
     """MQTT interface to Home Assistant."""
 
-    def __init__(self, vis: Viseron, config) -> None:
+    def __init__(self, vis: TNS, config) -> None:
         self._vis = vis
         self._config = config
 
@@ -84,7 +84,7 @@ class HassMQTTInterface:
             self.create_hass_entity(entity)
 
     def mqtt_entity_added(self, event_data: Event) -> None:
-        """Add entity to Home Assistant when its added to Viseron."""
+        """Add entity to Home Assistant when its added to TNS."""
         entity_added_data: EventMQTTEntityAddedData = event_data.data
         self.create_hass_entity(entity_added_data.mqtt_entity)
 

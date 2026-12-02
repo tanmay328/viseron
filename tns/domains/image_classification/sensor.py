@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.const import STATE_UNKNOWN
-from viseron.domains.camera.entity.sensor import CameraSensor
+from tns.const import STATE_UNKNOWN
+from tns.domains.camera.entity.sensor import CameraSensor
 
 from .const import EVENT_IMAGE_CLASSIFICATION_EXPIRED, EVENT_IMAGE_CLASSIFICATION_RESULT
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.image_classification import (
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.image_classification import (
         EventImageClassification,
         ImageClassificationResult,
     )
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 class ImageClassificationSensor(CameraSensor):
     """Entity that keeps track of image classification results."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera) -> None:
         super().__init__(vis, camera)
         self.object_id = f"{camera.identifier}_image_classification"
         self.name = f"{camera.name} Image Classification"

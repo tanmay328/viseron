@@ -11,17 +11,17 @@ import paho.mqtt.client as mqtt
 import voluptuous as vol
 from paho.mqtt.enums import MQTTErrorCode
 
-from viseron.components.nvr.toggle import ManualRecordingToggle
-from viseron.const import (
+from tns.components.nvr.toggle import ManualRecordingToggle
+from tns.const import (
     EVENT_ENTITY_ADDED,
     EVENT_STATE_CHANGED,
-    VISERON_SIGNAL_SHUTDOWN,
+    TNS_SIGNAL_SHUTDOWN,
 )
-from viseron.domains import RequireDomain, setup_domain
-from viseron.domains.motion_detector.const import CONFIG_CAMERAS
-from viseron.events import EventEmptyData
-from viseron.helpers.validators import CoerceNoneToDict, Maybe
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.domains import RequireDomain, setup_domain
+from tns.domains.motion_detector.const import CONFIG_CAMERAS
+from tns.events import EventEmptyData
+from tns.helpers.validators import CoerceNoneToDict, Maybe
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .const import (
     COMPONENT,
@@ -82,9 +82,9 @@ from .motion_detector import MOTION_DETECTOR_SCHEMA
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Event, Viseron
-    from viseron.helpers.entity import Entity
-    from viseron.states import EventEntityAddedData
+    from tns import Event, TNS
+    from tns.helpers.entity import Entity
+    from tns.states import EventEntityAddedData
 
     from .entity import MQTTEntity
 
@@ -180,7 +180,7 @@ ENTITY_OVERRIDES: dict[type, type[MQTTEntity]] = {
 }
 
 
-def setup(vis: Viseron, config: dict[str, Any]) -> bool:
+def setup(vis: TNS, config: dict[str, Any]) -> bool:
     """Set up the mqtt component."""
     config = config[COMPONENT]
     mqtt_client = MQTT(vis, config)
@@ -193,7 +193,7 @@ def setup(vis: Viseron, config: dict[str, Any]) -> bool:
     return True
 
 
-def setup_domains(vis: Viseron, config: dict) -> None:
+def setup_domains(vis: TNS, config: dict) -> None:
     """Set up mqtt domains."""
     config = config[COMPONENT]
     motion_detector_config = config.get(CONFIG_MOTION_DETECTOR)
@@ -211,7 +211,7 @@ def setup_domains(vis: Viseron, config: dict) -> None:
             )
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the mqtt component."""
     if COMPONENT in vis.data:
         mqtt_client = vis.data[COMPONENT]
@@ -224,7 +224,7 @@ def unload(vis: Viseron) -> None:
 class MQTT:
     """MQTT interface."""
 
-    def __init__(self, vis: Viseron, config: dict[str, Any]) -> None:
+    def __init__(self, vis: TNS, config: dict[str, Any]) -> None:
         self._vis = vis
         self._config = config
 
@@ -243,7 +243,7 @@ class MQTT:
 
         self._event_listeners = []
         self._event_listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
         self.hass_interface: HassMQTTInterface | None = None
@@ -295,7 +295,7 @@ class MQTT:
             self.create_entity(entity)
 
     def entity_added(self, event_data: Event) -> None:
-        """Add entity to Home Assistant when its added to Viseron."""
+        """Add entity to Home Assistant when its added to TNS."""
         entity_added_data: EventEntityAddedData = event_data.data
         self.create_entity(entity_added_data.entity)
 

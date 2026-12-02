@@ -7,8 +7,8 @@ from typing import Any
 
 import voluptuous as vol
 
-from viseron.config import UNSUPPORTED
-from viseron.domains.image_classification.const import (
+from tns.config import UNSUPPORTED
+from tns.domains.image_classification.const import (
     DOMAIN as IMAGE_CLASSIFICATION_DOMAIN,
 )
 

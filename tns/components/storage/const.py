@@ -12,7 +12,7 @@ COMPONENT: Final = "storage"
 
 
 def _database_url(url: str) -> str:
-    """Pin plain postgresql:// URLs to psycopg2, the driver Viseron ships."""
+    """Pin plain postgresql:// URLs to psycopg2, the driver TNS ships."""
     parsed = make_url(url)
     if parsed.drivername == "postgresql":
         # SQLAlchemy 2.1 changed the default postgresql driver to psycopg 3
@@ -21,7 +21,7 @@ def _database_url(url: str) -> str:
 
 
 DATABASE_URL = _database_url(
-    os.getenv("POSTGRES_DATABASE_URL", "postgresql://postgres@localhost/viseron")
+    os.getenv("POSTGRES_DATABASE_URL", "postgresql://postgres@localhost/tns")
 )
 ENGINE = create_engine(
     DATABASE_URL,
@@ -255,15 +255,15 @@ DESC_MAX_DAYS = "Max age in days."
 DESC_MAX_HOURS = "Max age in hours."
 DESC_MAX_MINUTES = "Max age in minutes."
 DESC_PATH = (
-    "Path to store files in. Cannot be <code>/tmp</code> or <code>/tmp/viseron</code>."
+    "Path to store files in. Cannot be <code>/tmp</code> or <code>/tmp/tns</code>."
 )
 DESC_POLL = (
     "Poll the file system for new files. "
     "Much slower than non-polling but required for some file systems like NTFS mounts."
 )
 DESC_MOVE_ON_SHUTDOWN = (
-    "Move/delete files to the next tier when Viseron shuts down. "
-    "Useful to not lose files when shutting down Viseron if using a RAM disk."
+    "Move/delete files to the next tier when TNS shuts down. "
+    "Useful to not lose files when shutting down TNS if using a RAM disk."
 )
 DESC_DRAIN = (
     "When a tier limit is reached, move all files to the next tier. "

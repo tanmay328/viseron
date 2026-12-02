@@ -5,13 +5,13 @@ from __future__ import annotations
 from typing import TypedDict
 
 
-class _LoggerViseronData(TypedDict, total=False):
+class _LoggerTNSData(TypedDict, total=False):
     logs: dict[str, str]
     cameras: dict[str, str]
     default_level: str
 
 
-class LoggerViseronData(_LoggerViseronData, total=False):
-    """TypedDict for logger Viseron data."""
+class LoggerTNSData(_LoggerTNSData, total=False):
+    """TypedDict for logger TNS data."""
 
-    previous_config: _LoggerViseronData
+    previous_config: _LoggerTNSData

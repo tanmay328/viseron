@@ -6,8 +6,8 @@ from typing import Annotated
 
 from pydantic import Field, SecretStr
 
-from viseron.helpers.config_model import ComponentRoot, ConfigModel
-from viseron.helpers.config_types import CameraIdentifier, NoneToDict
+from tns.helpers.config_model import ComponentRoot, ConfigModel
+from tns.helpers.config_types import CameraIdentifier, NoneToDict
 
 from .const import (
     DEFAULT_DETECTION_LABELS,

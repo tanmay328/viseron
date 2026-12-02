@@ -1,4 +1,4 @@
-"""Create base configs for Viseron."""
+"""Create base configs for TNS."""
 
 from __future__ import annotations
 
@@ -9,17 +9,17 @@ from typing import TYPE_CHECKING, Any
 
 from ruamel.yaml import YAML
 
-from viseron.const import (
+from tns.const import (
     CONFIG_PATH,
     DEFAULT_COMPONENTS,
     DEFAULT_CONFIG,
     DEFAULT_PORT,
     SECRETS_PATH,
 )
-from viseron.viseron_types import Domain
+from tns.tns_types import Domain
 
 if TYPE_CHECKING:
-    from viseron.viseron_types import SupportedDomains
+    from tns.tns_types import SupportedDomains
 
 LOGGER = logging.getLogger(__name__)
 

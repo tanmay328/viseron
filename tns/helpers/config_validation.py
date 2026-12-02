@@ -8,10 +8,10 @@ import voluptuous as vol
 from pydantic import BaseModel, ValidationError
 from voluptuous.humanize import humanize_error
 
-from viseron.exceptions import ViseronError
+from tns.exceptions import TNSError
 
 
-class ConfigValidationError(ViseronError):
+class ConfigValidationError(TNSError):
     """Config failed validation. The message is meant to be shown to the user."""
 
 

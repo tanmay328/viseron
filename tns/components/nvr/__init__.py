@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.domains import OptionalDomain, RequireDomain, setup_domain
-from viseron.helpers.validators import CameraIdentifier, CoerceNoneToDict
-from viseron.viseron_types import Domain
+from tns.domains import OptionalDomain, RequireDomain, setup_domain
+from tns.helpers.validators import CameraIdentifier, CoerceNoneToDict
+from tns.tns_types import Domain
 
 from .const import CAMERA, COMPONENT, DESC_COMPONENT, DOMAIN
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ def optional_domains(identifier: str) -> list[OptionalDomain]:
 
 
 def setup_domains(
-    vis: Viseron,
+    vis: TNS,
     config: dict[str, Any],
 ) -> None:
     """Set up nvr domains."""

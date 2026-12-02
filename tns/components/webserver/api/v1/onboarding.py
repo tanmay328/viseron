@@ -7,8 +7,8 @@ from http import HTTPStatus
 
 import voluptuous as vol
 
-from viseron.components.webserver.api.handlers import BaseAPIHandler, require_auth
-from viseron.components.webserver.auth import (
+from tns.components.webserver.api.handlers import BaseAPIHandler, require_auth
+from tns.components.webserver.auth import (
     OnboardingCompleteError,
     token_response,
 )

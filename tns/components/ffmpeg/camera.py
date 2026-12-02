@@ -12,30 +12,30 @@ from typing import TYPE_CHECKING, Any
 import cv2
 import voluptuous as vol
 
-from viseron.const import ENV_CUDA_SUPPORTED, ENV_VAAPI_SUPPORTED
-from viseron.domains.camera import AbstractCamera, EventFrameBytesData
-from viseron.domains.camera.config import (
+from tns.const import ENV_CUDA_SUPPORTED, ENV_VAAPI_SUPPORTED
+from tns.domains.camera import AbstractCamera, EventFrameBytesData
+from tns.domains.camera.config import (
     BASE_CONFIG_SCHEMA as BASE_CAMERA_CONFIG_SCHEMA,
     DEFAULT_RECORDER,
     RECORDER_SCHEMA as BASE_RECORDER_SCHEMA,
 )
-from viseron.domains.camera.shared_frames import SharedFrame
-from viseron.exceptions import DomainNotReady, FFprobeError, FFprobeTimeout
-from viseron.helpers import escape_string, utcnow
-from viseron.helpers.child_process_context import (
+from tns.domains.camera.shared_frames import SharedFrame
+from tns.exceptions import DomainNotReady, FFprobeError, FFprobeTimeout
+from tns.helpers import escape_string, utcnow
+from tns.helpers.child_process_context import (
     CHILD_PROCESS_START_METHOD,
     get_child_process_context,
 )
-from viseron.helpers.logs import SensitiveInformationFilter
-from viseron.helpers.validators import (
+from tns.helpers.logs import SensitiveInformationFilter
+from tns.helpers.validators import (
     UNDEFINED,
     CameraIdentifier,
     CoerceNoneToDict,
     Deprecated,
     Maybe,
 )
-from viseron.watchdog.process_watchdog import RestartableProcess
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.watchdog.process_watchdog import RestartableProcess
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .const import (
     COMPONENT,
@@ -146,10 +146,10 @@ from .recorder import Recorder
 from .stream import Stream
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.components.nvr.nvr import FrameIntervalCalculator
-    from viseron.components.storage.models import TriggerTypes
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns import TNS
+    from tns.components.nvr.nvr import FrameIntervalCalculator
+    from tns.components.storage.models import TriggerTypes
+    from tns.domains.object_detector.detected_object import DetectedObject
 
 
 def get_default_hwaccel_args() -> list[str]:
@@ -318,7 +318,7 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str, attempt: int) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str, attempt: int) -> bool:
     """Set up the ffmpeg camera domain."""
     try:
         Camera(vis, config[identifier], identifier, attempt)
@@ -331,7 +331,7 @@ class Camera(AbstractCamera):
     """Represents a camera which is consumed via FFmpeg."""
 
     def __init__(
-        self, vis: Viseron, config: dict[str, Any], identifier: str, attempt: int
+        self, vis: TNS, config: dict[str, Any], identifier: str, attempt: int
     ) -> None:
         # Add password to SensitiveInformationFilter.
         # It is done in AbstractCamera but since we are calling Stream before
@@ -376,7 +376,7 @@ class Camera(AbstractCamera):
     @property
     def _frame_reader_name(self) -> str:
         """Return the name of the frame reader process."""
-        return "viseron.camera." + self.identifier
+        return "tns.camera." + self.identifier
 
     def _create_frame_reader(self) -> tuple[RestartableProcess, RestartableThread]:
         """Return a frame reader process and its relay thread."""
@@ -450,7 +450,7 @@ class Camera(AbstractCamera):
             self.connected = False
 
         self._check_segment_process_thread = RestartableThread(
-            name="viseron.camera." + self.identifier + ".segment_check",
+            name="tns.camera." + self.identifier + ".segment_check",
             target=check_segment_process,
             daemon=True,
             register=True,

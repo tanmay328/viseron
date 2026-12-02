@@ -6,7 +6,7 @@ import json
 from abc import ABC
 from typing import TYPE_CHECKING, Generic, TypeVar
 
-from viseron.components.mqtt.const import (
+from tns.components.mqtt.const import (
     COMPONENT as MQTT_COMPONENT,
     CONFIG_DISCOVERY_PREFIX,
     CONFIG_HOME_ASSISTANT,
@@ -14,11 +14,11 @@ from viseron.components.mqtt.const import (
     MQTT_CLIENT_CONNECTION_OFFLINE,
     MQTT_CLIENT_CONNECTION_ONLINE,
 )
-from viseron.components.mqtt.entity import MQTTEntity
-from viseron.components.mqtt.helpers import PublishPayload
+from tns.components.mqtt.entity import MQTTEntity
+from tns.components.mqtt.helpers import PublishPayload
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 T = TypeVar("T", bound=MQTTEntity)
 
@@ -28,7 +28,7 @@ class HassMQTTEntity(ABC, Generic[T]):
 
     domain: str = NotImplemented
 
-    def __init__(self, vis: Viseron, config, mqtt_entity: T) -> None:
+    def __init__(self, vis: TNS, config, mqtt_entity: T) -> None:
         self._vis = vis
         self._config = config
         self._mqtt_entity = mqtt_entity
@@ -72,7 +72,7 @@ class HassMQTTEntity(ABC, Generic[T]):
             device["identifiers"] = self.device_identifiers
         if self.device_name:
             device["name"] = self.device_name
-        device["manufacturer"] = "Viseron"
+        device["manufacturer"] = "TNS"
         return device
 
     @property

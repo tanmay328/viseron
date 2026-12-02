@@ -11,14 +11,14 @@ from typing import TYPE_CHECKING
 import aiofiles.os
 import requests
 
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.domains.camera.const import EVENT_RECORDER_COMPLETE, EVENT_RECORDER_START
-from viseron.helpers.notifications import (
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.domains.camera.const import EVENT_RECORDER_COMPLETE, EVENT_RECORDER_START
+from tns.helpers.notifications import (
     notifications_paused,
     register_notification_cameras,
     unregister_notification_cameras,
 )
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .config import DiscordCameraConfig, DiscordConfig, DiscordRoot
 from .const import COMPONENT, DEFAULT_DETECTION_LABELS
@@ -26,17 +26,17 @@ from .const import COMPONENT, DEFAULT_DETECTION_LABELS
 if TYPE_CHECKING:
     from pydantic import SecretStr
 
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.camera.recorder import EventRecorderData, Recording
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.camera.recorder import EventRecorderData, Recording
+    from tns.domains.object_detector.detected_object import DetectedObject
 
 LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = DiscordRoot
 
 
-def setup(vis: Viseron, config: DiscordRoot) -> bool:
+def setup(vis: TNS, config: DiscordRoot) -> bool:
     """Set up the Discord component."""
     vis.data[COMPONENT] = DiscordNotifier(vis, config.discord)
     register_notification_cameras(vis, COMPONENT, config.discord.cameras)
@@ -44,7 +44,7 @@ def setup(vis: Viseron, config: DiscordRoot) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the Discord component."""
     notifier = vis.data.get(COMPONENT)
     if notifier:
@@ -59,7 +59,7 @@ class DiscordNotifier:
     This class sends notifications to a Discord webhook when an event occurs.
     """
 
-    def __init__(self, vis: Viseron, config: DiscordConfig) -> None:
+    def __init__(self, vis: TNS, config: DiscordConfig) -> None:
         self._vis = vis
         self._config = config
         self._webhook_url = config.webhook_url
@@ -90,7 +90,7 @@ class DiscordNotifier:
         )
         self._thread.start()
         self._event_listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
     def _get_camera_config(self, camera_identifier: str) -> DiscordCameraConfig:

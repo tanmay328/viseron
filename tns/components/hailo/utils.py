@@ -10,8 +10,8 @@ from urllib.parse import urlparse
 
 import numpy as np
 
-from viseron.components.hailo.const import HAILO8_DEFAULT_URL, HAILO8L_DEFAULT_URL
-from viseron.domains.object_detector.const import MODEL_CACHE
+from tns.components.hailo.const import HAILO8_DEFAULT_URL, HAILO8L_DEFAULT_URL
+from tns.domains.object_detector.const import MODEL_CACHE
 
 LOGGER = logging.getLogger(__name__)
 

@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from viseron.domains.camera.entity.binary_sensor import CameraBinarySensor
-from viseron.domains.license_plate_recognition.const import (
+from tns.domains.camera.entity.binary_sensor import CameraBinarySensor
+from tns.domains.license_plate_recognition.const import (
     EVENT_PLATE_DETECTED,
     EVENT_PLATE_EXPIRED,
 )
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.license_plate_recognition import (
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.license_plate_recognition import (
         EventPlateDetected,
         LicensePlateRecognitionResult,
     )
@@ -24,7 +24,7 @@ class LicensePlateRecognitionBinarySensor(CameraBinarySensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
         plate: str,
     ) -> None:

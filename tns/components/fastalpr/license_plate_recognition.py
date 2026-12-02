@@ -10,13 +10,13 @@ import cv2
 import numpy as np
 from fast_alpr import ALPR
 
-from viseron.domains.license_plate_recognition import (
+from tns.domains.license_plate_recognition import (
     AbstractLicensePlateRecognition,
     DetectedLicensePlate,
 )
-from viseron.domains.license_plate_recognition.const import CONFIG_MIN_CONFIDENCE
-from viseron.exceptions import DomainNotReady
-from viseron.helpers import calculate_absolute_coords, calculate_relative_coords
+from tns.domains.license_plate_recognition.const import CONFIG_MIN_CONFIDENCE
+from tns.exceptions import DomainNotReady
+from tns.helpers import calculate_absolute_coords, calculate_relative_coords
 
 from .const import (
     COMPONENT,
@@ -31,9 +31,9 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.object_detector.detected_object import DetectedObject
-    from viseron.domains.post_processor import PostProcessorFrame
+    from tns import TNS
+    from tns.domains.object_detector.detected_object import DetectedObject
+    from tns.domains.post_processor import PostProcessorFrame
 
 LOGGER = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ DEVICE_PROVIDERS = {
 }
 
 
-def setup(vis: Viseron, config, identifier) -> bool:
+def setup(vis: TNS, config, identifier) -> bool:
     """Set up the fastalpr license_plate_recognition domain."""
     LicensePlateRecognition(vis, config, identifier)
 
@@ -54,7 +54,7 @@ def setup(vis: Viseron, config, identifier) -> bool:
 class LicensePlateRecognition(AbstractLicensePlateRecognition):
     """fast-alpr license plate recognition processor."""
 
-    def __init__(self, vis: Viseron, config, camera_identifier) -> None:
+    def __init__(self, vis: TNS, config, camera_identifier) -> None:
         super().__init__(
             vis, COMPONENT, config[CONFIG_LICENSE_PLATE_RECOGNITION], camera_identifier
         )
@@ -62,7 +62,7 @@ class LicensePlateRecognition(AbstractLicensePlateRecognition):
         self._alpr = self._get_alpr(vis, self._config)
 
     @staticmethod
-    def _get_alpr(vis: Viseron, config) -> ALPR:
+    def _get_alpr(vis: TNS, config) -> ALPR:
         """Get a shared ALPR instance for the given config, creating it if needed.
 
         ALPR instances are cached and shared across cameras that use identical

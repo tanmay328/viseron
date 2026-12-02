@@ -9,23 +9,23 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.components.hailo.utils import (
+from tns.components.hailo.utils import (
     get_hailo_arch,
     get_model,
     get_model_size,
     load_labels,
 )
-from viseron.domains import RequireDomain, setup_domain
-from viseron.domains.object_detector import (
+from tns.domains import RequireDomain, setup_domain
+from tns.domains.object_detector import (
     BASE_CONFIG_SCHEMA as OBJECT_DETECTOR_BASE_CONFIG_SCHEMA,
 )
-from viseron.domains.object_detector.const import CONFIG_CAMERAS
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.exceptions import ComponentNotReady, ViseronError
-from viseron.helpers import letterbox_resize, pop_if_full
-from viseron.helpers.child_process_context import get_child_process_context
-from viseron.helpers.child_process_worker import ChildProcessWorker
-from viseron.helpers.validators import Maybe, PathExists, Url
+from tns.domains.object_detector.const import CONFIG_CAMERAS
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.exceptions import ComponentNotReady, TNSError
+from tns.helpers import letterbox_resize, pop_if_full
+from tns.helpers.child_process_context import get_child_process_context
+from tns.helpers.child_process_worker import ChildProcessWorker
+from tns.helpers.validators import Maybe, PathExists, Url
 
 from .const import (
     COMPONENT,
@@ -50,7 +50,7 @@ from .hailo_process import Hailo8Work
 if TYPE_CHECKING:
     import numpy as np
 
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -93,13 +93,13 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, _config: dict[str, Any]) -> bool:
+def setup(vis: TNS, _config: dict[str, Any]) -> bool:
     """Set up hailo component."""
     vis.data[COMPONENT] = {}
     return True
 
 
-def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
+def setup_domains(vis: TNS, config: dict[str, Any]) -> None:
     """Set up hailo domains."""
     config = config[COMPONENT]
 
@@ -120,19 +120,19 @@ def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
             )
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload hailo component."""
     vis.data.pop(COMPONENT, None)
 
 
-class LoadHailo8Error(ViseronError):
+class LoadHailo8Error(TNSError):
     """Error raised on all failures to load Hailo8."""
 
 
 class Hailo8Detector(ChildProcessWorker):
     """Hailo 8 object detector."""
 
-    def __init__(self, vis: Viseron, config: dict[str, Any]) -> None:
+    def __init__(self, vis: TNS, config: dict[str, Any]) -> None:
         self._config = config
         hailo_arch = get_hailo_arch()
         LOGGER.debug(f"Detected Hailo architecture: {hailo_arch}")

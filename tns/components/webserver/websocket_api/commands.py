@@ -21,32 +21,32 @@ from debouncer import DebounceOptions, debounce
 from sqlalchemy import select
 from sqlalchemy.exc import NoResultFound
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     EVENT_FILE_CREATED,
     EVENT_FILE_DELETED,
     TIER_CATEGORY_RECORDER,
     TIER_SUBCATEGORY_SEGMENTS,
     TIMELAPSE_RENDER_MANAGER,
 )
-from viseron.components.storage.models import (
+from tns.components.storage.models import (
     Motion,
     Objects,
     PostProcessorResults,
     Recordings,
 )
-from viseron.components.storage.queries import (
+from tns.components.storage.queries import (
     get_recording_fragments,
     get_time_period_fragments,
 )
-from viseron.components.storage.timelapse_render import (
+from tns.components.storage.timelapse_render import (
     TimelapseNoFramesError,
     TimelapseRenderBusyError,
     TimelapseRenderCancelled,
     TimelapseRenderError,
     TimelapseRenderRequest,
 )
-from viseron.components.webserver.auth import Role
-from viseron.components.webserver.const import (
+from tns.components.webserver.auth import Role
+from tns.components.webserver.const import (
     DOWNLOAD_PATH,
     TIMELAPSE_DEFAULT_MAX_FRAMES,
     TIMELAPSE_MAX_RENDER_FRAMES,
@@ -57,19 +57,19 @@ from viseron.components.webserver.const import (
     WS_ERROR_SAVE_CONFIG_FAILED,
     WS_ERROR_UNKNOWN_ERROR,
 )
-from viseron.components.webserver.download_token import DownloadToken
-from viseron.const import CONFIG_PATH, EVENT_STATE_CHANGED, RESTART_EXIT_CODE
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.domains.camera.fragmenter import (
+from tns.components.webserver.download_token import DownloadToken
+from tns.const import CONFIG_PATH, EVENT_STATE_CHANGED, RESTART_EXIT_CODE
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.domains.camera.fragmenter import (
     Fragment,
     Timespan,
     get_available_timespans,
 )
-from viseron.exceptions import DomainNotRegisteredError, Unauthorized
-from viseron.helpers import create_directory, daterange_to_utc, get_utc_offset
-from viseron.helpers.template import render_template
-from viseron.helpers.validators import TIMESTAMP, jinja2_template
-from viseron.reload import reload_config
+from tns.exceptions import DomainNotRegisteredError, Unauthorized
+from tns.helpers import create_directory, daterange_to_utc, get_utc_offset
+from tns.helpers.template import render_template
+from tns.helpers.validators import TIMESTAMP, jinja2_template
+from tns.reload import reload_config
 
 from .messages import (
     BASE_MESSAGE_SCHEMA,
@@ -84,9 +84,9 @@ from .messages import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Event, Viseron
-    from viseron.components.storage.util import EventFileCreated, EventFileDeleted
-    from viseron.states import EventStateChangedData
+    from tns import Event, TNS
+    from tns.components.storage.util import EventFileCreated, EventFileDeleted
+    from tns.states import EventStateChangedData
 
     from . import WebSocketHandler
 
@@ -154,7 +154,7 @@ def require_admin(func):
     return with_admin
 
 
-def _camera_identifier_from_event(vis: Viseron, event: Event) -> str | None:
+def _camera_identifier_from_event(vis: TNS, event: Event) -> str | None:
     """Return the identifier of the camera an event belongs to, if any.
 
     A camera-scoped event either carries the identifier in its data or embeds it
@@ -415,9 +415,9 @@ async def save_config(connection: WebSocketHandler, message) -> None:
 
 
 @require_admin
-@websocket_command({vol.Required("type"): "restart_viseron"})
-async def restart_viseron(connection: WebSocketHandler, message) -> None:
-    """Restart Viseron."""
+@websocket_command({vol.Required("type"): "restart_tns"})
+async def restart_tns(connection: WebSocketHandler, message) -> None:
+    """Restart TNS."""
     connection.vis.exit_code = RESTART_EXIT_CODE
     os.kill(os.getpid(), signal.SIGINT)
     await connection.async_send_message(

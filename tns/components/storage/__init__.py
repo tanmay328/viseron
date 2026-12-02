@@ -16,7 +16,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, scoped_session, sessionmaker
 
-from viseron.components.storage.config import (
+from tns.components.storage.config import (
     SNAPSHOT_DOMAINS,
     DomainTiers,
     RecorderTier,
@@ -29,7 +29,7 @@ from viseron.components.storage.config import (
     TimelapseTier,
     TimelapseTiers,
 )
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     COMPONENT,
     CONFIG_CONTINUOUS,
     CONFIG_EVENTS,
@@ -55,8 +55,8 @@ from viseron.components.storage.const import (
     TIMELAPSE_SEGMENT_CACHE_PATH,
     TIMELAPSE_SEGMENT_ENCODER,
 )
-from viseron.components.storage.jobs import CleanupManager
-from viseron.components.storage.models import (
+from tns.components.storage.jobs import CleanupManager
+from tns.components.storage.models import (
     Base,
     Files,
     FilesMeta,
@@ -64,17 +64,17 @@ from viseron.components.storage.models import (
     PendingMove,
     Recordings,
 )
-from viseron.components.storage.storage_subprocess import TierCheckWorker
-from viseron.components.storage.tier_handler import (
+from tns.components.storage.storage_subprocess import TierCheckWorker
+from tns.components.storage.tier_handler import (
     EventClipTierHandler,
     SegmentsTierHandler,
     SnapshotTierHandler,
     ThumbnailTierHandler,
     TimelapseTierHandler,
 )
-from viseron.components.storage.timelapse_render import TimelapseRenderManager
-from viseron.components.storage.timelapse_segments import TimelapseSegmentEncoder
-from viseron.components.storage.util import (
+from tns.components.storage.timelapse_render import TimelapseRenderManager
+from tns.components.storage.timelapse_segments import TimelapseSegmentEncoder
+from tns.components.storage.util import (
     RequestedFilesCount,
     get_event_clips_path,
     get_segments_path,
@@ -82,24 +82,24 @@ from viseron.components.storage.util import (
     get_thumbnails_path,
     get_timelapse_path,
 )
-from viseron.const import EVENT_DOMAIN_REGISTERED, VISERON_SIGNAL_STOPPING
-from viseron.domains.camera.const import CONFIG_STORAGE, DOMAIN as CAMERA_DOMAIN
-from viseron.exceptions import ComponentNotReady
-from viseron.helpers import utcnow
-from viseron.helpers.logs import StreamToLogger
+from tns.const import EVENT_DOMAIN_REGISTERED, TNS_SIGNAL_STOPPING
+from tns.domains.camera.const import CONFIG_STORAGE, DOMAIN as CAMERA_DOMAIN
+from tns.exceptions import ComponentNotReady
+from tns.helpers import utcnow
+from tns.helpers.logs import StreamToLogger
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from viseron import Event, Viseron
-    from viseron.components.storage.storage_subprocess import (
+    from tns import Event, TNS
+    from tns.components.storage.storage_subprocess import (
         DataItem,
         DataItemDeleteFile,
         DataItemMoveFile,
     )
-    from viseron.domain_registry import EventDomainRegisteredData
-    from viseron.domains.camera import AbstractCamera
-    from viseron.viseron_types import SnapshotDomain
+    from tns.domain_registry import EventDomainRegisteredData
+    from tns.domains.camera import AbstractCamera
+    from tns.tns_types import SnapshotDomain
 
 LOGGER = logging.getLogger(__name__)
 
@@ -209,7 +209,7 @@ def _check_database_readiness(
     return False
 
 
-def setup(vis: Viseron, config: StorageRoot) -> bool:
+def setup(vis: TNS, config: StorageRoot) -> bool:
     """Set up storage component."""
     # Check database readiness before initializing storage
     if not _check_database_readiness(ENGINE):
@@ -250,7 +250,7 @@ class Storage:
     size.
     """
 
-    def __init__(self, vis: Viseron, config: StorageConfig) -> None:
+    def __init__(self, vis: TNS, config: StorageConfig) -> None:
         self._vis = vis
         self._config = config
         self._timelapse_tiers = config.timelapse.tiers if config.timelapse else []
@@ -323,7 +323,7 @@ class Storage:
             EVENT_DOMAIN_REGISTERED.format(domain=CAMERA_DOMAIN),
             self._camera_registered,
         )
-        self._vis.register_signal_handler(VISERON_SIGNAL_STOPPING, self._shutdown)
+        self._vis.register_signal_handler(TNS_SIGNAL_STOPPING, self._shutdown)
 
     def _get_alembic_config(self) -> Config:
         base_path = pathlib.Path(__file__).parent.resolve()

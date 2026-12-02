@@ -6,13 +6,13 @@ from typing import Any
 
 import voluptuous as vol
 
-from viseron import Viseron
-from viseron.const import ENV_CUDA_SUPPORTED
-from viseron.domains import RequireDomain, setup_domain
-from viseron.domains.face_recognition import (
+from tns import TNS
+from tns.const import ENV_CUDA_SUPPORTED
+from tns.domains import RequireDomain, setup_domain
+from tns.domains.face_recognition import (
     BASE_CONFIG_SCHEMA as FACE_RECOGNITION_BASE_CONFIG_SCHEMA,
 )
-from viseron.domains.post_processor.const import CONFIG_CAMERAS
+from tns.domains.post_processor.const import CONFIG_CAMERAS
 
 from .const import (
     COMPONENT,
@@ -56,13 +56,13 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, _config: dict[str, Any]) -> bool:
+def setup(vis: TNS, _config: dict[str, Any]) -> bool:
     """Set up the dlib component."""
     vis.data[COMPONENT] = {}
     return True
 
 
-def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
+def setup_domains(vis: TNS, config: dict[str, Any]) -> None:
     """Set up dlib domains."""
     config = config[COMPONENT]
 
@@ -87,7 +87,7 @@ def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
             )
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload dlib component."""
     if COMPONENT in vis.data:
         del vis.data[COMPONENT]

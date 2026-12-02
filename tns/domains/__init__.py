@@ -1,4 +1,4 @@
-"""Viseron domains."""
+"""TNS domains."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from inspect import signature
 from typing import TYPE_CHECKING, Any, Literal
 
-from viseron.const import (
+from tns.const import (
     DOMAIN_RETRY_INTERVAL,
     DOMAIN_RETRY_INTERVAL_MAX,
     LOADED,
@@ -26,17 +26,17 @@ from viseron.const import (
     SLOW_DEPENDENCY_WARNING,
     SLOW_SETUP_WARNING,
 )
-from viseron.domain_registry import DomainEntry, DomainState
-from viseron.exceptions import DomainNotReady
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
-from viseron.helpers.named_timer import NamedTimer
+from tns.domain_registry import DomainEntry, DomainState
+from tns.exceptions import DomainNotReady
+from tns.helpers.config_validation import ConfigValidationError, validate_config
+from tns.helpers.named_timer import NamedTimer
 
 SETUP_WITH_TRIES_PARAM_COUNT = 4
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.components import Component
-    from viseron.viseron_types import SupportedDomains
+    from tns import TNS
+    from tns.components import Component
+    from tns.tns_types import SupportedDomains
 
 
 LOGGER = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ DOMAIN_SETUP_LOCK = threading.Lock()
 class RequireDomain:
     """Mark domain with given identifier as a required dependency.
 
-    Viseron will make sure that all required domains are resolved before setting up
+    TNS will make sure that all required domains are resolved before setting up
     the domain.
     """
 
@@ -61,7 +61,7 @@ class OptionalDomain(RequireDomain):
 
     If the optional domain is marked for setup, it will be awaited before setting up
     the domain.
-    If the optional domain is NOT marked for setup, Viseron will ignore the dependency.
+    If the optional domain is NOT marked for setup, TNS will ignore the dependency.
     """
 
 
@@ -90,7 +90,7 @@ class AbstractDomain(metaclass=DomainMeta):
 
 
 def setup_domain(
-    vis: Viseron,
+    vis: TNS,
     component: str,
     domain: SupportedDomains,
     config: dict[str, Any],
@@ -112,7 +112,7 @@ def setup_domain(
 
 
 def _wait_for_dependencies(
-    vis: Viseron,
+    vis: TNS,
     entry: DomainEntry,
 ) -> bool:
     """Wait for all dependencies to complete setup."""
@@ -180,7 +180,7 @@ def _wait_for_dependencies(
     return True
 
 
-def _setup_single_domain(vis: Viseron, entry: DomainEntry, tries: int = 1) -> bool:
+def _setup_single_domain(vis: TNS, entry: DomainEntry, tries: int = 1) -> bool:
     """Set up a single domain."""
     registry = vis.domain_registry
     component_path = entry.component_path
@@ -357,7 +357,7 @@ def _setup_single_domain(vis: Viseron, entry: DomainEntry, tries: int = 1) -> bo
 
 
 def _submit_domain_setup(
-    vis: Viseron,
+    vis: TNS,
     executor: ThreadPoolExecutor,
     entry: DomainEntry,
 ) -> None:
@@ -374,7 +374,7 @@ def _submit_domain_setup(
 
 
 def _schedule_domain_setup(
-    vis: Viseron,
+    vis: TNS,
     executor: ThreadPoolExecutor,
     entry: DomainEntry,
 ) -> None:
@@ -400,7 +400,7 @@ def _schedule_domain_setup(
     _submit_domain_setup(vis, executor, entry)
 
 
-def _blocked_by_retry(vis: Viseron, entry: DomainEntry) -> bool:
+def _blocked_by_retry(vis: TNS, entry: DomainEntry) -> bool:
     """Return True if the domain is retrying or waiting on a retrying dependency."""
     if entry.state == DomainState.RETRYING:
         return True
@@ -413,7 +413,7 @@ def _blocked_by_retry(vis: Viseron, entry: DomainEntry) -> bool:
     return False
 
 
-def setup_domains(vis: Viseron) -> None:
+def setup_domains(vis: TNS) -> None:
     """Set up all pending domains.
 
     Returns without waiting for domains that are retrying, or for their dependents.
@@ -463,7 +463,7 @@ def setup_domains(vis: Viseron) -> None:
 
 
 def _handle_failed_domain(
-    vis: Viseron,
+    vis: TNS,
     entry: DomainEntry,
     state: Literal[DomainState.FAILED, DomainState.RETRYING],
     error: str | None = None,
@@ -471,7 +471,7 @@ def _handle_failed_domain(
     """Handle a failed domain setup."""
     error_instance = None
     try:
-        domain_module = importlib.import_module(f"viseron.domains.{entry.domain}")
+        domain_module = importlib.import_module(f"tns.domains.{entry.domain}")
         if hasattr(domain_module, "setup_failed"):
             error_instance = domain_module.setup_failed(vis, entry)
     except Exception:  # pylint: disable=broad-except # noqa: BLE001
@@ -501,7 +501,7 @@ def _handle_failed_domain(
 
 
 def get_unload_order(
-    vis: Viseron, domain: SupportedDomains, identifier: str
+    vis: TNS, domain: SupportedDomains, identifier: str
 ) -> list[DomainEntry]:
     """Get domains in unload order (dependents first)."""
     registry = vis.domain_registry
@@ -528,7 +528,7 @@ def get_unload_order(
 
 
 def unload_domain_identifier(
-    vis: Viseron,
+    vis: TNS,
     domain: SupportedDomains,
     identifier: str,
 ) -> DomainEntry | None:
@@ -578,7 +578,7 @@ def unload_domain_identifier(
 
 
 def unload_domain_chain(
-    vis: Viseron, domain: SupportedDomains, identifier: str
+    vis: TNS, domain: SupportedDomains, identifier: str
 ) -> set[str]:
     """Unload a domain and all its dependents in the correct order.
 
@@ -596,7 +596,7 @@ def unload_domain_chain(
 
 
 def unload_domain(
-    vis: Viseron, component: str, domain: SupportedDomains
+    vis: TNS, component: str, domain: SupportedDomains
 ) -> set[str] | None:
     """Unload a component's domain and all its identifiers."""
     component_instance: Component | None = vis.data[LOADED].get(component, None)

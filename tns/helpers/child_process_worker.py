@@ -1,7 +1,7 @@
 """Helper to perform work in a child process.
 
 The child process is created with the forkserver start method to reduce memory usage,
-so it does not inherit anything from the running Viseron instance. Everything it needs
+so it does not inherit anything from the running TNS instance. Everything it needs
 is handed over as a picklable ChildProcessWork.
 
 Workers that are not yet migrated to ChildProcessWork implement work_input and
@@ -22,22 +22,22 @@ from typing import TYPE_CHECKING, Any
 
 import setproctitle
 
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.helpers import pop_if_full
-from viseron.helpers.child_process_context import (
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.helpers import pop_if_full
+from tns.helpers.child_process_context import (
     CHILD_PROCESS_START_METHOD,
     get_child_process_context,
 )
-from viseron.helpers.logs import SensitiveInformationFilter, enable_child_logging
-from viseron.helpers.mprt_monkeypatch import remove_shm_from_resource_tracker
-from viseron.watchdog.process_watchdog import RestartableProcess
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.helpers.logs import SensitiveInformationFilter, enable_child_logging
+from tns.helpers.mprt_monkeypatch import remove_shm_from_resource_tracker
+from tns.watchdog.process_watchdog import RestartableProcess
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     from multiprocessing.context import BaseContext
     from multiprocessing.synchronize import Event
 
-    from viseron import Viseron
+    from tns import TNS
 
 
 LOGGER = logging.getLogger(__name__)
@@ -117,7 +117,7 @@ class ChildProcessWorker(ABC):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         name: str,
         work: ChildProcessWork | None = None,
         *,
@@ -192,7 +192,7 @@ class ChildProcessWorker(ABC):
         self._event_listeners = []
         if stop_on_shutdown:
             self._event_listeners.append(
-                vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+                vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
             )
 
     def _recreate_queues(self) -> None:
@@ -200,7 +200,7 @@ class ChildProcessWorker(ABC):
 
         Queue is recreated for each new process to avoid freezes when the process is
         killed.
-        Also closes the old queues to avoid freezing Viseron restarts.
+        Also closes the old queues to avoid freezing TNS restarts.
         """
         # The queues created in __init__ have not been used by a process yet
         if self._process_frames_proc.process is None:
@@ -251,7 +251,7 @@ class ChildProcessWorker(ABC):
     @property
     def child_process_name(self) -> str:
         """Return spawned child process name."""
-        return f"viseron.child_process.{self._name}.process"
+        return f"tns.child_process.{self._name}.process"
 
     def _process_input_queue(self) -> None:
         """Read from thread queue and put to multiprocessing queue."""

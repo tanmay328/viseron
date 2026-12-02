@@ -7,17 +7,17 @@ from typing import TYPE_CHECKING
 import cv2
 import numpy as np
 
-from viseron.domains.motion_detector import AbstractMotionDetectorScanner
-from viseron.domains.motion_detector.const import CONFIG_CAMERAS, DOMAIN
-from viseron.domains.motion_detector.contours import Contours
+from tns.domains.motion_detector import AbstractMotionDetectorScanner
+from tns.domains.motion_detector.const import CONFIG_CAMERAS, DOMAIN
+from tns.domains.motion_detector.contours import Contours
 
 from .const import COMPONENT, CONFIG_ALPHA, CONFIG_THRESHOLD
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 
-def setup(vis: Viseron, config: dict, identifier: str) -> bool:
+def setup(vis: TNS, config: dict, identifier: str) -> bool:
     """Set up the background_subtractor motion_detector domain."""
     MotionDetector(vis, config[DOMAIN], identifier)
 
@@ -27,7 +27,7 @@ def setup(vis: Viseron, config: dict, identifier: str) -> bool:
 class MotionDetector(AbstractMotionDetectorScanner):
     """Perform motion detection."""
 
-    def __init__(self, vis: Viseron, config: dict, camera_identifier: str) -> None:
+    def __init__(self, vis: TNS, config: dict, camera_identifier: str) -> None:
         super().__init__(vis, COMPONENT, config, camera_identifier)
         self._camera_config = config[CONFIG_CAMERAS][camera_identifier]
 

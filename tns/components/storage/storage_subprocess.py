@@ -19,10 +19,10 @@ import setproctitle
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from manager import connect
-from viseron.components.storage.check_tier import Worker
-from viseron.helpers.subprocess_worker import SubProcessWorker
-from viseron.watchdog.subprocess_watchdog import RestartablePopen
-from viseron.watchdog.thread_watchdog import RestartableThread, ThreadWatchDog
+from tns.components.storage.check_tier import Worker
+from tns.helpers.subprocess_worker import SubProcessWorker
+from tns.watchdog.subprocess_watchdog import RestartablePopen
+from tns.watchdog.thread_watchdog import RestartableThread, ThreadWatchDog
 
 if TYPE_CHECKING:
     import datetime
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
     import numpy as np
 
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -180,7 +180,7 @@ class DedupCheckQueue:
 class TierCheckWorker(SubProcessWorker):
     """Check tiers in a separate subprocess."""
 
-    def __init__(self, vis: Viseron, cpulimit: int | None, workers: int) -> None:
+    def __init__(self, vis: TNS, cpulimit: int | None, workers: int) -> None:
         self._cpulimit = cpulimit
         self._workers = workers
         # OrderedDict so the oldest pending callback can be evicted FIFO once
@@ -204,7 +204,7 @@ class TierCheckWorker(SubProcessWorker):
         """Spawn subprocess."""
         return RestartablePopen(
             (
-                "python3 -u viseron/components/storage/storage_subprocess.py "
+                "python3 -u tns/components/storage/storage_subprocess.py "
                 f"--manager-port {self._server_port} "
                 f"--manager-authkey {self._authkey_store.authkey} "
                 f"--cpulimit {self._cpulimit} "
@@ -267,7 +267,7 @@ class TierCheckWorker(SubProcessWorker):
 def setup_logger(loglevel: str) -> None:
     """Log to stdout without any formatting.
 
-    Viserons main log formatter takes care of the format in the main process.
+    TNS's main log formatter takes care of the format in the main process.
     """
     root = logging.getLogger()
     root.setLevel(loglevel)
@@ -323,7 +323,7 @@ def initializer(cpulimit: int | None) -> None:
             register=False,
         )
     # Set process name
-    setproctitle.setproctitle(f"viseron_storage_subprocess_{pid}")
+    setproctitle.setproctitle(f"tns_storage_subprocess_{pid}")
 
 
 def worker_task_files(
@@ -412,7 +412,7 @@ def main() -> None:
     )
 
     worker = Worker()
-    # Run scheduler and watchdog in the subprocess since the Viseron main process
+    # Run scheduler and watchdog in the subprocess since the TNS main process
     # watchdog is not available in the subprocess.
     logging.getLogger("apscheduler.scheduler").setLevel(logging.ERROR)
     logging.getLogger("apscheduler.executors").setLevel(logging.ERROR)

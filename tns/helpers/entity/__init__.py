@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Viseron
+    from tns import TNS
 
 EntityT = TypeVar("EntityT", bound="Entity")
 
@@ -21,13 +21,13 @@ class Entity(ABC):  # noqa: B024
     name is the only required property.
 
     Entities can implement setup and unload methods to handle setup and
-    cleanup tasks when being added or removed from Viseron.
+    cleanup tasks when being added or removed from TNS.
     These methods should handle subscribing and unsubscribing from events, etc.
     """
 
     # The following variables should NOT be overridden
     entity_id: str = None  # type:ignore[assignment]
-    vis: Viseron = None  # type:ignore[assignment]
+    vis: TNS = None  # type:ignore[assignment]
     domain: str = NotImplemented
 
     # These are safe to override
@@ -45,7 +45,7 @@ class Entity(ABC):  # noqa: B024
     entity_category: str | None = None
     icon: str | None = None
 
-    def __init__(self, _vis: Viseron) -> None:
+    def __init__(self, _vis: TNS) -> None:
         self._event_listeners: list[Callable] = []
 
     @property

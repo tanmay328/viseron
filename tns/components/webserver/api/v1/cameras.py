@@ -5,15 +5,15 @@ from __future__ import annotations
 import logging
 from http import HTTPStatus
 
-from viseron.components.storage.orphaned_cameras import (
+from tns.components.storage.orphaned_cameras import (
     OrphanedCameraError,
     OrphanedCameraUnavailableError,
     delete_orphaned_camera,
     get_orphaned_cameras,
 )
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role
-from viseron.helpers.notifications import (
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role
+from tns.helpers.notifications import (
     NOTIFICATIONS_SCHEMA,
     notifications_configured,
     set_notifications_paused,

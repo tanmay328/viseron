@@ -6,7 +6,7 @@ from typing import Final
 
 import numpy as np
 
-from viseron.helpers.entity import Entity
+from tns.helpers.entity import Entity
 
 DOMAIN: Final = "image"
 

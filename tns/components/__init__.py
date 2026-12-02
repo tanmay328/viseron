@@ -1,4 +1,4 @@
-"""Viseron components."""
+"""TNS components."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from enum import Enum
 from timeit import default_timer as timer
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from viseron.const import (
+from tns.const import (
     COMPONENT_RETRY_INTERVAL,
     COMPONENT_RETRY_INTERVAL_MAX,
     CORE_COMPONENTS,
@@ -25,25 +25,25 @@ from viseron.const import (
     LOADING,
     LOGGING_COMPONENTS,
     SLOW_SETUP_WARNING,
-    VISERON_SIGNAL_SHUTDOWN,
+    TNS_SIGNAL_SHUTDOWN,
 )
-from viseron.domain_registry import DomainEntry, DomainState
-from viseron.domains import unload_domain
-from viseron.events import EventData
-from viseron.exceptions import ComponentNotReady
-from viseron.helpers.config_validation import ConfigValidationError, validate_config
-from viseron.helpers.named_timer import NamedTimer
-from viseron.helpers.storage import Storage
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.domain_registry import DomainEntry, DomainState
+from tns.domains import unload_domain
+from tns.events import EventData
+from tns.exceptions import ComponentNotReady
+from tns.helpers.config_validation import ConfigValidationError, validate_config
+from tns.helpers.named_timer import NamedTimer
+from tns.helpers.storage import Storage
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     from types import ModuleType
 
     from pydantic import BaseModel
 
-    from viseron import Viseron
-    from viseron.domains import OptionalDomain, RequireDomain
-    from viseron.viseron_types import SupportedDomains
+    from tns import TNS
+    from tns.domains import OptionalDomain, RequireDomain
+    from tns.tns_types import SupportedDomains
 
 
 LOGGER = logging.getLogger(__name__)
@@ -100,13 +100,13 @@ class ValidationResult:
 
 
 class Component:
-    """Represents a Viseron component."""
+    """Represents a TNS component."""
 
     retry_timers: ClassVar[dict[str, NamedTimer]] = {}
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         path: str,
         name: str,
         config: dict[str, Any],
@@ -367,7 +367,7 @@ class Component:
                     retry_timer.cancel()
 
                 self._vis.register_signal_handler(
-                    VISERON_SIGNAL_SHUTDOWN, cancel_retry_timer
+                    TNS_SIGNAL_SHUTDOWN, cancel_retry_timer
                 )
                 retry_timer.start()
                 return None  # Signal retry-in-progress
@@ -455,13 +455,13 @@ class Component:
 
 
 def get_component(
-    vis: Viseron,
+    vis: TNS,
     component: str,
     config: dict[str, Any],
 ) -> Component:
     """Get configured component."""
     # pylint: disable-next=import-outside-toplevel,import-self
-    from viseron import (  # noqa: PLC0415
+    from tns import (  # noqa: PLC0415
         components,
     )
 
@@ -472,7 +472,7 @@ def get_component(
 
 
 def setup_component(
-    vis: Viseron, component: Component, tries: int = 1, *, domains_only: bool = False
+    vis: TNS, component: Component, tries: int = 1, *, domains_only: bool = False
 ) -> None:
     """Set up single component."""
     # When tries is larger than one, it means we are in a retry loop.
@@ -504,7 +504,7 @@ def setup_component(
         del vis.data[LOADING][component.name]
 
 
-def unload_component(vis: Viseron, component: str) -> set[str] | None:
+def unload_component(vis: TNS, component: str) -> set[str] | None:
     """Unload a component."""
     # Cancel any ComponentNotReady retries to allow reload
     if retry_timer := Component.retry_timers.pop(component, None):
@@ -555,7 +555,7 @@ class CriticalComponentsConfigStore:
     Used to store the last known good config for critical components.
     """
 
-    def __init__(self, vis: Viseron) -> None:
+    def __init__(self, vis: TNS) -> None:
         self._vis = vis
         self._store = Storage(vis, STORAGE_KEY)
 
@@ -576,7 +576,7 @@ class CriticalComponentsConfigStore:
         self._store.save(critical_components_config)
 
 
-def activate_safe_mode(vis: Viseron) -> None:
+def activate_safe_mode(vis: TNS) -> None:
     """Activate safe mode."""
     vis.safe_mode = True
     # Get the last known good config
@@ -603,7 +603,7 @@ def activate_safe_mode(vis: Viseron) -> None:
 
 
 def setup_components(
-    vis: Viseron,
+    vis: TNS,
     config: dict[str, Any],
     *,
     reloading: bool = False,

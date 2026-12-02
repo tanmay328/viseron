@@ -4,19 +4,19 @@ import logging
 
 import voluptuous as vol
 
-from viseron import Viseron
-from viseron.components.deepstack.face_recognition import DeepstackTrain
-from viseron.domains import OptionalDomain, RequireDomain, setup_domain
-from viseron.domains.face_recognition import (
+from tns import TNS
+from tns.components.deepstack.face_recognition import DeepstackTrain
+from tns.domains import OptionalDomain, RequireDomain, setup_domain
+from tns.domains.face_recognition import (
     BASE_CONFIG_SCHEMA as FACE_RECOGNITION_BASE_CONFIG_SCHEMA,
 )
-from viseron.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
-from viseron.domains.object_detector import (
+from tns.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
+from tns.domains.object_detector import (
     BASE_CONFIG_SCHEMA as OBJECT_DETECTOR_BASE_CONFIG_SCHEMA,
 )
-from viseron.domains.object_detector.const import CONFIG_CAMERAS
-from viseron.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
-from viseron.helpers.validators import Maybe
+from tns.domains.object_detector.const import CONFIG_CAMERAS
+from tns.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
+from tns.helpers.validators import Maybe
 
 from .const import (
     COMPONENT,
@@ -112,7 +112,7 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(_vis: Viseron, config) -> bool:
+def setup(_vis: TNS, config) -> bool:
     """Set up the deepstack component."""
     config = config[COMPONENT]
 
@@ -123,7 +123,7 @@ def setup(_vis: Viseron, config) -> bool:
     return True
 
 
-def setup_domains(vis: Viseron, config) -> None:
+def setup_domains(vis: TNS, config) -> None:
     """Set up deepstack domains."""
     config = config[COMPONENT]
 

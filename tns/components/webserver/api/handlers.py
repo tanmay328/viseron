@@ -13,10 +13,10 @@ import tornado.routing
 import voluptuous as vol
 from voluptuous.humanize import humanize_error
 
-from viseron.components.webserver.api.const import API_BASE
-from viseron.components.webserver.auth import Role
-from viseron.components.webserver.request_handler import ViseronRequestHandler
-from viseron.helpers.json import JSONEncoder
+from tns.components.webserver.api.const import API_BASE
+from tns.components.webserver.auth import Role
+from tns.components.webserver.request_handler import TNSRequestHandler
+from tns.helpers.json import JSONEncoder
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
@@ -25,8 +25,8 @@ if TYPE_CHECKING:
     from typing_extensions import NotRequired
     from voluptuous.schema_builder import Schema
 
-    from viseron import Viseron
-    from viseron.components.webserver.auth import Auth
+    from tns import TNS
+    from tns.components.webserver.auth import Auth
 
 LOGGER = logging.getLogger(__name__)
 
@@ -75,7 +75,7 @@ def require_auth(
     return wrapper
 
 
-class BaseAPIHandler(ViseronRequestHandler):
+class BaseAPIHandler(TNSRequestHandler):
     """Base handler for all API endpoints."""
 
     routes: ClassVar[list[Route]] = []
@@ -90,7 +90,7 @@ class BaseAPIHandler(ViseronRequestHandler):
             raise RuntimeError("auth property used without @require_auth guard")
         return self._webserver.auth
 
-    def initialize(self, vis: Viseron) -> None:
+    def initialize(self, vis: TNS) -> None:
         """Initialize."""
         super().initialize(vis)
         self.route: Route = {}  # type: ignore[typeddict-item]

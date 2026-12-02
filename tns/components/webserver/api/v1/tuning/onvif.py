@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
-from viseron.components.onvif.const import (
+from tns.components.onvif.const import (
     COMPONENT as ONVIF_COMPONENT,
     CONFIG_CLIENT,
     CONFIG_DEVICE,
@@ -27,7 +27,7 @@ from viseron.components.onvif.const import (
 from .base import BaseTuningHandler
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -60,7 +60,7 @@ SERVICE_GETTER_MAP = {
 }
 
 
-def get_available_services(vis: Viseron, camera_identifier: str) -> list[str]:
+def get_available_services(vis: TNS, camera_identifier: str) -> list[str]:
     """Get list of available ONVIF services for a camera."""
     available_services: list[str] = []
 
@@ -77,7 +77,7 @@ def get_available_services(vis: Viseron, camera_identifier: str) -> list[str]:
 
 
 def process_onvif_config(
-    vis: Viseron, cam_config: dict[str, Any], camera_identifier: str
+    vis: TNS, cam_config: dict[str, Any], camera_identifier: str
 ) -> dict[str, Any]:
     """Process ONVIF config to group base keys under 'client' key.
 

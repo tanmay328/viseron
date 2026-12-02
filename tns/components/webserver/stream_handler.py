@@ -14,13 +14,13 @@ import tornado.ioloop
 import tornado.web
 from tornado.queues import Queue
 
-from viseron.components.nvr.const import EVENT_PROCESSED_FRAME_TOPIC
-from viseron.const import TOPIC_STATIC_MJPEG_STREAMS
-from viseron.domains.camera.config import MJPEG_STREAM_SCHEMA
-from viseron.domains.motion_detector import AbstractMotionDetectorScanner
-from viseron.events import EventData
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.helpers import (
+from tns.components.nvr.const import EVENT_PROCESSED_FRAME_TOPIC
+from tns.const import TOPIC_STATIC_MJPEG_STREAMS
+from tns.domains.camera.config import MJPEG_STREAM_SCHEMA
+from tns.domains.motion_detector import AbstractMotionDetectorScanner
+from tns.events import EventData
+from tns.exceptions import DomainNotRegisteredError
+from tns.helpers import (
     draw_contours,
     draw_motion_mask,
     draw_object_mask,
@@ -28,9 +28,9 @@ from viseron.helpers import (
     draw_post_processor_mask,
     draw_zones,
 )
-from viseron.viseron_types import Domain
+from tns.tns_types import Domain
 
-from .request_handler import ViseronRequestHandler
+from .request_handler import TNSRequestHandler
 
 LOGGER = logging.getLogger(__name__)
 
@@ -42,11 +42,11 @@ MAX_CAMERA_LOOKUP_TRIES = 60
 if TYPE_CHECKING:
     import numpy as np
 
-    from viseron.components.nvr.nvr import NVR, EventProcessedFrame
-    from viseron.events import Event
+    from tns.components.nvr.nvr import NVR, EventProcessedFrame
+    from tns.events import Event
 
 
-class StreamHandler(ViseronRequestHandler):
+class StreamHandler(TNSRequestHandler):
     """Represents a stream."""
 
     async def prepare(self) -> None:

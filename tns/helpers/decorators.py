@@ -1,4 +1,4 @@
-"""Decorators for Viseron."""
+"""Decorators for TNS."""
 
 from functools import wraps
 

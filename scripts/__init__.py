@@ -1,1 +1,1 @@
-"""Viseron scripts."""
+"""TNS scripts."""

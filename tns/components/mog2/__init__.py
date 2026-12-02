@@ -2,11 +2,11 @@
 
 import voluptuous as vol
 
-from viseron import Viseron
-from viseron.domains import RequireDomain, setup_domain
-from viseron.domains.motion_detector import CAMERA_SCHEMA_SCANNER, CONFIG_CAMERAS
-from viseron.domains.motion_detector.const import DESC_CAMERAS
-from viseron.helpers.validators import CameraIdentifier, CoerceNoneToDict
+from tns import TNS
+from tns.domains import RequireDomain, setup_domain
+from tns.domains.motion_detector import CAMERA_SCHEMA_SCANNER, CONFIG_CAMERAS
+from tns.domains.motion_detector.const import DESC_CAMERAS
+from tns.helpers.validators import CameraIdentifier, CoerceNoneToDict
 
 from .const import (
     COMPONENT,
@@ -67,7 +67,7 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup_domains(vis: Viseron, config) -> None:
+def setup_domains(vis: TNS, config) -> None:
     """Set up mog2 domains."""
     config = config[COMPONENT]
     for camera_identifier in config[CONFIG_MOTION_DETECTOR][CONFIG_CAMERAS].keys():

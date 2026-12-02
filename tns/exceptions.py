@@ -1,15 +1,15 @@
-"""Exceptions used by Viseron."""
+"""Exceptions used by TNS."""
 
 from __future__ import annotations
 
-from viseron.viseron_types import Domain
+from tns.tns_types import Domain
 
 
-class ViseronError(Exception):
-    """General Viseron exception occurred."""
+class TNSError(Exception):
+    """General TNS exception occurred."""
 
 
-class NotReadyError(ViseronError):
+class NotReadyError(TNSError):
     """Base class for component and domain not-ready errors."""
 
     def __str__(self) -> str:
@@ -20,7 +20,7 @@ class NotReadyError(ViseronError):
 class ComponentNotReady(NotReadyError):
     """Error that indicates that a component is not ready.
 
-    Note that Viseron will retry the setup of components in the background, thus
+    Note that TNS will retry the setup of components in the background, thus
     this exception should only be raised in components that DOES NOT call setup_domain.
     If that happens, those domains will never be setup.
     """
@@ -35,11 +35,11 @@ class DomainNotReady(NotReadyError):
     """
 
 
-class DataStreamNotLoaded(ViseronError):
+class DataStreamNotLoaded(TNSError):
     """Error that indicates that data stream component is not loaded."""
 
 
-class FFprobeError(ViseronError):
+class FFprobeError(TNSError):
     """Raised when FFprobe returns an error."""
 
     def __init__(
@@ -55,7 +55,7 @@ class FFprobeError(ViseronError):
         return f"FFprobe could not connect to stream. Output: {self.ffprobe_output!r}"
 
 
-class FFprobeTimeout(ViseronError):
+class FFprobeTimeout(TNSError):
     """Raised when FFprobe times out."""
 
     def __init__(self, timeout) -> None:
@@ -68,7 +68,7 @@ class FFprobeTimeout(ViseronError):
         return f"FFprobe command timed out after {self.timeout}s"
 
 
-class StreamInformationError(ViseronError):
+class StreamInformationError(TNSError):
     """Raised when FFprobe fails to get stream information."""
 
     def __init__(
@@ -94,7 +94,7 @@ class StreamInformationError(ViseronError):
         )
 
 
-class DomainNotRegisteredError(ViseronError):
+class DomainNotRegisteredError(TNSError):
     """Raised when trying to get a domain that has not been registered."""
 
     def __init__(self, domain: str | Domain, identifier: str | None = None) -> None:
@@ -114,5 +114,5 @@ class DomainNotRegisteredError(ViseronError):
         )
 
 
-class Unauthorized(ViseronError):
+class Unauthorized(TNSError):
     """Raised when an unauthorized action is attempted."""

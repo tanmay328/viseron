@@ -5,8 +5,8 @@ from typing import Literal
 
 from sqlalchemy import create_engine
 
-from viseron.components.storage.const import DATABASE_URL
-from viseron.components.storage.models import Base
+from tns.components.storage.const import DATABASE_URL
+from tns.components.storage.models import Base
 
 
 def _drop_alemibc_version_table(engine):

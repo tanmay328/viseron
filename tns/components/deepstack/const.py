@@ -53,7 +53,7 @@ DEFAULT_TRAIN = True
 DEFAULT_MIN_CONFIDENCE = 0.8
 
 DESC_TRAIN = (
-    "Train DeepStack to recognize faces on Viseron start. "
+    "Train DeepStack to recognize faces on TNS start. "
     "Disable this when you have a good model trained."
 )
 DESC_MIN_CONFIDENCE = "Minimum confidence for a face to be considered a match."

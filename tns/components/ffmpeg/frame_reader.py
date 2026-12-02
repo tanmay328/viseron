@@ -1,7 +1,7 @@
 """FFmpeg frame reader, executed in a child process.
 
 This module is the entrypoint of the frame reader child process. It deliberately
-depends on nothing that reaches back into the running Viseron instance. Keeping it
+depends on nothing that reaches back into the running TNS instance. Keeping it
 this way means we can use the forkserver approach to save memory.
 """
 
@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 import setproctitle
 
-from viseron.helpers.logs import UnhelpfullLogFilter, enable_child_logging
+from tns.helpers.logs import UnhelpfullLogFilter, enable_child_logging
 
 from .const import (
     DEFAULT_RESTART_DELAY,
@@ -54,7 +54,7 @@ def frame_reader_logger_name(camera_identifier: str) -> str:
     Kept here instead of derived from the stream module so that the parent can
     resolve its log level without the child having to import anything heavy.
     """
-    return f"viseron.components.ffmpeg.stream.{camera_identifier}"
+    return f"tns.components.ffmpeg.stream.{camera_identifier}"
 
 
 def run_frame_reader(
@@ -64,7 +64,7 @@ def run_frame_reader(
     decode_error: Event,
 ) -> None:
     """Read frames from FFmpeg and put them on the queue."""
-    setproctitle.setproctitle(f"viseron.camera.{config.camera_identifier}.read_frames")
+    setproctitle.setproctitle(f"tns.camera.{config.camera_identifier}.read_frames")
     enable_child_logging(config.sensitive_strings, config.log_level)
 
     logger = logging.getLogger(frame_reader_logger_name(config.camera_identifier))

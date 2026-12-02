@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.components.webserver.const import (
+from tns.components.webserver.const import (
     TYPE_AUTH_FAILED,
     TYPE_AUTH_NOT_REQUIRED,
     TYPE_AUTH_OK,
@@ -17,7 +17,7 @@ from viseron.components.webserver.const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
+    from tns import Event, TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ MINIMAL_MESSAGE_SCHEMA = BASE_MESSAGE_SCHEMA.extend(
 )
 
 
-def system_information(vis: Viseron) -> dict[str, Any]:
+def system_information(vis: TNS) -> dict[str, Any]:
     """Return system information."""
     return {
         "version": vis.version,
@@ -44,7 +44,7 @@ def system_information(vis: Viseron) -> dict[str, Any]:
     }
 
 
-def auth_ok_message(vis: Viseron) -> dict[str, Any]:
+def auth_ok_message(vis: TNS) -> dict[str, Any]:
     """Return an auth_ok message."""
     return {
         "type": TYPE_AUTH_OK,
@@ -58,7 +58,7 @@ def auth_required_message() -> dict[str, str]:
     return {"type": TYPE_AUTH_REQUIRED, "message": "Authentication required."}
 
 
-def auth_not_required_message(vis: Viseron) -> dict[str, Any]:
+def auth_not_required_message(vis: TNS) -> dict[str, Any]:
     """Return an auth_not_required message."""
     return {
         "type": TYPE_AUTH_NOT_REQUIRED,

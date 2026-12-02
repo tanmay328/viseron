@@ -15,8 +15,8 @@ import shutil
 import sqlalchemy as sa
 from alembic import op
 
-from viseron.components.storage.models import Files, Recordings
-from viseron.helpers import create_directory
+from tns.components.storage.models import Files, Recordings
+from tns.helpers import create_directory
 
 # revision identifiers, used by Alembic.
 revision: str | None = "7b1f82f2ec39"

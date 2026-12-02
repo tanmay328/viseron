@@ -8,8 +8,8 @@ from typing import cast
 
 import voluptuous as vol
 
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.helpers.validators import request_argument_bool, request_argument_no_value
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.helpers.validators import request_argument_bool, request_argument_no_value
 
 LOGGER = logging.getLogger(__name__)
 

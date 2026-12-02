@@ -1,4 +1,4 @@
-"""Start Viseron."""
+"""Start TNS."""
 
 from __future__ import annotations
 
@@ -9,16 +9,16 @@ import signal
 import sys
 import threading
 
-from viseron import Viseron, setup_viseron
-from viseron.helpers import kill_zombie_processes
-from viseron.helpers.logs import enable_logging
-from viseron.helpers.named_timer import NamedTimer
-from viseron.reload import reload_config
+from tns import TNS, setup_tns
+from tns.helpers import kill_zombie_processes
+from tns.helpers.logs import enable_logging
+from tns.helpers.named_timer import NamedTimer
+from tns.reload import reload_config
 
-LOGGER = logging.getLogger("viseron.main")
+LOGGER = logging.getLogger("tns.main")
 
 
-def _reload_config_safe(vis: Viseron) -> None:
+def _reload_config_safe(vis: TNS) -> None:
     """Reload config, logging (instead of raising) on unexpected errors.
 
     Runs on a daemon thread spawned from a signal handler, so there is no
@@ -31,32 +31,32 @@ def _reload_config_safe(vis: Viseron) -> None:
 
 
 def main() -> int:
-    """Start Viseron."""
-    viseron: Viseron | None = None
+    """Start TNS."""
+    tns: TNS | None = None
     shutdown_thread: threading.Thread | None = None
     reload_thread: threading.Thread | None = None
 
     def signal_term(*_) -> None:
-        """Start viseron.shutdown() on a daemon thread to not block the MainThread."""
+        """Start tns.shutdown() on a daemon thread to not block the MainThread."""
         nonlocal shutdown_thread
-        if viseron and shutdown_thread is None:
+        if tns and shutdown_thread is None:
             shutdown_thread = threading.Thread(
-                target=viseron.shutdown, name="viseron_shutdown", daemon=True
+                target=tns.shutdown, name="tns_shutdown", daemon=True
             )
             shutdown_thread.start()
 
     def signal_hup(*_) -> None:
         """Start a config reload on a daemon thread to not block the MainThread."""
         nonlocal reload_thread
-        if viseron is None:
+        if tns is None:
             return
         if reload_thread is not None and reload_thread.is_alive():
             LOGGER.warning("Config reload already in progress, ignoring SIGHUP")
             return
         reload_thread = threading.Thread(
             target=_reload_config_safe,
-            args=(viseron,),
-            name="viseron_reload",
+            args=(tns,),
+            name="tns_reload",
             daemon=True,
         )
         reload_thread.start()
@@ -66,14 +66,14 @@ def main() -> int:
     signal.signal(signal.SIGINT, signal_term)
     signal.signal(signal.SIGHUP, signal_hup)
 
-    viseron = Viseron()
+    tns = TNS()
     enable_logging()
     kill_zombie_processes()
-    setup_viseron(viseron)
+    setup_tns(tns)
 
     # Keep the process alive until a shutdown signal is received. A SIGHUP
     # only triggers a config reload and must not end this loop.
-    while shutdown_thread is None and not viseron.shutdown_event.is_set():
+    while shutdown_thread is None and not tns.shutdown_event.is_set():
         signal.pause()
 
     # Wait for the shutdown thread to finish if it was started by the signal
@@ -91,8 +91,8 @@ def main() -> int:
     shutdown_timer.daemon = True
     shutdown_timer.start()
 
-    if viseron:
-        return viseron.exit_code
+    if tns:
+        return tns.exit_code
     return 0
 
 

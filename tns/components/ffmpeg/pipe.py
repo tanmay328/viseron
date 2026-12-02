@@ -6,8 +6,8 @@ import os
 import subprocess as sp
 from typing import TYPE_CHECKING, BinaryIO
 
-from viseron.helpers.logs import LogPipe
-from viseron.watchdog.subprocess_watchdog import RestartablePopen
+from tns.helpers.logs import LogPipe
+from tns.watchdog.subprocess_watchdog import RestartablePopen
 
 from .const import ORIN_RAWVIDEO_OUTPUT
 
@@ -76,7 +76,7 @@ class FFmpegPipe:
             self._logger.debug("FFmpeg decoder command: %s", " ".join(command))
             process = RestartablePopen(
                 command,
-                name=f"viseron.camera.{self._camera_identifier}.pipe",
+                name=f"tns.camera.{self._camera_identifier}.pipe",
                 register=False,
                 stdin=sp.DEVNULL,
                 stdout=sp.DEVNULL,
@@ -111,7 +111,7 @@ class FFmpegPipe:
                 )
                 self.segment_process = RestartablePopen(
                     self._segment_command,
-                    name=f"viseron.camera.{self._camera_identifier}.segments",
+                    name=f"tns.camera.{self._camera_identifier}.segments",
                     stdin=sp.DEVNULL,
                     stdout=sp.PIPE,
                     stderr=self._log_pipe,
@@ -127,7 +127,7 @@ class FFmpegPipe:
                     )
                     self._pipe = RestartablePopen(
                         self._decoder_command,
-                        name=f"viseron.camera.{self._camera_identifier}.pipe",
+                        name=f"tns.camera.{self._camera_identifier}.pipe",
                         register=False,
                         stdin=sp.DEVNULL,
                         stdout=sp.PIPE,

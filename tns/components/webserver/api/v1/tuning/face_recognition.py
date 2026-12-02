@@ -3,8 +3,8 @@
 import logging
 from typing import Any
 
-from viseron.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
-from viseron.domains.post_processor.const import (
+from tns.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
+from tns.domains.post_processor.const import (
     CONFIG_CAMERAS,
     CONFIG_LABELS,
     CONFIG_MASK,

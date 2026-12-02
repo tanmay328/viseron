@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Final
 
-from viseron.const import STATE_OFF, STATE_ON
-from viseron.helpers.entity import Entity
+from tns.const import STATE_OFF, STATE_ON
+from tns.helpers.entity import Entity
 
 DOMAIN: Final = "binary_sensor"
 

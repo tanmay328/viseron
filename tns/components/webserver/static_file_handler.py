@@ -7,28 +7,26 @@ from typing import TYPE_CHECKING
 
 import tornado.web
 
-from viseron.components.webserver.request_handler import ViseronRequestHandler
+from tns.components.webserver.request_handler import TNSRequestHandler
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 
-class AccessTokenStaticFileHandler(
-    tornado.web.StaticFileHandler, ViseronRequestHandler
-):
+class AccessTokenStaticFileHandler(tornado.web.StaticFileHandler, TNSRequestHandler):
     """Static file handler."""
 
     def initialize(  # type: ignore[override] # pylint: disable=arguments-differ
         self,
         path: str,
-        vis: Viseron,
+        vis: TNS,
         camera_identifier: str,
         failed: bool,
         default_filename: str | None = None,
     ) -> None:
         """Initialize the handler."""
         tornado.web.StaticFileHandler.initialize(self, path, default_filename)
-        ViseronRequestHandler.initialize(self, vis)
+        TNSRequestHandler.initialize(self, vis)
         self._camera_identifier = camera_identifier
         self._failed = failed
 

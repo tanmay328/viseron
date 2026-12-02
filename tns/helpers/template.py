@@ -1,4 +1,4 @@
-"""Jinja2 template helpers for Viseron."""
+"""Jinja2 template helpers for TNS."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from numbers import Number
 from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 
 class StateNamespace:
@@ -42,7 +42,7 @@ class _DomainNamespace:
         return self._states[key]
 
 
-def render_template(vis: Viseron, template_str: str | None, **kwargs) -> str | None:
+def render_template(vis: TNS, template_str: str | None, **kwargs) -> str | None:
     """Render a Jinja2 template with the states and any other arbitrary data."""
     if not template_str:
         return None
@@ -66,7 +66,7 @@ def _template_boolean(value: Any) -> bool:
 
 
 def render_template_condition(
-    vis: Viseron, template_str: str | None, **kwargs
+    vis: TNS, template_str: str | None, **kwargs
 ) -> tuple[Literal[False], None] | tuple[bool, str]:
     """Render a Jinja2 template condition.
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.domains.object_detector.const import CONFIG_LABEL_LABEL
-from viseron.domains.object_detector.detected_object import EventDetectedObjectsData
-from viseron.helpers import generate_numpy_from_coordinates, object_in_polygon
-from viseron.helpers.filter import Filter
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.domains.object_detector.const import CONFIG_LABEL_LABEL
+from tns.domains.object_detector.detected_object import EventDetectedObjectsData
+from tns.helpers import generate_numpy_from_coordinates, object_in_polygon
+from tns.helpers.filter import Filter
 
 from .binary_sensor import (
     ObjectDetectedBinarySensorZone,
@@ -24,9 +24,9 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.camera.shared_frames import SharedFrame
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns import TNS
+    from tns.domains.camera.shared_frames import SharedFrame
+    from tns.domains.object_detector.detected_object import DetectedObject
 
 
 class Zone:
@@ -38,7 +38,7 @@ class Zone:
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         camera_identifier: str,
         zone_config: dict[str, Any],

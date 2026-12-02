@@ -3,7 +3,7 @@
 import os
 from typing import Any, Final
 
-from viseron.const import CONFIG_DIR
+from tns.const import CONFIG_DIR
 
 DOMAIN: Final = "object_detector"
 

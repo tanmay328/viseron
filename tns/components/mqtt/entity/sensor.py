@@ -1,6 +1,6 @@
 """MQTT sensor entity."""
 
-from viseron.helpers.entity.sensor import SensorEntity
+from tns.helpers.entity.sensor import SensorEntity
 
 from . import MQTTEntity
 

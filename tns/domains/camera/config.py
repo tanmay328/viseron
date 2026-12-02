@@ -2,15 +2,15 @@
 
 import voluptuous as vol
 
-from viseron.components.storage.config import (
+from tns.components.storage.config import (
     RECORDER_SCHEMA as STORAGE_RECORDER_SCHEMA,
 )
-from viseron.components.storage.config import (
+from tns.components.storage.config import (
     TIER_SCHEMA_BASE,
     get_snapshots_schema,
     get_timelapse_schema,
 )
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     CONFIG_CONTINUOUS,
     CONFIG_EVENTS,
     CONFIG_SNAPSHOTS,
@@ -19,7 +19,7 @@ from viseron.components.storage.const import (
     DESC_EVENTS,
     DESC_SNAPSHOTS,
 )
-from viseron.helpers.validators import (
+from tns.helpers.validators import (
     UNDEFINED,
     CoerceNoneToDict,
     CronExpression,

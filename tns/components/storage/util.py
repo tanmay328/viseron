@@ -7,21 +7,21 @@ import threading
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIER_CATEGORY_SNAPSHOTS,
     TIER_SUBCATEGORY_EVENT_CLIPS,
     TIER_SUBCATEGORY_SEGMENTS,
     TIER_SUBCATEGORY_THUMBNAILS,
     TIER_SUBCATEGORY_TIMELAPSE,
 )
-from viseron.events import EventData
+from tns.events import EventData
 
 if TYPE_CHECKING:
     from types import TracebackType
 
-    from viseron.components.storage.config import Tier
-    from viseron.domains.camera import AbstractCamera, FailedCamera
-    from viseron.viseron_types import SnapshotDomain
+    from tns.components.storage.config import Tier
+    from tns.domains.camera import AbstractCamera, FailedCamera
+    from tns.tns_types import SnapshotDomain
 
 
 def get_segments_path(tier: Tier, camera: AbstractCamera | FailedCamera) -> str:

@@ -1,4 +1,4 @@
-"""Viseron webserver."""
+"""TNS webserver."""
 
 from __future__ import annotations
 
@@ -14,12 +14,12 @@ import tornado.ioloop
 import tornado.web
 from tornado.routing import PathMatches
 
-from viseron.components.webserver.auth import Auth
-from viseron.components.webserver.rate_limit import RateLimiter
-from viseron.const import DEFAULT_PORT, VISERON_SIGNAL_SHUTDOWN
-from viseron.exceptions import ComponentNotReady
-from viseron.helpers import normalize_subpath, utcnow
-from viseron.helpers.storage import Storage
+from tns.components.webserver.auth import Auth
+from tns.components.webserver.rate_limit import RateLimiter
+from tns.const import DEFAULT_PORT, TNS_SIGNAL_SHUTDOWN
+from tns.exceptions import ComponentNotReady
+from tns.helpers import normalize_subpath, utcnow
+from tns.helpers.storage import Storage
 
 from .api import APIRouter
 from .config import RateLimits, WebserverConfig, WebserverRoot
@@ -51,7 +51,7 @@ from .websocket_api.commands import (
     handle_render_template,
     ping,
     render_timelapse,
-    restart_viseron,
+    restart_tns,
     save_config,
     subscribe_event,
     subscribe_states,
@@ -64,9 +64,9 @@ from .websocket_api.commands import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Viseron
-    from viseron.components.webserver.download_token import DownloadToken
-    from viseron.components.webserver.public_image_token import PublicImageToken
+    from tns import TNS
+    from tns.components.webserver.download_token import DownloadToken
+    from tns.components.webserver.public_image_token import PublicImageToken
 
 
 LOGGER = logging.getLogger(__name__)
@@ -75,10 +75,10 @@ LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = WebserverRoot
 
 
-def setup(vis: Viseron, config: WebserverRoot) -> bool:
+def setup(vis: TNS, config: WebserverRoot) -> bool:
     """Set up the webserver component."""
     webserver = Webserver(vis, config.webserver)
-    vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, webserver.stop)
+    vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, webserver.stop)
 
     webserver.register_websocket_command(ping)
     webserver.register_websocket_command(subscribe_event)
@@ -88,7 +88,7 @@ def setup(vis: Viseron, config: WebserverRoot) -> bool:
     webserver.register_websocket_command(get_cameras)
     webserver.register_websocket_command(get_config)
     webserver.register_websocket_command(save_config)
-    webserver.register_websocket_command(restart_viseron)
+    webserver.register_websocket_command(restart_tns)
     webserver.register_websocket_command(handle_reload_config)
     webserver.register_websocket_command(get_entities)
     webserver.register_websocket_command(subscribe_timespans)
@@ -108,7 +108,7 @@ def setup(vis: Viseron, config: WebserverRoot) -> bool:
 class WebserverStore:
     """Webserver storage."""
 
-    def __init__(self, vis: Viseron) -> None:
+    def __init__(self, vis: TNS) -> None:
         self._store = Storage(vis, WEBSERVER_STORAGE_KEY)
         self._data = self._store.load()
 
@@ -122,7 +122,7 @@ class WebserverStore:
 
 
 def create_application(
-    vis: Viseron,
+    vis: TNS,
     config: WebserverConfig,
     cookie_secret: str,
     *,
@@ -172,7 +172,7 @@ def create_application(
 class Webserver(threading.Thread):
     """Webserver."""
 
-    def __init__(self, vis: Viseron, config: WebserverConfig) -> None:
+    def __init__(self, vis: TNS, config: WebserverConfig) -> None:
         super().__init__(name="Tornado Webserver", daemon=True)
         self._vis = vis
         self._config = config

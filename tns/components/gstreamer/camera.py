@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING, Any
 import cv2
 import voluptuous as vol
 
-from viseron.components.ffmpeg.camera import FFMPEG_LOGLEVEL_SCEHMA
-from viseron.components.ffmpeg.const import (
+from tns.components.ffmpeg.camera import FFMPEG_LOGLEVEL_SCEHMA
+from tns.components.ffmpeg.const import (
     CONFIG_FFMPEG_LOGLEVEL,
     CONFIG_RECORDER_AUDIO_CODEC,
     CONFIG_RECORDER_AUDIO_FILTERS,
@@ -33,22 +33,22 @@ from viseron.components.ffmpeg.const import (
     DESC_RECORDER_OUTPUT_ARGS,
     DESC_RECORDER_VIDEO_FILTERS,
 )
-from viseron.domains.camera import AbstractCamera, EventFrameBytesData
-from viseron.domains.camera.config import (
+from tns.domains.camera import AbstractCamera, EventFrameBytesData
+from tns.domains.camera.config import (
     BASE_CONFIG_SCHEMA as BASE_CAMERA_CONFIG_SCHEMA,
     DEFAULT_RECORDER,
     RECORDER_SCHEMA as BASE_RECORDER_SCHEMA,
 )
-from viseron.exceptions import DomainNotReady, FFprobeError, FFprobeTimeout
-from viseron.helpers import utcnow
-from viseron.helpers.validators import (
+from tns.exceptions import DomainNotReady, FFprobeError, FFprobeTimeout
+from tns.helpers import utcnow
+from tns.helpers.validators import (
     UNDEFINED,
     CameraIdentifier,
     CoerceNoneToDict,
     Deprecated,
     Maybe,
 )
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .const import (
     COMPONENT,
@@ -125,11 +125,11 @@ from .recorder import Recorder
 from .stream import Stream
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.components.nvr.nvr import FrameIntervalCalculator
-    from viseron.components.storage.models import TriggerTypes
-    from viseron.domains.camera.shared_frames import SharedFrame
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns import TNS
+    from tns.components.nvr.nvr import FrameIntervalCalculator
+    from tns.components.storage.models import TriggerTypes
+    from tns.domains.camera.shared_frames import SharedFrame
+    from tns.domains.object_detector.detected_object import DetectedObject
 
 STREAM_SCEHMA_DICT = {
     vol.Required(CONFIG_PATH, description=DESC_PATH): vol.All(str, vol.Length(min=1)),
@@ -274,7 +274,7 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str, attempt: int) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str, attempt: int) -> bool:
     """Set up the gstreamer camera domain."""
     try:
         Camera(vis, config[identifier], identifier, attempt)
@@ -287,7 +287,7 @@ class Camera(AbstractCamera):
     """Represents a camera which is consumed via GStreamer."""
 
     def __init__(
-        self, vis: Viseron, config: dict[str, Any], identifier: str, attempt: int
+        self, vis: TNS, config: dict[str, Any], identifier: str, attempt: int
     ) -> None:
         self._poll_timer = utcnow().timestamp()
         self._frame_reader: RestartableThread | None = None
@@ -312,7 +312,7 @@ class Camera(AbstractCamera):
     def _create_frame_reader(self) -> RestartableThread:
         """Return a frame reader thread."""
         return RestartableThread(
-            name="viseron.camera." + self.identifier,
+            name="tns.camera." + self.identifier,
             target=self.read_frames,
             poll_method=self.poll_method,
             poll_target=self.poll_target,

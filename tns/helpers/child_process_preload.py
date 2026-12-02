@@ -1,6 +1,6 @@
 """Modules preloaded into the multiprocessing forkserver.
 
-Importing any ``viseron.*`` submodule executes ``viseron/__init__.py``, which pulls
+Importing any ``tns.*`` submodule executes ``tns/__init__.py``, which pulls
 in a lot of dependencies. Preloading the child entrypoints means every child
 shares that copy-on-write instead of importing a private copy after forking.
 Only works together with ``gc.freeze()`` in the child.
@@ -12,9 +12,9 @@ import logging
 LOGGER = logging.getLogger(__name__)
 
 PRELOAD_MODULES = (
-    "viseron.components.ffmpeg.frame_reader",
-    "viseron.components.gstreamer.gst_process",
-    "viseron.domains.camera.fragmenter_process",
+    "tns.components.ffmpeg.frame_reader",
+    "tns.components.gstreamer.gst_process",
+    "tns.domains.camera.fragmenter_process",
 )
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from viseron.helpers.entity import Entity
+from tns.helpers.entity import Entity
 
 DOMAIN: Final = "sensor"
 

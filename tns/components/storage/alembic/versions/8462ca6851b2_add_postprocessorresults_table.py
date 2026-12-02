@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-from viseron.components.storage.models import UTCDateTime
+from tns.components.storage.models import UTCDateTime
 
 # revision identifiers, used by Alembic.
 revision: str | None = "8462ca6851b2"

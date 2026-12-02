@@ -16,7 +16,7 @@ SUBSCRIBER_QUEUE_MAXSIZE: Final = 1000
 CALLBACK_WORKERS: Final = 32
 
 # Signal topics bypass the bounded data queue so shutdown can never be dropped.
-SIGNAL_TOPIC_PREFIX: Final = "viseron/signal/"
+SIGNAL_TOPIC_PREFIX: Final = "tns/signal/"
 
 # Cleared past this size since wildcard patterns are user supplied.
 MATCH_CACHE_MAXSIZE: Final = 4096

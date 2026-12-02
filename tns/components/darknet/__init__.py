@@ -14,19 +14,19 @@ from typing import TYPE_CHECKING, Any
 import cv2
 import voluptuous as vol
 
-from viseron.const import ENV_OPENCL_SUPPORTED
-from viseron.domains import OptionalDomain, RequireDomain, setup_domain
-from viseron.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
-from viseron.domains.object_detector import BASE_CONFIG_SCHEMA
-from viseron.domains.object_detector.const import CONFIG_CAMERAS
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.exceptions import ViseronError
-from viseron.helpers import letterbox_resize, pop_if_full
-from viseron.helpers.child_process_context import get_child_process_context
-from viseron.helpers.child_process_worker import ChildProcessWorker
-from viseron.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
-from viseron.helpers.subprocess_worker import SubProcessWorker
-from viseron.watchdog.subprocess_watchdog import RestartablePopen
+from tns.const import ENV_OPENCL_SUPPORTED
+from tns.domains import OptionalDomain, RequireDomain, setup_domain
+from tns.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
+from tns.domains.object_detector import BASE_CONFIG_SCHEMA
+from tns.domains.object_detector.const import CONFIG_CAMERAS
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.exceptions import TNSError
+from tns.helpers import letterbox_resize, pop_if_full
+from tns.helpers.child_process_context import get_child_process_context
+from tns.helpers.child_process_worker import ChildProcessWorker
+from tns.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
+from tns.helpers.subprocess_worker import SubProcessWorker
+from tns.watchdog.subprocess_watchdog import RestartablePopen
 
 from .const import (
     COMPONENT,
@@ -66,7 +66,7 @@ from .native_process import DarknetNativeWork
 if TYPE_CHECKING:
     import numpy as np
 
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -122,13 +122,13 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, _config: dict[str, Any]) -> bool:
+def setup(vis: TNS, _config: dict[str, Any]) -> bool:
     """Set up the darknet component."""
     vis.data[COMPONENT] = {}
     return True
 
 
-def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
+def setup_domains(vis: TNS, config: dict[str, Any]) -> None:
     """Set up darknet domains."""
     config = config[COMPONENT]
 
@@ -154,12 +154,12 @@ def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
         )
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the darknet component."""
     vis.data.pop(COMPONENT, None)
 
 
-class LoadDarknetError(ViseronError):
+class LoadDarknetError(TNSError):
     """Raised when failing to load Darknet network."""
 
 
@@ -168,7 +168,7 @@ class BaseDarknet(ABC):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         config: dict[str, Any],
     ) -> None:
         self._vis = vis
@@ -228,7 +228,7 @@ class BaseDarknet(ABC):
         """Stop Darknet."""
 
 
-class DarknetDNNError(ViseronError):
+class DarknetDNNError(TNSError):
     """Raised when failing to load Darknet in subprocess."""
 
 
@@ -237,7 +237,7 @@ class DarknetDNN(BaseDarknet, SubProcessWorker):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         config: dict[str, Any],
     ) -> None:
         LOGGER.debug("Using OpenCV DNN Darknet")
@@ -263,7 +263,7 @@ class DarknetDNN(BaseDarknet, SubProcessWorker):
         """Spawn subprocess."""
         return RestartablePopen(
             (
-                "python3 -u viseron/components/darknet/darknet_subprocess.py "
+                "python3 -u tns/components/darknet/darknet_subprocess.py "
                 f"--manager-port {self._server_port} "
                 f"--manager-authkey {self._authkey_store.authkey} "
                 f"--model-path={self._config[CONFIG_MODEL_PATH]} "
@@ -371,7 +371,7 @@ class DarknetNative(BaseDarknet, ChildProcessWorker):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         config: dict[str, Any],
     ) -> None:
         LOGGER.debug("Using native Darknet")

@@ -3,10 +3,10 @@
 import logging
 from typing import Any
 
-from viseron.domains.license_plate_recognition.const import (
+from tns.domains.license_plate_recognition.const import (
     DOMAIN as LICENSE_PLATE_RECOGNITION_DOMAIN,
 )
-from viseron.domains.post_processor.const import (
+from tns.domains.post_processor.const import (
     CONFIG_CAMERAS,
     CONFIG_LABELS,
     CONFIG_MASK,

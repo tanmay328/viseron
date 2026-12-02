@@ -6,8 +6,8 @@ import logging
 import threading
 from typing import TYPE_CHECKING, overload
 
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.watchdog import WatchDog
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.watchdog import WatchDog
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -56,7 +56,7 @@ class RestartableThread(threading.Thread):
         restart_method: Callable | None = None,
         base_class=None,
         base_class_args=(),
-        stage: str | None = VISERON_SIGNAL_SHUTDOWN,
+        stage: str | None = TNS_SIGNAL_SHUTDOWN,
     ) -> None: ...
 
     @overload
@@ -77,7 +77,7 @@ class RestartableThread(threading.Thread):
         restart_method: Callable | None = None,
         base_class=None,
         base_class_args=(),
-        stage: str | None = VISERON_SIGNAL_SHUTDOWN,
+        stage: str | None = TNS_SIGNAL_SHUTDOWN,
     ) -> None: ...
 
     def __init__(
@@ -97,7 +97,7 @@ class RestartableThread(threading.Thread):
         restart_method: Callable | None = None,
         base_class=None,
         base_class_args=(),
-        stage: str | None = VISERON_SIGNAL_SHUTDOWN,
+        stage: str | None = TNS_SIGNAL_SHUTDOWN,
     ) -> None:
         # _started is set in Thread.__init__() but we set it here to make mypy happy
         self._started = threading.Event()

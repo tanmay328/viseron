@@ -3,10 +3,10 @@
 import logging
 from http import HTTPStatus
 
-from viseron.components.compreface.const import COMPONENT
-from viseron.components.compreface.face_recognition import FaceRecognition
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
+from tns.components.compreface.const import COMPONENT
+from tns.components.compreface.face_recognition import FaceRecognition
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
 
 LOGGER = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ class ComprefaceAPIHandler(BaseAPIHandler):
     ]
 
     async def update_subjects(self) -> None:
-        """Update Viseron subjects."""
+        """Update TNS subjects."""
         if COMPONENT not in self._vis.data:
             self.response_error(
                 status_code=HTTPStatus.BAD_REQUEST,

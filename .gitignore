@@ -78,16 +78,16 @@
 !/tests/watchdog/**
 
 # Source
-!/viseron
-!/viseron/*
-!/viseron/components
-!/viseron/components/**
-!/viseron/domains
-!/viseron/domains/**
-!/viseron/helpers
-!/viseron/helpers/**
-!/viseron/watchdog
-!/viseron/watchdog/*
+!/tns
+!/tns/*
+!/tns/components
+!/tns/components/**
+!/tns/domains
+!/tns/domains/**
+!/tns/helpers
+!/tns/helpers/**
+!/tns/watchdog
+!/tns/watchdog/*
 !/requirements_ci.txt
 !/requirements_conflicts.txt
 !/requirements_container_test.txt

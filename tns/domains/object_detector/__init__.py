@@ -13,34 +13,34 @@ from typing import TYPE_CHECKING, Any
 import voluptuous as vol
 from sqlalchemy import insert
 
-from viseron.components.nvr.const import EVENT_SCAN_FRAMES, OBJECT_DETECTOR
-from viseron.components.storage.const import (
+from tns.components.nvr.const import EVENT_SCAN_FRAMES, OBJECT_DETECTOR
+from tns.components.storage.const import (
     COMPONENT as STORAGE_COMPONENT,
     LATEST_SNAPSHOT_FILENAME,
 )
-from viseron.components.storage.models import Objects
-from viseron.const import INSERT, VISERON_SIGNAL_SHUTDOWN
-from viseron.domains import AbstractDomain
-from viseron.domains.camera.const import (
+from tns.components.storage.models import Objects
+from tns.const import INSERT, TNS_SIGNAL_SHUTDOWN
+from tns.domains import AbstractDomain
+from tns.domains.camera.const import (
     DOMAIN as CAMERA_DOMAIN,
     EVENT_CAMERA_EVENT_DB_OPERATION,
 )
-from viseron.domains.camera.entity.image import LatestSnapshotImage
-from viseron.domains.camera.events import EventCameraEventData
-from viseron.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
-from viseron.events import EventData
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.helpers import apply_mask, generate_mask, generate_mask_image
-from viseron.helpers.filter import Filter
-from viseron.helpers.schemas import (
+from tns.domains.camera.entity.image import LatestSnapshotImage
+from tns.domains.camera.events import EventCameraEventData
+from tns.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
+from tns.events import EventData
+from tns.exceptions import DomainNotRegisteredError
+from tns.helpers import apply_mask, generate_mask, generate_mask_image
+from tns.helpers.filter import Filter
+from tns.helpers.schemas import (
     COORDINATES_SCHEMA,
     FLOAT_MIN_ZERO,
     FLOAT_MIN_ZERO_MAX_ONE,
     FLOAT_POSITIVE,
 )
-from viseron.helpers.validators import CameraIdentifier, Deprecated
-from viseron.viseron_types import SnapshotDomain
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.helpers.validators import CameraIdentifier, Deprecated
+from tns.tns_types import SnapshotDomain
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .binary_sensor import (
     ObjectDetectedBinarySensorFoV,
@@ -125,10 +125,10 @@ from .zone import Zone
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Event, Viseron
-    from viseron.components.nvr.nvr import EventFrameToScan, EventScanFrames
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.camera.shared_frames import SharedFrame
+    from tns import Event, TNS
+    from tns.components.nvr.nvr import EventFrameToScan, EventScanFrames
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.camera.shared_frames import SharedFrame
 
 
 def ensure_min_max(label: dict) -> dict:
@@ -284,7 +284,7 @@ class AbstractObjectDetector(AbstractDomain):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict[Any, Any],
         camera_identifier: str,
@@ -376,7 +376,7 @@ class AbstractObjectDetector(AbstractDomain):
             )
         )
         self._listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
         self._scan_on_motion_only = self._config[CONFIG_CAMERAS][

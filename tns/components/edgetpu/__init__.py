@@ -13,20 +13,20 @@ from typing import TYPE_CHECKING
 
 import voluptuous as vol
 
-from viseron.domains import OptionalDomain, RequireDomain, setup_domain
-from viseron.domains.image_classification import (
+from tns.domains import OptionalDomain, RequireDomain, setup_domain
+from tns.domains.image_classification import (
     BASE_CONFIG_SCHEMA as IMAGE_CLASSIFICATION_BASE_CONFIG_SCHEMA,
     ImageClassificationResult,
 )
-from viseron.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
-from viseron.domains.object_detector import BASE_CONFIG_SCHEMA
-from viseron.domains.object_detector.const import CONFIG_CAMERAS
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.exceptions import ViseronError
-from viseron.helpers import pop_if_full
-from viseron.helpers.subprocess_worker import SubProcessWorker
-from viseron.helpers.validators import Maybe
-from viseron.watchdog.subprocess_watchdog import RestartablePopen
+from tns.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
+from tns.domains.object_detector import BASE_CONFIG_SCHEMA
+from tns.domains.object_detector.const import CONFIG_CAMERAS
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.exceptions import TNSError
+from tns.helpers import pop_if_full
+from tns.helpers.subprocess_worker import SubProcessWorker
+from tns.helpers.validators import Maybe
+from tns.watchdog.subprocess_watchdog import RestartablePopen
 
 from .config import DeviceValidator, get_label_schema
 from .const import (
@@ -56,7 +56,7 @@ if TYPE_CHECKING:
 
     import numpy as np
 
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -94,14 +94,14 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, _config: dict) -> bool:
+def setup(vis: TNS, _config: dict) -> bool:
     """Set up the edgetpu component."""
     LOGGER.debug(f"Available devices: {available_devices()}")
     vis.data[COMPONENT] = {}
     return True
 
 
-def setup_domains(vis: Viseron, config: dict) -> None:
+def setup_domains(vis: TNS, config: dict) -> None:
     """Set up edgetpu domains."""
     config = config[COMPONENT]
 
@@ -143,7 +143,7 @@ def setup_domains(vis: Viseron, config: dict) -> None:
             )
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the edgetpu component."""
     vis.data.pop(COMPONENT, None)
 
@@ -254,7 +254,7 @@ def get_default_model(domain: str, model: str, device: str | list[str]) -> str:
     raise ValueError(f"Unsupported domain: {domain}")
 
 
-class MakeInterpreterError(ViseronError):
+class MakeInterpreterError(TNSError):
     """Error raised on all failures to make interpreter."""
 
 
@@ -263,7 +263,7 @@ class EdgeTPU(SubProcessWorker):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         config: dict,
         domain: str,
     ) -> None:
@@ -335,7 +335,7 @@ class EdgeTPU(SubProcessWorker):
             device = ",".join(device)
         return RestartablePopen(
             (
-                "python3.9 -u viseron/components/edgetpu/edgetpu_subprocess.py "
+                "python3.9 -u tns/components/edgetpu/edgetpu_subprocess.py "
                 f"--manager-port {self._server_port} "
                 f"--manager-authkey {self._authkey_store.authkey} "
                 f"--device {device} "

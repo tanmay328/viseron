@@ -1,6 +1,6 @@
 """Hailo 8 object detection, executed in a child process.
 
-Deliberately depends on nothing that reaches back into the running Viseron instance,
+Deliberately depends on nothing that reaches back into the running TNS instance,
 so that the child process can be created with the forkserver start method to reduce
 memory usage.
 """
@@ -15,11 +15,11 @@ import numpy as np
 from hailo_platform import HEF, FormatType, HailoSchedulingAlgorithm, VDevice
 from hailo_platform.pyhailort.pyhailort import AsyncInferJob, FormatOrder
 
-from viseron.components.hailo.utils import (
+from tns.components.hailo.utils import (
     LOGGER as UTILS_LOGGER,
     inference_callback,
 )
-from viseron.helpers.child_process_worker import ChildProcessWork
+from tns.helpers.child_process_worker import ChildProcessWork
 
 if TYPE_CHECKING:
     from multiprocessing.synchronize import Event

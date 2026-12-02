@@ -21,7 +21,7 @@ from .const import (
 from .utils import operation
 
 if TYPE_CHECKING:
-    from viseron.domains.camera import AbstractCamera
+    from tns.domains.camera import AbstractCamera
 
 LOGGER = logging.getLogger(__name__)
 

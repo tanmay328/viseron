@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from viseron.components.mqtt.entity.sensor import SensorMQTTEntity
+from tns.components.mqtt.entity.sensor import SensorMQTTEntity
 
 from .entity import HassMQTTEntity
 

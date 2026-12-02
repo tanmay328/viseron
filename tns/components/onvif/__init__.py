@@ -10,13 +10,13 @@ from urllib.parse import urlparse
 import voluptuous as vol
 from onvif import ONVIFClient  # type: ignore[attr-defined]
 
-from viseron.const import EVENT_DOMAIN_REGISTERED, VISERON_SIGNAL_STOPPING
-from viseron.domains.camera import AbstractCamera
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.helpers import escape_string
-from viseron.helpers.logs import SensitiveInformationFilter
-from viseron.helpers.validators import CameraIdentifier
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.const import EVENT_DOMAIN_REGISTERED, TNS_SIGNAL_STOPPING
+from tns.domains.camera import AbstractCamera
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.helpers import escape_string
+from tns.helpers.logs import SensitiveInformationFilter
+from tns.helpers.validators import CameraIdentifier
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .const import (
     AUDIO_ENCODING_MAP,
@@ -191,8 +191,8 @@ from .ptz import PTZ
 from .utils import extract_rtsp_from_go2rtc
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domain_registry import EventDomainRegisteredData
+    from tns import Event, TNS
+    from tns.domain_registry import EventDomainRegisteredData
 
 LOGGER = logging.getLogger(__name__)
 
@@ -525,7 +525,7 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, config: dict) -> bool:
+def setup(vis: TNS, config: dict) -> bool:
     """Set up the ONVIF component."""
     onvif = ONVIF(vis, config[COMPONENT])
     RestartableThread(
@@ -535,7 +535,7 @@ def setup(vis: Viseron, config: dict) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the ONVIF component."""
     onvif: ONVIF | None = vis.data.get(COMPONENT)
 
@@ -548,7 +548,7 @@ def unload(vis: Viseron) -> None:
 class ONVIF:
     """ONVIF Controller manages ONVIF services for cameras."""
 
-    def __init__(self, vis: Viseron, config) -> None:
+    def __init__(self, vis: TNS, config) -> None:
         self._vis = vis
         self._config = config
         for cam_name in self._config[CONFIG_CAMERAS]:
@@ -573,7 +573,7 @@ class ONVIF:
 
     def initialize(self):
         """Initialize ONVIF Controller."""
-        self._vis.register_signal_handler(VISERON_SIGNAL_STOPPING, self.shutdown)
+        self._vis.register_signal_handler(TNS_SIGNAL_STOPPING, self.shutdown)
         self._vis.listen_event(
             EVENT_DOMAIN_REGISTERED.format(domain=CAMERA_DOMAIN),
             self._camera_registered,

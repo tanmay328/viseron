@@ -5,10 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
-from viseron.events import EventData
+from tns.events import EventData
 
 if TYPE_CHECKING:
-    from viseron.viseron_types import SupportedDomains
+    from tns.tns_types import SupportedDomains
 
 
 @dataclass

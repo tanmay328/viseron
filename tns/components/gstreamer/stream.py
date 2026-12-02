@@ -7,22 +7,22 @@ import logging
 import os
 from typing import TYPE_CHECKING, Any
 
-from viseron.components.ffmpeg.stream import FFprobe, Stream as FFmpegStream
-from viseron.const import (
+from tns.components.ffmpeg.stream import FFprobe, Stream as FFmpegStream
+from tns.const import (
     ENV_CUDA_SUPPORTED,
     ENV_JETSON_NANO,
     ENV_RASPBERRYPI3,
     ENV_RASPBERRYPI4,
     ENV_RASPBERRYPI5,
 )
-from viseron.domains.camera.shared_frames import SharedFrame
-from viseron.helpers import pop_if_full
-from viseron.helpers.child_process_context import (
+from tns.domains.camera.shared_frames import SharedFrame
+from tns.helpers import pop_if_full
+from tns.helpers.child_process_context import (
     CHILD_PROCESS_START_METHOD,
     get_child_process_context,
 )
-from viseron.helpers.logs import SensitiveInformationFilter, UnhelpfullLogFilter
-from viseron.watchdog.process_watchdog import RestartableProcess
+from tns.helpers.logs import SensitiveInformationFilter, UnhelpfullLogFilter
+from tns.watchdog.process_watchdog import RestartableProcess
 
 from .const import (
     CONFIG_GSTREAMER_LOGLEVEL,
@@ -37,7 +37,7 @@ from .pipeline import AbstractPipeline, BasePipeline, JetsonPipeline, RawPipelin
 if TYPE_CHECKING:
     import multiprocessing as mp
 
-    from viseron.components.gstreamer.camera import Camera
+    from tns.components.gstreamer.camera import Camera
 
 
 class Stream(FFmpegStream):

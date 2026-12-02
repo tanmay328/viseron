@@ -29,7 +29,7 @@ import supervision as sv
 import tornado.queues as tq
 import tzlocal
 
-from viseron.const import (
+from tns.const import (
     FONT,
     FONT_SIZE,
     FONT_THICKNESS,
@@ -40,8 +40,8 @@ from viseron.const import (
 if TYPE_CHECKING:
     import multiprocessing as mp
 
-    from viseron.domains.object_detector.detected_object import DetectedObject
-    from viseron.viseron_types import Domain
+    from tns.domains.object_detector.detected_object import DetectedObject
+    from tns.tns_types import Domain
 
 LOGGER = logging.getLogger(__name__)
 
@@ -963,7 +963,7 @@ def caller_name(skip=2) -> str:
 def kill_zombie_processes():
     """Kill any leftover processes.
 
-    If Viseron crashes or is forcefully stopped, child processes
+    If TNS crashes or is forcefully stopped, child processes
     (e.g., ffmpeg, gstreamer) might be left running. This function
     scans for such processes and kills them.
     """
@@ -983,13 +983,13 @@ def kill_zombie_processes():
             if (
                 cmdline.startswith("ffmpeg_")
                 or cmdline.startswith("gstreamer_")
-                or cmdline.startswith("viseron_")
-                or cmdline.startswith("viseron.")
+                or cmdline.startswith("tns_")
+                or cmdline.startswith("tns.")
             ):
                 should_kill = True
 
-            # Check cmdline python processes spawned by Viseron
-            if "python" in name and cmdline.startswith("viseron"):
+            # Check cmdline python processes spawned by TNS
+            if "python" in name and cmdline.startswith("tns"):
                 should_kill = True
 
             if should_kill:

@@ -20,70 +20,70 @@ from zoneinfo import available_timezones
 import bcrypt
 import jwt
 
-from viseron.components.webserver.const import (
+from tns.components.webserver.const import (
     ACCESS_TOKEN_EXPIRATION,
     AUTH_STORAGE_KEY,
     ONBOARDING_STORAGE_KEY,
 )
-from viseron.const import STORAGE_PATH
-from viseron.exceptions import ViseronError
-from viseron.helpers import utcnow
-from viseron.helpers.storage import Storage
+from tns.const import STORAGE_PATH
+from tns.exceptions import TNSError
+from tns.helpers import utcnow
+from tns.helpers.storage import Storage
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Viseron
-    from viseron.components.webserver.config import AuthConfig
+    from tns import TNS
+    from tns.components.webserver.config import AuthConfig
 
 LOGGER = logging.getLogger(__name__)
 
 
-class UserExistsError(ViseronError):
+class UserExistsError(TNSError):
     """User already exists."""
 
 
-class InvalidRoleError(ViseronError):
+class InvalidRoleError(TNSError):
     """Invalid role specified."""
 
 
-class AuthenticationFailedError(ViseronError):
+class AuthenticationFailedError(TNSError):
     """Authentication failed."""
 
 
-class UserDoesNotExistError(ViseronError):
+class UserDoesNotExistError(TNSError):
     """User does not exist."""
 
 
-class LastAdminUserError(ViseronError):
+class LastAdminUserError(TNSError):
     """Cannot delete the last admin user."""
 
 
-class InvalidTimezoneError(ViseronError):
+class InvalidTimezoneError(TNSError):
     """Invalid timezone specified."""
 
 
-class InvalidDateFormatError(ViseronError):
+class InvalidDateFormatError(TNSError):
     """Invalid date format specified."""
 
 
-class InvalidTimeFormatError(ViseronError):
+class InvalidTimeFormatError(TNSError):
     """Invalid time format specified."""
 
 
-class AccessTokenNotFoundError(ViseronError):
+class AccessTokenNotFoundError(TNSError):
     """Access token not found."""
 
 
-class AccessTokenLimitExceededError(ViseronError):
+class AccessTokenLimitExceededError(TNSError):
     """Access token limit exceeded."""
 
 
-class SessionExpiredError(ViseronError):
+class SessionExpiredError(TNSError):
     """Refresh token session has expired."""
 
 
-class OnboardingCompleteError(ViseronError):
+class OnboardingCompleteError(TNSError):
     """Onboarding has already been completed."""
 
 
@@ -253,7 +253,7 @@ def token_response(
 class Auth:
     """Users."""
 
-    def __init__(self, vis: Viseron, config: AuthConfig) -> None:
+    def __init__(self, vis: TNS, config: AuthConfig) -> None:
         self._vis = vis
         self._config = config
         self._users: dict[str, User] | None = None

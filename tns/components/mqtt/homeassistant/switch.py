@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Final
 
-from viseron.components.mqtt.entity.toggle import ToggleMQTTEntity
-from viseron.const import STATE_OFF, STATE_ON
+from tns.components.mqtt.entity.toggle import ToggleMQTTEntity
+from tns.const import STATE_OFF, STATE_ON
 
 from .entity import HassMQTTEntity
 

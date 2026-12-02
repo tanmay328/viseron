@@ -1,4 +1,4 @@
-"""Used to publish/subscribe to data between different parts of Viseron."""
+"""Used to publish/subscribe to data between different parts of TNS."""
 
 from __future__ import annotations
 
@@ -8,17 +8,17 @@ import uuid
 from queue import Empty, Full, Queue
 from typing import TYPE_CHECKING, Any
 
-from viseron.components.data_stream.const import (
+from tns.components.data_stream.const import (
     COMPONENT,
     DATA_QUEUE_MAXSIZE,
     DROP_WARNING_INTERVAL,
     PUBLISH_MAX_ATTEMPTS,
     SIGNAL_TOPIC_PREFIX,
 )
-from viseron.components.data_stream.delivery import Dispatcher
-from viseron.components.data_stream.registry import SubscriberRegistry
-from viseron.components.data_stream.subscriber import create_subscriber
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.components.data_stream.delivery import Dispatcher
+from tns.components.data_stream.registry import SubscriberRegistry
+from tns.components.data_stream.subscriber import create_subscriber
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     from collections.abc import Callable

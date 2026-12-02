@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import TYPE_CHECKING, Any
 
-from viseron.const import (
+from tns.const import (
     CAMERA_SEGMENT_DURATION,
     ENV_CUDA_SUPPORTED,
     ENV_FFMPEG_BACKEND,
@@ -18,11 +18,11 @@ from viseron.const import (
     ENV_RASPBERRYPI3,
     ENV_RASPBERRYPI4,
 )
-from viseron.exceptions import FFprobeError, FFprobeTimeout, StreamInformationError
-from viseron.helpers import escape_string
-from viseron.helpers.logs import LogPipe, UnhelpfullLogFilter
-from viseron.helpers.validators import UNDEFINED
-from viseron.watchdog.subprocess_watchdog import RestartablePopen
+from tns.exceptions import FFprobeError, FFprobeTimeout, StreamInformationError
+from tns.helpers import escape_string
+from tns.helpers.logs import LogPipe, UnhelpfullLogFilter
+from tns.helpers.validators import UNDEFINED
+from tns.watchdog.subprocess_watchdog import RestartablePopen
 
 from .pipe import FFmpegPipe
 from .const import (
@@ -75,7 +75,7 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron.components.ffmpeg.camera import Camera
+    from tns.components.ffmpeg.camera import Camera
 
 
 @dataclass
@@ -157,9 +157,7 @@ class Stream:
         if self._ffmpeg_backend == FFMPEG_BACKEND_JETSON_ORIN_R39:
             ffmpeg_path = os.getenv(ENV_FFMPEG_PATH)
             if not ffmpeg_path:
-                raise RuntimeError(
-                    "VISERON_FFMPEG_PATH is required for jetson_orin_r39"
-                )
+                raise RuntimeError("TNS_FFMPEG_PATH is required for jetson_orin_r39")
             validate_jetson_orin_r39_ffmpeg(ffmpeg_path)
         elif self._ffmpeg_backend:
             raise RuntimeError(f"Unsupported FFmpeg backend: {self._ffmpeg_backend}")
@@ -728,7 +726,7 @@ class FFprobe:
         )
         pipe = RestartablePopen(
             ffprobe_command,
-            name=f"viseron.camera.{self._camera_identifier}.ffprobe",
+            name=f"tns.camera.{self._camera_identifier}.ffprobe",
             register=False,
             stdin=sp.DEVNULL,
             stdout=sp.PIPE,

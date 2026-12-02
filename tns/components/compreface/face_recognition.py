@@ -10,10 +10,10 @@ from typing import TYPE_CHECKING, Any
 import cv2
 from compreface import CompreFace
 
-from viseron.domains.face_recognition import AbstractFaceRecognition
-from viseron.domains.face_recognition.binary_sensor import FaceDetectionBinarySensor
-from viseron.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH, DOMAIN
-from viseron.helpers import calculate_absolute_coords, get_image_files_in_folder
+from tns.domains.face_recognition import AbstractFaceRecognition
+from tns.domains.face_recognition.binary_sensor import FaceDetectionBinarySensor
+from tns.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH, DOMAIN
+from tns.helpers import calculate_absolute_coords, get_image_files_in_folder
 
 from .const import (
     COMPONENT,
@@ -36,16 +36,16 @@ if TYPE_CHECKING:
     import numpy as np
     from compreface.service.recognition_service import RecognitionService
 
-    from viseron import Viseron
-    from viseron.domains.object_detector.detected_object import DetectedObject
-    from viseron.domains.post_processor import PostProcessorFrame
+    from tns import TNS
+    from tns.domains.object_detector.detected_object import DetectedObject
+    from tns.domains.post_processor import PostProcessorFrame
 
 LOGGER = logging.getLogger(__name__)
 
 SETUP_LOCK = threading.Lock()
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the CompreFace face_recognition domain."""
     with SETUP_LOCK:
         if not vis.data[COMPONENT].get(CONFIG_FACE_RECOGNITION, None):
@@ -60,7 +60,7 @@ def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the compreface face_recognition domain."""
     vis.data[COMPONENT].pop(CONFIG_FACE_RECOGNITION, None)
 
@@ -69,7 +69,7 @@ class FaceRecognition(AbstractFaceRecognition):
     """CompreFace face recognition processor."""
 
     def __init__(
-        self, vis: Viseron, config: dict[str, Any], camera_identifier: str
+        self, vis: TNS, config: dict[str, Any], camera_identifier: str
     ) -> None:
         super().__init__(
             vis,
@@ -223,7 +223,7 @@ class CompreFaceService:
 class CompreFaceTrain:
     """Train CompreFace to recognize faces."""
 
-    def __init__(self, vis: Viseron, config: dict[str, Any]) -> None:
+    def __init__(self, vis: TNS, config: dict[str, Any]) -> None:
         self._config = config
         self._vis = vis
 

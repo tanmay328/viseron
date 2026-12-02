@@ -9,9 +9,9 @@ from typing import TYPE_CHECKING
 
 import voluptuous as vol
 
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.const import PUBLIC_IMAGES_PATH
-from viseron.helpers import utcnow
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.const import PUBLIC_IMAGES_PATH
+from tns.helpers import utcnow
 
 LOGGER = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ ALLOWED_EXTENSIONS = {
 }
 
 if TYPE_CHECKING:
-    from viseron.components.webserver import Webserver
+    from tns.components.webserver import Webserver
 
 
 class PublicimageAPIHandler(BaseAPIHandler):

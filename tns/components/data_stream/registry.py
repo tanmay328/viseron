@@ -8,12 +8,12 @@ import re
 import threading
 from typing import TYPE_CHECKING
 
-from viseron.components.data_stream.const import MATCH_CACHE_MAXSIZE
+from tns.components.data_stream.const import MATCH_CACHE_MAXSIZE
 
 if TYPE_CHECKING:
     import uuid
 
-    from viseron.components.data_stream.subscriber import Subscriber
+    from tns.components.data_stream.subscriber import Subscriber
 
 LOGGER = logging.getLogger(__name__)
 
@@ -61,7 +61,7 @@ class SubscriberRegistry:
         """Unregister a subscriber.
 
         Unknown topics and ids are ignored. Every unsub() closure handed out by
-        Viseron.listen_event runs during teardown, which is after shutdown has
+        TNS.listen_event runs during teardown, which is after shutdown has
         already called clear().
         """
         with self._lock:

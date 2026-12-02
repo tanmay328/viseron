@@ -7,13 +7,13 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.domains.motion_detector import (
+from tns.domains.motion_detector import (
     CAMERA_SCHEMA_EXTERNAL,
     CONFIG_CAMERAS,
     AbstractMotionDetectorExternal,
 )
-from viseron.domains.motion_detector.const import DESC_CAMERAS
-from viseron.helpers.validators import CameraIdentifier, CoerceNoneToDict
+from tns.domains.motion_detector.const import DESC_CAMERAS
+from tns.helpers.validators import CameraIdentifier, CoerceNoneToDict
 
 from .const import (
     COMPONENT,
@@ -32,7 +32,7 @@ from .helpers import SubscribeTopic
 if TYPE_CHECKING:
     from paho.mqtt.client import MQTTMessage
 
-    from viseron import Viseron
+    from tns import TNS
 
 
 CAMERA_SCHEMA = CAMERA_SCHEMA_EXTERNAL.extend(
@@ -61,7 +61,7 @@ MOTION_DETECTOR_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the mqtt motion_detector domain."""
     MQTTMotionDetector(vis, config[CONFIG_MOTION_DETECTOR], identifier)
     return True
@@ -71,7 +71,7 @@ class MQTTMotionDetector(AbstractMotionDetectorExternal):
     """Motion detector that receives state from an MQTT topic."""
 
     def __init__(
-        self, vis: Viseron, config: dict[str, Any], camera_identifier: str
+        self, vis: TNS, config: dict[str, Any], camera_identifier: str
     ) -> None:
         super().__init__(vis, COMPONENT, config, camera_identifier)
         camera_config = config[CONFIG_CAMERAS][camera_identifier]

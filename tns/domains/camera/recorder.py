@@ -14,16 +14,16 @@ from typing import TYPE_CHECKING, Any, TypedDict
 import cv2
 from sqlalchemy import delete, func, insert, select, update
 
-from viseron.components.storage.const import COMPONENT as STORAGE_COMPONENT
-from viseron.components.storage.models import Recordings
-from viseron.components.storage.queries import get_recording_fragments
-from viseron.const import CAMERA_SEGMENT_DURATION
-from viseron.domains.camera.fragmenter import Fragment
-from viseron.domains.camera.schedule import resolve_timezone
-from viseron.events import EventData
-from viseron.helpers import create_directory, draw_objects, get_utc_offset, utcnow
-from viseron.helpers.validators import UNDEFINED
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.components.storage.const import COMPONENT as STORAGE_COMPONENT
+from tns.components.storage.models import Recordings
+from tns.components.storage.queries import get_recording_fragments
+from tns.const import CAMERA_SEGMENT_DURATION
+from tns.domains.camera.fragmenter import Fragment
+from tns.domains.camera.schedule import resolve_timezone
+from tns.events import EventData
+from tns.helpers import create_directory, draw_objects, get_utc_offset, utcnow
+from tns.helpers.validators import UNDEFINED
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .const import (
     CONFIG_CREATE_EVENT_CLIP,
@@ -50,10 +50,10 @@ if TYPE_CHECKING:
     import numpy as np
     from sqlalchemy.orm import Session
 
-    from viseron import Viseron
-    from viseron.components.storage.models import TriggerTypes
-    from viseron.domains.camera import AbstractCamera, FailedCamera
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns import TNS
+    from tns.components.storage.models import TriggerTypes
+    from tns.domains.camera import AbstractCamera, FailedCamera
+    from tns.domains.object_detector.detected_object import DetectedObject
 
     from .shared_frames import SharedFrame
 
@@ -137,7 +137,7 @@ class RecorderBase:
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         config: dict[str, Any],
         camera: AbstractCamera | FailedCamera,
     ) -> None:
@@ -221,7 +221,7 @@ class RecorderBase:
 class AbstractRecorder(ABC, RecorderBase):
     """Abstract recorder."""
 
-    def __init__(self, vis: Viseron, component, config, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, component, config, camera: AbstractCamera) -> None:
         super().__init__(vis, config, camera)
         self._storage = vis.data[STORAGE_COMPONENT]
         self._camera: AbstractCamera = camera
@@ -394,11 +394,11 @@ class AbstractRecorder(ABC, RecorderBase):
         if self._config[CONFIG_RECORDER][CONFIG_CREATE_EVENT_CLIP]:
             if self._vis.shutdown_event.is_set():
                 self._logger.warning(
-                    "Skipping event clip creation since Viseron is shutting down"
+                    "Skipping event clip creation since TNS is shutting down"
                 )
                 return
             concat_thread = RestartableThread(
-                name=f"viseron.camera.{self._camera.identifier}.concatenate_fragments",
+                name=f"tns.camera.{self._camera.identifier}.concatenate_fragments",
                 target=self._concatenate_fragments,
                 args=(recording,),
                 daemon=True,
@@ -537,7 +537,7 @@ def get_recordings(
         date: Optional date filter in user's local timezone (YYYY-MM-DD)
         latest: If True, return only the most recent recording(s)
         daily: If True and latest is True, return the latest recording for each day
-        subpath: Subpath prefix for URLs (e.g., '/viseron')
+        subpath: Subpath prefix for URLs (e.g., '/tns')
 
     Returns:
         Dictionary of recordings organized by date in user's local timezone

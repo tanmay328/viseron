@@ -5,35 +5,35 @@ import os
 
 from ultralytics import YOLO
 
-from viseron.components.codeprojectai.const import (
+from tns.components.codeprojectai.const import (
     COMPONENT as CODEPROJECTAI_COMPONENT,
     CONFIG_CUSTOM_MODEL as CODEPROJECTAI_CONFIG_CUSTOM_MODEL,
     DEFAULT_CUSTOM_MODEL as CODEPROJECTAI_DEFAULT_CUSTOM_MODEL,
 )
-from viseron.components.darknet.const import (
+from tns.components.darknet.const import (
     COMPONENT as DARKNET_COMPONENT,
     CONFIG_LABEL_PATH as DARKNET_CONFIG_LABEL_PATH,
     DEFAULT_LABEL_PATH as DARKNET_LABEL_PATH,
 )
-from viseron.components.deepstack.const import (
+from tns.components.deepstack.const import (
     COMPONENT as DEEPSTACK_COMPONENT,
     CONFIG_CUSTOM_MODEL as DEEPSTACK_CONFIG_CUSTOM_MODEL,
 )
-from viseron.components.edgetpu.const import (
+from tns.components.edgetpu.const import (
     COMPONENT as EDGETPU_COMPONENT,
     CONFIG_LABEL_PATH as EDGETPU_CONFIG_LABEL_PATH,
     DEFAULT_CLASSIFIER_LABEL_PATH,
 )
-from viseron.components.hailo.const import (
+from tns.components.hailo.const import (
     COMPONENT as HAILO_COMPONENT,
     CONFIG_LABEL_PATH as HAILO_CONFIG_LABEL_PATH,
     DEFAULT_LABEL_PATH as HAILO_LABEL_PATH,
 )
-from viseron.components.yolo.const import (
+from tns.components.yolo.const import (
     COMPONENT as YOLO_COMPONENT,
     CONFIG_MODEL_PATH as YOLO_CONFIG_MODEL_PATH,
 )
-from viseron.helpers.ultralytics_settings import set_ultralytics_settings
+from tns.helpers.ultralytics_settings import set_ultralytics_settings
 
 LOGGER = logging.getLogger(__name__)
 

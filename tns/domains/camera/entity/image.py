@@ -6,18 +6,18 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from viseron.components.storage.const import LATEST_SNAPSHOT_FILENAME
-from viseron.domains.camera.const import EVENT_RECORDER_START
-from viseron.helpers import utcnow
-from viseron.helpers.entity.image import ImageEntity
+from tns.components.storage.const import LATEST_SNAPSHOT_FILENAME
+from tns.domains.camera.const import EVENT_RECORDER_START
+from tns.helpers import utcnow
+from tns.helpers.entity.image import ImageEntity
 
 from . import CameraEntity
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.camera.recorder import EventRecorderData
-    from viseron.viseron_types import SnapshotDomain
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.camera.recorder import EventRecorderData
+    from tns.tns_types import SnapshotDomain
 
 
 class CameraImage(CameraEntity, ImageEntity):
@@ -27,7 +27,7 @@ class CameraImage(CameraEntity, ImageEntity):
 class ThumbnailImage(CameraImage):
     """Entity that keeps track of the latest thumbnail of a camera."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera) -> None:
         super().__init__(vis, camera)
         self.device_class = "running"
         self.object_id = f"{camera.identifier}_latest_thumbnail"
@@ -68,7 +68,7 @@ class LatestSnapshotImage(CameraImage):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
         snapshot_domain: SnapshotDomain,
     ) -> None:

@@ -7,13 +7,13 @@ import logging
 import os
 from typing import TYPE_CHECKING
 
-from viseron.components.webserver.const import MAX_FILE_SEARCH_TRIES
-from viseron.components.webserver.static_file_handler import (
+from tns.components.webserver.const import MAX_FILE_SEARCH_TRIES
+from tns.components.webserver.static_file_handler import (
     AccessTokenStaticFileHandler,
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ class TieredFileHandler(AccessTokenStaticFileHandler):
     def initialize(  # type: ignore[override]
         self,
         path: str,
-        vis: Viseron,
+        vis: TNS,
         camera_identifier: str,
         failed: bool,
         category: str,

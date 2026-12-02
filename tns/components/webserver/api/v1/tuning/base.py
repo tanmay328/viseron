@@ -5,13 +5,13 @@ from typing import Any
 
 from ruamel.yaml.comments import CommentedMap
 
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.domains.object_detector.const import (
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.domains.object_detector.const import (
     CONFIG_LABEL_LABEL,
     CONFIG_LABELS,
     CONFIG_ZONE_NAME,
 )
-from viseron.domains.post_processor.const import CONFIG_CAMERAS
+from tns.domains.post_processor.const import CONFIG_CAMERAS
 
 LOGGER = logging.getLogger(__name__)
 

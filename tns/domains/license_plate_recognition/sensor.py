@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.const import STATE_UNKNOWN
-from viseron.domains.camera.entity.sensor import CameraSensor
+from tns.const import STATE_UNKNOWN
+from tns.domains.camera.entity.sensor import CameraSensor
 
 from .const import (
     EVENT_LICENSE_PLATE_RECOGNITION_EXPIRED,
@@ -13,9 +13,9 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.license_plate_recognition import (
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.license_plate_recognition import (
         EventLicensePlateRecognition,
         LicensePlateRecognitionResult,
     )
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 class LicensePlateRecognitionSensor(CameraSensor):
     """Entity that keeps track of license plate recognition results."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera) -> None:
         super().__init__(vis, camera)
         self.object_id = f"{camera.identifier}_license_plate_recognition"
         self.name = f"{camera.name} License Plate Recognition Result"

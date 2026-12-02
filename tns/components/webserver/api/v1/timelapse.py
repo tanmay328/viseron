@@ -10,34 +10,34 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIMELAPSE_SEGMENT_ENCODER,
     TIMELAPSE_SEGMENT_FRAMES,
     TIMELAPSE_STREAM_FPS,
 )
-from viseron.components.storage.queries import (
+from tns.components.storage.queries import (
     TimelapseFrame,
     get_timelapse_days,
     get_timelapse_frames,
     get_timelapse_summary,
 )
-from viseron.components.storage.timelapse_segments import (
+from tns.components.storage.timelapse_segments import (
     SegmentRequest,
     TimelapseSegmentBusyError,
     TimelapseSegmentError,
     stream_size,
 )
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.const import (
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.const import (
     TIMELAPSE_DEFAULT_MAX_FRAMES,
     TIMELAPSE_MAX_FRAMES,
     TIMELAPSE_MAX_STREAM_DIMENSION,
     TIMELAPSE_STREAM_MAX_WIDTH,
 )
-from viseron.helpers.validators import TIMESTAMP, value_even
+from tns.helpers.validators import TIMESTAMP, value_even
 
 if TYPE_CHECKING:
-    from viseron.domains.camera import AbstractCamera
+    from tns.domains.camera import AbstractCamera
 
 LOGGER = logging.getLogger(__name__)
 

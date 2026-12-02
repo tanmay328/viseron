@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.domains.camera.entity.binary_sensor import CameraBinarySensor
+from tns.domains.camera.entity.binary_sensor import CameraBinarySensor
 
 from .const import EVENT_MOTION_DETECTED
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.motion_detector import EventMotionDetected
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.motion_detector import EventMotionDetected
 
     from . import AbstractMotionDetector
 
@@ -21,7 +21,7 @@ class MotionDetectionBinarySensor(CameraBinarySensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         motion_detector: AbstractMotionDetector,
         camera: AbstractCamera,
     ) -> None:

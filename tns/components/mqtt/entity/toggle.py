@@ -6,19 +6,19 @@ import json
 import logging
 from typing import TYPE_CHECKING, TypeVar
 
-from viseron.components.mqtt.helpers import SubscribeTopic
-from viseron.components.nvr.nvr import NVR
-from viseron.components.nvr.toggle import ManualRecordingToggle
-from viseron.components.storage.models import TriggerTypes
-from viseron.const import STATE_OFF, STATE_ON
-from viseron.domains.camera import AbstractCamera
-from viseron.domains.camera.recorder import ManualRecording
-from viseron.helpers.entity.toggle import ToggleEntity
+from tns.components.mqtt.helpers import SubscribeTopic
+from tns.components.nvr.nvr import NVR
+from tns.components.nvr.toggle import ManualRecordingToggle
+from tns.components.storage.models import TriggerTypes
+from tns.const import STATE_OFF, STATE_ON
+from tns.domains.camera import AbstractCamera
+from tns.domains.camera.recorder import ManualRecording
+from tns.helpers.entity.toggle import ToggleEntity
 
 from . import MQTTEntity
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ E = TypeVar("E", bound=ToggleEntity)
 class ToggleMQTTEntity(MQTTEntity[E]):
     """Base toggle MQTT entity class."""
 
-    def __init__(self, vis: Viseron, config, entity: E) -> None:
+    def __init__(self, vis: TNS, config, entity: E) -> None:
         super().__init__(vis, config, entity)
         self._mqtt.subscribe(
             SubscribeTopic(topic=self.command_topic, callback=self.command_handler)

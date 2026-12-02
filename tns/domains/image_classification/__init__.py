@@ -9,10 +9,10 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.domains.post_processor import BASE_CONFIG_SCHEMA, AbstractPostProcessor
-from viseron.events import EventData
-from viseron.helpers.schemas import FLOAT_MIN_ZERO
-from viseron.viseron_types import SnapshotDomain
+from tns.domains.post_processor import BASE_CONFIG_SCHEMA, AbstractPostProcessor
+from tns.events import EventData
+from tns.helpers.schemas import FLOAT_MIN_ZERO
+from tns.tns_types import SnapshotDomain
 
 from .const import (
     CONFIG_EXPIRE_AFTER,
@@ -25,8 +25,8 @@ from .const import (
 from .sensor import ImageClassificationSensor
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.post_processor import PostProcessorFrame
+    from tns import TNS
+    from tns.domains.post_processor import PostProcessorFrame
 
 
 BASE_CONFIG_SCHEMA = BASE_CONFIG_SCHEMA.extend(
@@ -72,7 +72,7 @@ class AbstractImageClassification(AbstractPostProcessor):
     snapshot_domain = SnapshotDomain.IMAGE_CLASSIFICATION
 
     def __init__(
-        self, vis: Viseron, component: str, config: dict, camera_identifier: str
+        self, vis: TNS, component: str, config: dict, camera_identifier: str
     ) -> None:
         super().__init__(vis, component, config, camera_identifier)
         self._expire_timer: Timer | None = None

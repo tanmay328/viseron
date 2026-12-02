@@ -5,10 +5,10 @@ import logging
 import codeprojectai.core as cpai
 import cv2
 
-from viseron import Viseron
-from viseron.domains.object_detector import AbstractObjectDetector
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.helpers import letterbox_resize
+from tns import TNS
+from tns.domains.object_detector import AbstractObjectDetector
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.helpers import letterbox_resize
 
 from .const import (
     COMPONENT,
@@ -23,7 +23,7 @@ from .const import (
 LOGGER = logging.getLogger(__name__)
 
 
-def setup(vis: Viseron, config, identifier) -> bool:
+def setup(vis: TNS, config, identifier) -> bool:
     """Set up the codeprojectai object_detector domain."""
     ObjectDetector(vis, config, identifier)
 
@@ -33,7 +33,7 @@ def setup(vis: Viseron, config, identifier) -> bool:
 class ObjectDetector(AbstractObjectDetector):
     """CodeProject.AI object detection."""
 
-    def __init__(self, vis: Viseron, config, camera_identifier) -> None:
+    def __init__(self, vis: TNS, config, camera_identifier) -> None:
         super().__init__(
             vis, COMPONENT, config[CONFIG_OBJECT_DETECTOR], camera_identifier
         )

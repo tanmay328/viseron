@@ -81,6 +81,6 @@ SUPPORTED_DEVICES: Final = [
     "cuda",
 ]
 
-# Viseron data keys
+# TNS data keys
 LOCK: Final = "lock"
 INSTANCES: Final = "instances"

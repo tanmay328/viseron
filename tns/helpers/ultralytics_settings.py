@@ -4,7 +4,7 @@ import os
 
 from ultralytics import settings
 
-from viseron.const import TEMP_DIR
+from tns.const import TEMP_DIR
 
 
 def set_ultralytics_settings() -> None:

@@ -3,7 +3,7 @@
 import logging
 from typing import Any
 
-from viseron.domains.motion_detector.const import (
+from tns.domains.motion_detector.const import (
     CONFIG_MASK,
     DOMAIN as MOTION_DETECTOR_DOMAIN,
 )

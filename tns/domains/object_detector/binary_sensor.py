@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.components.nvr.const import EVENT_SCAN_FRAMES, OBJECT_DETECTOR
-from viseron.domains.camera.entity.binary_sensor import CameraBinarySensor
+from tns.components.nvr.const import EVENT_SCAN_FRAMES, OBJECT_DETECTOR
+from tns.domains.camera.entity.binary_sensor import CameraBinarySensor
 
 from .const import EVENT_OBJECTS_IN_FOV, EVENT_OBJECTS_IN_ZONE
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.components.nvr.nvr import EventScanFrames
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.object_detector.detected_object import EventDetectedObjectsData
+    from tns import Event, TNS
+    from tns.components.nvr.nvr import EventScanFrames
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.object_detector.detected_object import EventDetectedObjectsData
 
     from .detected_object import DetectedObject
     from .zone import Zone
@@ -24,7 +24,7 @@ class ObjectDetectedBinarySensor(CameraBinarySensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
     ) -> None:
         super().__init__(vis, camera)
@@ -74,7 +74,7 @@ class ObjectDetectedBinarySensorFoV(ObjectDetectedBinarySensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
     ) -> None:
         super().__init__(vis, camera)
@@ -94,7 +94,7 @@ class ObjectDetectedBinarySensorZone(ObjectDetectedBinarySensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         zone: Zone,
         camera: AbstractCamera,
     ) -> None:
@@ -117,7 +117,7 @@ class ObjectDetectedBinarySensorLabel(ObjectDetectedBinarySensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         label: str,
         camera: AbstractCamera,
     ) -> None:
@@ -164,7 +164,7 @@ class ObjectDetectedBinarySensorFoVLabel(ObjectDetectedBinarySensorLabel):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         label: str,
         camera: AbstractCamera,
     ) -> None:
@@ -185,7 +185,7 @@ class ObjectDetectedBinarySensorZoneLabel(ObjectDetectedBinarySensorLabel):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         zone: Zone,
         label: str,
         camera: AbstractCamera,

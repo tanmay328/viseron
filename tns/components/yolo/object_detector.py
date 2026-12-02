@@ -8,11 +8,11 @@ import numpy as np
 from ultralytics import YOLO
 from ultralytics.engine.results import Results
 
-from viseron import Viseron
-from viseron.domains.object_detector import AbstractObjectDetector
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.exceptions import DomainNotReady
-from viseron.helpers.ultralytics_settings import set_ultralytics_settings
+from tns import TNS
+from tns.domains.object_detector import AbstractObjectDetector
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.exceptions import DomainNotReady
+from tns.helpers.ultralytics_settings import set_ultralytics_settings
 
 from .const import (
     COMPONENT,
@@ -31,7 +31,7 @@ LOGGER = logging.getLogger(__name__)
 set_ultralytics_settings()
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the YOLO object_detector domain."""
     ObjectDetector(vis, config, identifier)
 
@@ -42,7 +42,7 @@ class ObjectDetector(AbstractObjectDetector):
     """YOLO object detection."""
 
     def __init__(
-        self, vis: Viseron, config: dict[str, Any], camera_identifier: str
+        self, vis: TNS, config: dict[str, Any], camera_identifier: str
     ) -> None:
         super().__init__(
             vis, COMPONENT, config[CONFIG_OBJECT_DETECTOR], camera_identifier

@@ -10,13 +10,13 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.domains.license_plate_recognition.binary_sensor import (
+from tns.domains.license_plate_recognition.binary_sensor import (
     LicensePlateRecognitionBinarySensor,
 )
-from viseron.domains.post_processor import BASE_CONFIG_SCHEMA, AbstractPostProcessor
-from viseron.events import EventData
-from viseron.helpers.schemas import FLOAT_MIN_ZERO, FLOAT_MIN_ZERO_MAX_ONE
-from viseron.viseron_types import SnapshotDomain
+from tns.domains.post_processor import BASE_CONFIG_SCHEMA, AbstractPostProcessor
+from tns.events import EventData
+from tns.helpers.schemas import FLOAT_MIN_ZERO, FLOAT_MIN_ZERO_MAX_ONE
+from tns.tns_types import SnapshotDomain
 
 from .const import (
     CONFIG_EXPIRE_AFTER,
@@ -40,10 +40,10 @@ from .const import (
 from .sensor import LicensePlateRecognitionSensor
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.camera.shared_frames import SharedFrame
-    from viseron.domains.object_detector.detected_object import DetectedObject
-    from viseron.domains.post_processor import PostProcessorFrame
+    from tns import TNS
+    from tns.domains.camera.shared_frames import SharedFrame
+    from tns.domains.object_detector.detected_object import DetectedObject
+    from tns.domains.post_processor import PostProcessorFrame
 
 
 BASE_CONFIG_SCHEMA = BASE_CONFIG_SCHEMA.extend(
@@ -146,7 +146,7 @@ class AbstractLicensePlateRecognition(AbstractPostProcessor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict[str, Any],
         camera_identifier: str,

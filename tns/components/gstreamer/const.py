@@ -12,7 +12,7 @@ COMPONENT = "gstreamer"
 
 DESC_COMPONENT = "GStreamer Configuration."
 
-ENV_GSTREAMER_PATH = "VISERON_GSTREAMER_PATH"
+ENV_GSTREAMER_PATH = "TNS_GSTREAMER_PATH"
 MAX_EMPTY_FRAMES = 10
 
 # A dead or unreachable camera would otherwise spawn a new decode process
@@ -178,7 +178,7 @@ DESC_FRAME_TIMEOUT = (
 )
 DESC_OUTPUT_ELEMENT = (
     "A GStreamer pipeline element that is added to the generated pipeline. "
-    "It can be used to perform additional filtering on the frames that Viseron is "
+    "It can be used to perform additional filtering on the frames that TNS is "
     "processing."
 )
 DESC_RAW_PIPELINE = (
@@ -224,7 +224,7 @@ DESC_GSTREAMER_LOGLEVEL = (
 )
 DESC_GSTREAMER_RECOVERABLE_ERRORS = (
     "GStreamer sometimes print errors that are not fatal, "
-    "but are preventing Viseron from reading the stream.<br>"
+    "but are preventing TNS from reading the stream.<br>"
     "If you get errors like <code>Error starting decoder pipe!</code>, "
     "see <a href=#recoverable-errors>recoverable errors</a> below."
 )

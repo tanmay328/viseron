@@ -2,8 +2,8 @@
 
 import logging
 
-from viseron.components.onvif.const import CONFIG_IMAGING
-from viseron.components.webserver.auth import Role
+from tns.components.onvif.const import CONFIG_IMAGING
+from tns.components.webserver.auth import Role
 
 from .base import (
     ActionsOnvifAPIHandler,

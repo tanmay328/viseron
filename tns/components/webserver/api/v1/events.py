@@ -10,30 +10,30 @@ from typing import TYPE_CHECKING, Any
 import voluptuous as vol
 from sqlalchemy import func, select
 
-from viseron.components.storage.models import (
+from tns.components.storage.models import (
     Files,
     Motion,
     Objects,
     PostProcessorResults,
     Recordings,
 )
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role
-from viseron.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
-from viseron.domains.image_classification.const import (
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role
+from tns.domains.face_recognition.const import DOMAIN as FACE_RECOGNITION_DOMAIN
+from tns.domains.image_classification.const import (
     DOMAIN as IMAGE_CLASSIFICATION_DOMAIN,
 )
-from viseron.domains.license_plate_recognition.const import (
+from tns.domains.license_plate_recognition.const import (
     DOMAIN as LICENSE_PLATE_RECOGNITION_DOMAIN,
 )
-from viseron.helpers import daterange_to_utc
+from tns.helpers import daterange_to_utc
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from sqlalchemy.orm import Session
 
-    from viseron.domains.camera import AbstractCamera, FailedCamera
+    from tns.domains.camera import AbstractCamera, FailedCamera
 
 LOGGER = logging.getLogger(__name__)
 

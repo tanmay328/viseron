@@ -8,7 +8,7 @@ import face_recognition
 import PIL
 from sklearn import neighbors
 
-from viseron.helpers import get_image_files_in_folder
+from tns.helpers import get_image_files_in_folder
 
 LOGGER = logging.getLogger(__name__)
 

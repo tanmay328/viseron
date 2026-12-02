@@ -6,7 +6,7 @@ from datetime import timedelta
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
-from viseron.domains.object_detector.const import (
+from tns.domains.object_detector.const import (
     CONFIG_LABEL_CONFIDENCE,
     CONFIG_LABEL_HEIGHT_MAX,
     CONFIG_LABEL_HEIGHT_MIN,
@@ -21,10 +21,10 @@ from viseron.domains.object_detector.const import (
     CONFIG_LABEL_WIDTH_MAX,
     CONFIG_LABEL_WIDTH_MIN,
 )
-from viseron.helpers import utcnow
+from tns.helpers import utcnow
 
 if TYPE_CHECKING:
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns.domains.object_detector.detected_object import DetectedObject
 
 
 class Filters(Enum):

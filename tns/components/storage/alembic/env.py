@@ -6,8 +6,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from viseron.components.storage.const import DATABASE_URL
-from viseron.components.storage.models import Base
+from tns.components.storage.const import DATABASE_URL
+from tns.components.storage.models import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -15,7 +15,7 @@ config = context.config
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if "viseron" not in logging.Logger.manager.loggerDict and config.config_file_name:
+if "tns" not in logging.Logger.manager.loggerDict and config.config_file_name:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # add your model's MetaData object here

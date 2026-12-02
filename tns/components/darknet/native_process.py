@@ -1,6 +1,6 @@
 """Native Darknet object detection, executed in a child process.
 
-Deliberately depends on nothing that reaches back into the running Viseron instance,
+Deliberately depends on nothing that reaches back into the running TNS instance,
 so that the child process can be created with the forkserver start method to reduce
 memory usage.
 """
@@ -10,15 +10,15 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
-from viseron.helpers.child_process_worker import ChildProcessWork
-from viseron.helpers.logs import CTypesLogPipe
+from tns.helpers.child_process_worker import ChildProcessWork
+from tns.helpers.logs import CTypesLogPipe
 
 from . import darknet
 
 if TYPE_CHECKING:
     from multiprocessing.synchronize import Event
 
-LIBDARKNET_LOGGER_NAME = "viseron.components.darknet.libdarknet"
+LIBDARKNET_LOGGER_NAME = "tns.components.darknet.libdarknet"
 
 
 class DarknetNativeWork(ChildProcessWork):

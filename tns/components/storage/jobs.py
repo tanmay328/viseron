@@ -16,13 +16,13 @@ from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import and_, delete, exists, func, select
 from sqlalchemy.orm import sessionmaker
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     ENGINE,
     TIER_CATEGORY_RECORDER,
     TIER_SUBCATEGORY_SEGMENTS,
     CleanupJobNames,
 )
-from viseron.components.storage.models import (
+from tns.components.storage.models import (
     Events,
     Files,
     Motion,
@@ -30,18 +30,18 @@ from viseron.components.storage.models import (
     PostProcessorResults,
     Recordings,
 )
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.helpers import utcnow
-from viseron.helpers.child_process_context import (
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.exceptions import DomainNotRegisteredError
+from tns.helpers import utcnow
+from tns.helpers.child_process_context import (
     CHILD_PROCESS_START_METHOD,
     get_child_process_context,
 )
-from viseron.helpers.logs import SensitiveInformationFilter, enable_child_logging
-from viseron.viseron_types import SnapshotDomain
-from viseron.watchdog.process_watchdog import RestartableProcess
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.helpers.logs import SensitiveInformationFilter, enable_child_logging
+from tns.tns_types import SnapshotDomain
+from tns.watchdog.process_watchdog import RestartableProcess
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     from multiprocessing.synchronize import Event
@@ -50,9 +50,9 @@ if TYPE_CHECKING:
     from sqlalchemy import CursorResult
     from sqlalchemy.orm import Session
 
-    from viseron import Viseron
-    from viseron.components.storage import Storage
-    from viseron.domains.camera import AbstractCamera
+    from tns import TNS
+    from tns.components.storage import Storage
+    from tns.domains.camera import AbstractCamera
 
 LOGGER = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ def run_cleanup_job(
     job: type[BaseCleanupJob], config: CleanupJobConfig, kill_event: Event
 ) -> None:
     """Entrypoint of the cleanup job child process."""
-    setproctitle.setproctitle(f"viseron_{config.name}")
+    setproctitle.setproctitle(f"tns_{config.name}")
     enable_child_logging(config.sensitive_strings, config.log_level)
     job.work(CleanupJobRunner(config, kill_event))
 
@@ -111,12 +111,12 @@ class BaseCleanupJob(ABC):
     """Base class for cleanup jobs.
 
     The work of a job runs in a child process created with the forkserver start method
-    to reduce memory usage. Anything the work needs from the running Viseron instance
+    to reduce memory usage. Anything the work needs from the running TNS instance
     is resolved into a CleanupJobConfig before the child process is started.
     """
 
     def __init__(
-        self, vis: Viseron, storage: Storage, interval_trigger: IntervalTrigger
+        self, vis: TNS, storage: Storage, interval_trigger: IntervalTrigger
     ) -> None:
         self._vis = vis
         self._storage = storage
@@ -939,7 +939,7 @@ class CleanupManager:
     both filesystem and database maintenance tasks.
     """
 
-    def __init__(self, vis: Viseron, storage: Storage) -> None:
+    def __init__(self, vis: TNS, storage: Storage) -> None:
         self._vis = vis
         self.jobs: list[BaseCleanupJob] = [
             OrphanedFilesCleanup(vis, storage, CronTrigger(hour=0, jitter=3600)),
@@ -958,7 +958,7 @@ class CleanupManager:
             OrphanedMotionCleanup(vis, storage, CronTrigger(hour=0, jitter=3600)),
             OldEventsCleanup(vis, storage, CronTrigger(hour=0, jitter=3600)),
         ]
-        vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+        vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
 
     def run_job(self, job_name: CleanupJobNames) -> None:
         """Run a specific cleanup job."""

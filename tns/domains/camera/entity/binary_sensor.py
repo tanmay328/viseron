@@ -4,24 +4,24 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.domains.camera.const import (
+from tns.domains.camera.const import (
     EVENT_CAMERA_STATUS,
     EVENT_CAMERA_STILL_IMAGE_AVAILABLE,
     EVENT_RECORDER_START,
     EVENT_RECORDER_STOP,
 )
-from viseron.helpers.entity.binary_sensor import BinarySensorEntity
+from tns.helpers.entity.binary_sensor import BinarySensorEntity
 
 from . import CameraEntity
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import (
+    from tns import Event, TNS
+    from tns.domains.camera import (
         AbstractCamera,
         EventCameraStatusData,
         EventCameraStillImageAvailable,
     )
-    from viseron.domains.camera.recorder import EventRecorderData, Recording
+    from tns.domains.camera.recorder import EventRecorderData, Recording
 
 
 class CameraBinarySensor(CameraEntity, BinarySensorEntity):
@@ -31,7 +31,7 @@ class CameraBinarySensor(CameraEntity, BinarySensorEntity):
 class ConnectionStatusBinarySensor(CameraBinarySensor):
     """Entity that keeps track of connection to camera."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera) -> None:
         super().__init__(vis, camera)
         self.device_class = "connectivity"
         self.entity_category = "diagnostic"
@@ -59,7 +59,7 @@ class ConnectionStatusBinarySensor(CameraBinarySensor):
 class RecorderBinarySensor(CameraBinarySensor):
     """Entity that keeps track of the recorder of a camera."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera) -> None:
         super().__init__(vis, camera)
         self.device_class = "running"
         self.object_id = f"{camera.identifier}_recorder"
@@ -110,7 +110,7 @@ class RecorderBinarySensor(CameraBinarySensor):
 class StillImageAvailableBinarySensor(CameraBinarySensor):
     """Entity that keeps track of the still image availability of a camera."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera) -> None:
         super().__init__(vis, camera)
         self.device_class = None
         self.object_id = f"{camera.identifier}_still_image_available"

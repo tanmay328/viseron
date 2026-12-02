@@ -15,22 +15,22 @@ from typing import TYPE_CHECKING, Literal, TypedDict
 
 from apscheduler.jobstores.base import JobLookupError
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     COMPONENT as STORAGE_COMPONENT,
     EVENT_CHECK_TIER,
     TIER_CATEGORY_RECORDER,
     TIER_SUBCATEGORY_SEGMENTS,
     CleanupJobNames,
 )
-from viseron.components.storage.models import FilesMeta
-from viseron.components.storage.queries import get_time_period_fragments
-from viseron.const import CAMERA_SEGMENT_DURATION, TEMP_DIR, VISERON_SIGNAL_SHUTDOWN
-from viseron.domains.camera.const import CONFIG_FFMPEG_LOGLEVEL, CONFIG_RECORDER
-from viseron.domains.camera.fragmenter_process import FragmenterWork
-from viseron.events import EventEmptyData
-from viseron.helpers.child_process_context import get_child_process_context
-from viseron.helpers.child_process_worker import ChildProcessWorker
-from viseron.helpers.logs import LogPipe
+from tns.components.storage.models import FilesMeta
+from tns.components.storage.queries import get_time_period_fragments
+from tns.const import CAMERA_SEGMENT_DURATION, TEMP_DIR, TNS_SIGNAL_SHUTDOWN
+from tns.domains.camera.const import CONFIG_FFMPEG_LOGLEVEL, CONFIG_RECORDER
+from tns.domains.camera.fragmenter_process import FragmenterWork
+from tns.events import EventEmptyData
+from tns.helpers.child_process_context import get_child_process_context
+from tns.helpers.child_process_worker import ChildProcessWorker
+from tns.helpers.logs import LogPipe
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -38,9 +38,9 @@ if TYPE_CHECKING:
     from apscheduler.schedulers.base import Job
     from sqlalchemy.orm import Session
 
-    from viseron import Viseron
-    from viseron.components.storage import Storage
-    from viseron.domains.camera import AbstractCamera
+    from tns import TNS
+    from tns.components.storage import Storage
+    from tns.domains.camera import AbstractCamera
 
 FRAGMENTER_DRAIN_TIMEOUT = CAMERA_SEGMENT_DURATION * 2
 
@@ -50,7 +50,7 @@ class FragmenterSubProcessWorker(ChildProcessWorker):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         storage: Storage,
         camera: AbstractCamera,
         temp_segments_folder: str,
@@ -120,7 +120,7 @@ class Fragmenter:
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
     ) -> None:
         self._logger = logging.getLogger(f"{self.__module__}.{camera.identifier}")
@@ -143,7 +143,7 @@ class Fragmenter:
         self._fragment_job_id = f"fragment_{self._camera.identifier}"
         self._event_listeners = []
         self._event_listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self._shutdown)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self._shutdown)
         )
 
     def start(self) -> None:

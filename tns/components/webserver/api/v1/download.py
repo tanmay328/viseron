@@ -10,7 +10,7 @@ import voluptuous as vol
 from tornado import iostream
 from tornado.web import StaticFileHandler
 
-from viseron.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.api.handlers import BaseAPIHandler
 
 LOGGER = logging.getLogger(__name__)
 

@@ -6,13 +6,13 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
-from viseron.domains import RequireDomain, setup_domain
-from viseron.domains.object_detector import (
+from tns.domains import RequireDomain, setup_domain
+from tns.domains.object_detector import (
     BASE_CONFIG_SCHEMA as OBJECT_DETECTOR_BASE_CONFIG_SCHEMA,
 )
-from viseron.domains.object_detector.const import CONFIG_CAMERAS
-from viseron.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
-from viseron.helpers.validators import Maybe
+from tns.domains.object_detector.const import CONFIG_CAMERAS
+from tns.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
+from tns.helpers.validators import Maybe
 
 from .const import (
     COMPONENT,
@@ -37,7 +37,7 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 OBJECT_DETECTOR_SCHEMA = OBJECT_DETECTOR_BASE_CONFIG_SCHEMA.extend(
     {
@@ -83,7 +83,7 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
+def setup_domains(vis: TNS, config: dict[str, Any]) -> None:
     """Set up YOLO domains."""
     config = config[COMPONENT]
 

@@ -9,8 +9,8 @@ if TYPE_CHECKING:
     from fast_alpr import ALPR
 
 
-class FastAlprViseronData(TypedDict, total=False):
-    """TypedDict for fastalpr Viseron data."""
+class FastAlprTNSData(TypedDict, total=False):
+    """TypedDict for fastalpr TNS data."""
 
     lock: threading.Lock
     instances: dict[tuple[str, float, str, str], ALPR]

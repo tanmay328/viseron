@@ -6,9 +6,9 @@ import logging
 import subprocess as sp
 from typing import TYPE_CHECKING
 
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.helpers import utcnow
-from viseron.watchdog import WatchDog
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.helpers import utcnow
+from tns.watchdog import WatchDog
 
 if TYPE_CHECKING:
     from apscheduler.schedulers.background import BackgroundScheduler
@@ -33,7 +33,7 @@ class RestartablePopen(_Base):
         name: str | None = None,
         grace_period: int = 20,
         register: bool = True,
-        stage: str | None = VISERON_SIGNAL_SHUTDOWN,
+        stage: str | None = TNS_SIGNAL_SHUTDOWN,
         start_new_session: bool = True,
         **kwargs,
     ) -> None:

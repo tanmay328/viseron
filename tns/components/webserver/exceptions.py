@@ -1,5 +1,5 @@
-"""Exceptions related to Viserons webserver and API."""
+"""Exceptions related to TNS's webserver and API."""
 
 
-class ViseronWebserverError(Exception):
-    """General Viseron exception occurred."""
+class TNSWebserverError(Exception):
+    """General TNS exception occurred."""

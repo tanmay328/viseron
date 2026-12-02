@@ -1,6 +1,6 @@
 """Segment fragmenter, executed in the child process of the fragmenter worker.
 
-Deliberately depends on nothing that reaches back into the running Viseron instance,
+Deliberately depends on nothing that reaches back into the running TNS instance,
 so that the child process can be created with the forkserver start method to reduce
 memory usage.
 """
@@ -19,10 +19,10 @@ from typing import TYPE_CHECKING
 import psutil
 from path import Path
 
-from viseron.domains.camera.const import MP4BOX_PATH
-from viseron.helpers import get_utc_offset
-from viseron.helpers.child_process_worker import ChildProcessWork
-from viseron.helpers.logs import LogPipe
+from tns.domains.camera.const import MP4BOX_PATH
+from tns.helpers import get_utc_offset
+from tns.helpers.child_process_worker import ChildProcessWork
+from tns.helpers.logs import LogPipe
 
 if TYPE_CHECKING:
     from multiprocessing.synchronize import Event
@@ -117,7 +117,7 @@ def fragmenter_logger_names(camera_identifier: str) -> tuple[str, str]:
     Named after the fragmenter module so that log levels configured for it also apply
     to the child process.
     """
-    logger_name = "viseron.domains.camera.fragmenter"
+    logger_name = "tns.domains.camera.fragmenter"
     return (
         f"{logger_name}.subprocess.{camera_identifier}",
         f"{logger_name}.{camera_identifier}.mp4box",

@@ -5,16 +5,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
-from viseron.events import EventData
-from viseron.helpers import (
+from tns.events import EventData
+from tns.helpers import (
     calculate_absolute_coords,
     calculate_relative_coords,
     convert_letterboxed_bbox,
 )
 
 if TYPE_CHECKING:
-    from viseron.domains.camera.shared_frames import SharedFrame
-    from viseron.helpers.filter import Filters
+    from tns.domains.camera.shared_frames import SharedFrame
+    from tns.helpers.filter import Filters
 
 
 class DetectedObject:

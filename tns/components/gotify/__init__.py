@@ -1,4 +1,4 @@
-"""Gotify notifications for Viseron."""
+"""Gotify notifications for TNS."""
 
 from __future__ import annotations
 
@@ -14,38 +14,38 @@ from typing import TYPE_CHECKING
 import cv2
 import requests
 
-from viseron.components.webserver.const import (
+from tns.components.webserver.const import (
     COMPONENT as WEBSERVER_COMPONENT,
     PUBLIC_IMAGE_TOKENS,
     PUBLIC_IMAGES_PATH,
 )
-from viseron.components.webserver.public_image_token import PublicImageToken
-from viseron.const import DEFAULT_PORT, VISERON_SIGNAL_SHUTDOWN
-from viseron.domains.camera.const import EVENT_RECORDER_START
-from viseron.helpers import escape_string, utcnow
-from viseron.helpers.logs import (
+from tns.components.webserver.public_image_token import PublicImageToken
+from tns.const import DEFAULT_PORT, TNS_SIGNAL_SHUTDOWN
+from tns.domains.camera.const import EVENT_RECORDER_START
+from tns.helpers import escape_string, utcnow
+from tns.helpers.logs import (
     SensitiveInformationFilterTracker,
 )
-from viseron.helpers.notifications import (
+from tns.helpers.notifications import (
     notifications_paused,
     register_notification_cameras,
     unregister_notification_cameras,
 )
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .config import GotifyConfig, GotifyRoot
 from .const import COMPONENT
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera.recorder import EventRecorderData
+    from tns import Event, TNS
+    from tns.domains.camera.recorder import EventRecorderData
 
 LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = GotifyRoot
 
 
-def setup(vis: Viseron, config: GotifyRoot) -> bool:
+def setup(vis: TNS, config: GotifyRoot) -> bool:
     """Set up the Gotify component."""
     vis.data[COMPONENT] = GotifyEventNotifier(vis, config.gotify)
     register_notification_cameras(vis, COMPONENT, config.gotify.cameras)
@@ -53,7 +53,7 @@ def setup(vis: Viseron, config: GotifyRoot) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the Gotify component."""
     notifier = vis.data.get(COMPONENT)
     if notifier:
@@ -65,7 +65,7 @@ def unload(vis: Viseron) -> None:
 class GotifyEventNotifier:
     """Gotify event notifier class that sends notifications to a Gotify server."""
 
-    def __init__(self, vis: Viseron, config: GotifyConfig) -> None:
+    def __init__(self, vis: TNS, config: GotifyConfig) -> None:
         self._vis = vis
         self._config = config
         self._sensitive_string_tracker = SensitiveInformationFilterTracker()
@@ -93,7 +93,7 @@ class GotifyEventNotifier:
         )
         self._thread.start()
         self._event_listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
     def _recording_start_event_handler(

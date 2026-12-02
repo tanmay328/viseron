@@ -11,27 +11,27 @@ from typing import TYPE_CHECKING, Any, ClassVar
 import voluptuous as vol
 from sqlalchemy import insert
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     COMPONENT as STORAGE_COMPONENT,
     LATEST_SNAPSHOT_FILENAME,
 )
-from viseron.components.storage.models import PostProcessorResults
-from viseron.const import INSERT, VISERON_SIGNAL_SHUTDOWN
-from viseron.domains import AbstractDomain
-from viseron.domains.camera.const import (
+from tns.components.storage.models import PostProcessorResults
+from tns.const import INSERT, TNS_SIGNAL_SHUTDOWN
+from tns.domains import AbstractDomain
+from tns.domains.camera.const import (
     DOMAIN as CAMERA_DOMAIN,
     EVENT_CAMERA_EVENT_DB_OPERATION,
 )
-from viseron.domains.camera.entity.image import LatestSnapshotImage
-from viseron.domains.camera.events import EventCameraEventData
-from viseron.domains.object_detector.const import (
+from tns.domains.camera.entity.image import LatestSnapshotImage
+from tns.domains.camera.events import EventCameraEventData
+from tns.domains.object_detector.const import (
     EVENT_OBJECTS_IN_FOV,
     EVENT_OBJECTS_IN_ZONE,
 )
-from viseron.helpers import apply_mask, generate_mask, generate_mask_image
-from viseron.helpers.schemas import COORDINATES_SCHEMA
-from viseron.helpers.validators import CameraIdentifier, CoerceNoneToDict
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.helpers import apply_mask, generate_mask, generate_mask_image
+from tns.helpers.schemas import COORDINATES_SCHEMA
+from tns.helpers.validators import CameraIdentifier, CoerceNoneToDict
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .const import (
     CONFIG_CAMERAS,
@@ -51,14 +51,14 @@ if TYPE_CHECKING:
 
     import numpy as np
 
-    from viseron import Event, Viseron
-    from viseron.domains.camera.shared_frames import SharedFrame
-    from viseron.domains.object_detector.detected_object import (
+    from tns import Event, TNS
+    from tns.domains.camera.shared_frames import SharedFrame
+    from tns.domains.object_detector.detected_object import (
         DetectedObject,
         EventDetectedObjectsData,
     )
-    from viseron.domains.object_detector.zone import Zone
-    from viseron.viseron_types import SnapshotDomain, SupportedDomains
+    from tns.domains.object_detector.zone import Zone
+    from tns.tns_types import SnapshotDomain, SupportedDomains
 
 
 LABEL_SCHEMA = vol.Schema([str])
@@ -106,7 +106,7 @@ class AbstractPostProcessor(AbstractDomain):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict[str, Any],
         camera_identifier: str,
@@ -168,7 +168,7 @@ class AbstractPostProcessor(AbstractDomain):
             )
         )
         self._event_listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
     @property

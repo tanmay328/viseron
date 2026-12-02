@@ -14,10 +14,10 @@ import voluptuous as vol
 from pydantic import BaseModel
 
 # Hardcode the config dir to /config, as it is overridden in the Devcontainer
-os.environ["VISERON_CONFIG_DIR"] = "/config"
+os.environ["TNS_CONFIG_DIR"] = "/config"
 
-from viseron.config import UNSUPPORTED
-from viseron.helpers.validators import (
+from tns.config import UNSUPPORTED
+from tns.helpers.validators import (
     UNDEFINED,
     CameraIdentifier,
     CoerceNoneToDict,
@@ -31,7 +31,7 @@ from viseron.helpers.validators import (
     Url,
     jinja2_template,
 )
-from viseron.viseron_types import SupportedDomains
+from tns.tns_types import SupportedDomains
 
 from .const import (
     DOCS_CONTENTS,
@@ -288,7 +288,7 @@ def convert_schema(schema, custom_convert=None):
 def import_domain(component, domain):
     """Return if domain is supported by component."""
     try:
-        return importlib.import_module(f"viseron.components.{component}.{domain}")
+        return importlib.import_module(f"tns.components.{component}.{domain}")
     except ModuleNotFoundError:
         pass
     return False
@@ -330,7 +330,7 @@ def import_component(component):
     print(f"importing {component}")
     docs_path = os.path.join(DOCS_PATH.format(component=component))
     try:
-        component_module = importlib.import_module(f"viseron.components.{component}")
+        component_module = importlib.import_module(f"tns.components.{component}")
     except ModuleNotFoundError as error:
         raise ModuleNotFoundError(f"Component {component} does not exist") from error
 
@@ -377,7 +377,7 @@ def import_component(component):
     if hasattr(component_module, "CONFIG_SCHEMA"):
         try:
             config_module = importlib.import_module(
-                f"viseron.components.{component}.config"
+                f"tns.components.{component}.config"
             )
         except ModuleNotFoundError:
             config_module = None
@@ -413,7 +413,7 @@ def import_component(component):
 def generate_docs(args):
     """Generate docs for all or one component."""
     if args.all:
-        for component in os.listdir("viseron/components/"):
+        for component in os.listdir("tns/components/"):
             if component[0:2] == "__":
                 continue
             if component in EXCLUDED_COMPONENTS:
@@ -427,14 +427,14 @@ def generate_docs(args):
 def main():
     """Generate docs skeleton."""
     if (
-        os.path.isdir("viseron")
-        and os.path.isdir("viseron/components")
+        os.path.isdir("tns")
+        and os.path.isdir("tns/components")
         and os.path.isdir("docs")
         and os.path.isdir("scripts")
     ):
         pass
     else:
-        print("Run this from Viseron root dir")
+        print("Run this from TNS root dir")
         return 1
 
     parser = argparse.ArgumentParser()

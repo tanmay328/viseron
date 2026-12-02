@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Final
 
-from viseron.components.mqtt.entity.binary_sensor import BinarySensorMQTTEntity
-from viseron.const import STATE_OFF, STATE_ON
+from tns.components.mqtt.entity.binary_sensor import BinarySensorMQTTEntity
+from tns.const import STATE_OFF, STATE_ON
 
 from .entity import HassMQTTEntity
 

@@ -238,7 +238,7 @@ class Recordings(Base):
         Local import to avoid circular imports.
         """
         # pylint: disable-next=import-outside-toplevel
-        from viseron.components.storage.queries import (  # noqa: PLC0415
+        from tns.components.storage.queries import (  # noqa: PLC0415
             get_recording_fragments,
         )
 

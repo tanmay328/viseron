@@ -37,7 +37,7 @@ DEFAULT_STATUS = False
 DEFAULT_USE_SUBJECTS = False
 
 DESC_TRAIN = (
-    "Train CompreFace to recognize faces on Viseron start. "
+    "Train CompreFace to recognize faces on TNS start. "
     "Disable this when you have a good model trained."
 )
 DESC_DET_PROB_THRESHOLD = (

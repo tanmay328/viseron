@@ -6,8 +6,8 @@ from typing import Annotated
 
 from pydantic import Field
 
-from viseron.helpers.config_model import ComponentRoot, ConfigModel
-from viseron.helpers.config_types import NoneToDict
+from tns.helpers.config_model import ComponentRoot, ConfigModel
+from tns.helpers.config_types import NoneToDict
 
 from .const import (
     DEFAULT_DEBUG,

@@ -14,18 +14,18 @@ import numpy as np
 import voluptuous as vol
 from sqlalchemy import insert, update
 
-from viseron.components.nvr.const import EVENT_SCAN_FRAMES, MOTION_DETECTOR
-from viseron.components.storage.const import COMPONENT as STORAGE_COMPONENT
-from viseron.components.storage.models import Motion, MotionContours
-from viseron.const import INSERT, UPDATE, VISERON_SIGNAL_SHUTDOWN
-from viseron.domains import AbstractDomain
-from viseron.domains.camera.const import (
+from tns.components.nvr.const import EVENT_SCAN_FRAMES, MOTION_DETECTOR
+from tns.components.storage.const import COMPONENT as STORAGE_COMPONENT
+from tns.components.storage.models import Motion, MotionContours
+from tns.const import INSERT, UPDATE, TNS_SIGNAL_SHUTDOWN
+from tns.domains import AbstractDomain
+from tns.domains.camera.const import (
     DOMAIN as CAMERA_DOMAIN,
     EVENT_CAMERA_EVENT_DB_OPERATION,
 )
-from viseron.domains.camera.events import EventCameraEventData
-from viseron.domains.motion_detector.binary_sensor import MotionDetectionBinarySensor
-from viseron.domains.motion_detector.const import (
+from tns.domains.camera.events import EventCameraEventData
+from tns.domains.motion_detector.binary_sensor import MotionDetectionBinarySensor
+from tns.domains.motion_detector.const import (
     CONFIG_AREA,
     CONFIG_CAMERAS,
     CONFIG_COORDINATES,
@@ -66,22 +66,22 @@ from viseron.domains.motion_detector.const import (
     EVENT_MOTION_DETECTOR_SCAN,
     WARNING_TRIGGER_RECORDER,
 )
-from viseron.events import EventData
-from viseron.helpers import apply_mask, generate_mask, generate_mask_image, utcnow
-from viseron.helpers.schemas import (
+from tns.events import EventData
+from tns.helpers import apply_mask, generate_mask, generate_mask_image, utcnow
+from tns.helpers.schemas import (
     COORDINATES_SCHEMA,
     FLOAT_MIN_ZERO_MAX_ONE,
     FLOAT_POSITIVE,
 )
-from viseron.helpers.validators import CameraIdentifier, Deprecated
-from viseron.viseron_types import SnapshotDomain
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.helpers.validators import CameraIdentifier, Deprecated
+from tns.tns_types import SnapshotDomain
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.components.nvr.nvr import EventFrameToScan, EventScanFrames
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.camera.shared_frames import SharedFrame
+    from tns import Event, TNS
+    from tns.components.nvr.nvr import EventFrameToScan, EventScanFrames
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.camera.shared_frames import SharedFrame
 
     from .contours import Contours
 
@@ -161,7 +161,7 @@ class AbstractMotionDetector(AbstractDomain):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict[Any, Any],
         camera_identifier: str,
@@ -355,7 +355,7 @@ class AbstractMotionDetectorScanner(AbstractMotionDetector):
     """Abstract motion detector that works by scanning frames."""
 
     def __init__(
-        self, vis: Viseron, component, config, camera_identifier, color_format="gray"
+        self, vis: TNS, component, config, camera_identifier, color_format="gray"
     ) -> None:
         super().__init__(vis, component, config, camera_identifier)
 
@@ -401,7 +401,7 @@ class AbstractMotionDetectorScanner(AbstractMotionDetector):
             )
         )
         self._listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
     @abstractmethod
@@ -519,14 +519,14 @@ CAMERA_SCHEMA_EXTERNAL = CAMERA_SCHEMA.extend(
 class AbstractMotionDetectorExternal(AbstractMotionDetector):
     """Abstract motion detector driven by an external source.
 
-    Subclasses receive motion state from outside Viseron (e.g. MQTT, HTTP)
+    Subclasses receive motion state from outside TNS (e.g. MQTT, HTTP)
     and push state changes through :py:meth:`set_motion_detected` rather than
     scanning frames themselves.
     """
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict[Any, Any],
         camera_identifier: str,
@@ -539,7 +539,7 @@ class AbstractMotionDetectorExternal(AbstractMotionDetector):
         self._timer_lock = threading.Lock()
         self._listeners: list[Callable] = []
         self._listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
     def set_motion_detected(

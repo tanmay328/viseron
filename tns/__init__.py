@@ -1,4 +1,4 @@
-"""Viseron init file."""
+"""TNS init file."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from apscheduler.schedulers.base import Job, SchedulerNotRunningError
 from jinja2 import BaseLoader, StrictUndefined
 from jinja2.sandbox import SandboxedEnvironment
 
-from viseron.components import (
+from tns.components import (
     Component,
     CriticalComponentsConfigStore,
     activate_safe_mode,
@@ -29,43 +29,43 @@ from viseron.components import (
     setup_component,
     setup_components,
 )
-from viseron.components.data_stream import (
+from tns.components.data_stream import (
     COMPONENT as DATA_STREAM_COMPONENT,
     DataStream,
 )
-from viseron.components.nvr.const import (
+from tns.components.nvr.const import (
     COMPONENT as NVR_COMPONENT,
     DOMAIN as NVR_DOMAIN,
 )
-from viseron.components.storage.const import COMPONENT as STORAGE_COMPONENT
-from viseron.config import load_config
-from viseron.const import (
+from tns.components.storage.const import COMPONENT as STORAGE_COMPONENT
+from tns.config import load_config
+from tns.const import (
     ENV_LOG_FD,
     ENV_PROFILE_MEMORY,
     FAILED,
     LOADED,
     LOADING,
-    VISERON_SIGNAL_LAST_WRITE,
-    VISERON_SIGNAL_SHUTDOWN,
-    VISERON_SIGNAL_STOPPING,
+    TNS_SIGNAL_LAST_WRITE,
+    TNS_SIGNAL_SHUTDOWN,
+    TNS_SIGNAL_STOPPING,
 )
-from viseron.domain_registry import DomainRegistry
-from viseron.domains import setup_domains
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.event_writer import EventWriter
-from viseron.events import Event, EventData
-from viseron.exceptions import DataStreamNotLoaded
-from viseron.helpers import (
+from tns.domain_registry import DomainRegistry
+from tns.domains import setup_domains
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.event_writer import EventWriter
+from tns.events import Event, EventData
+from tns.exceptions import DataStreamNotLoaded
+from tns.helpers import (
     check_fd_usage,
     memory_usage_profiler,
     utcnow,
 )
-from viseron.helpers.json import JSONEncoder
-from viseron.states import States, validate_entity_ownership
-from viseron.viseron_types import Domain, SupportedDomains, ViseronData
-from viseron.watchdog.process_watchdog import ProcessWatchDog
-from viseron.watchdog.subprocess_watchdog import SubprocessWatchDog
-from viseron.watchdog.thread_watchdog import ThreadWatchDog
+from tns.helpers.json import JSONEncoder
+from tns.states import States, validate_entity_ownership
+from tns.tns_types import Domain, SupportedDomains, TNSData
+from tns.watchdog.process_watchdog import ProcessWatchDog
+from tns.watchdog.subprocess_watchdog import SubprocessWatchDog
+from tns.watchdog.thread_watchdog import ThreadWatchDog
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -74,40 +74,40 @@ if TYPE_CHECKING:
     from tornado.ioloop import IOLoop
     from tornado.queues import Queue as TornadoQueue
 
-    from viseron.components.nvr.nvr import NVR
-    from viseron.components.storage import Storage
-    from viseron.domains.camera import AbstractCamera
-    from viseron.domains.face_recognition import AbstractFaceRecognition
-    from viseron.domains.image_classification import AbstractImageClassification
-    from viseron.domains.license_plate_recognition import (
+    from tns.components.nvr.nvr import NVR
+    from tns.components.storage import Storage
+    from tns.domains.camera import AbstractCamera
+    from tns.domains.face_recognition import AbstractFaceRecognition
+    from tns.domains.image_classification import AbstractImageClassification
+    from tns.domains.license_plate_recognition import (
         AbstractLicensePlateRecognition,
     )
-    from viseron.domains.motion_detector import AbstractMotionDetector
-    from viseron.domains.nvr import AbstractNVR
-    from viseron.domains.object_detector import AbstractObjectDetector
-    from viseron.helpers.entity import Entity
+    from tns.domains.motion_detector import AbstractMotionDetector
+    from tns.domains.nvr import AbstractNVR
+    from tns.domains.object_detector import AbstractObjectDetector
+    from tns.helpers.entity import Entity
 
-VISERON_SIGNALS = {
-    VISERON_SIGNAL_SHUTDOWN: "viseron/signal/shutdown",
-    VISERON_SIGNAL_LAST_WRITE: "viseron/signal/last_write",
-    VISERON_SIGNAL_STOPPING: "viseron/signal/stopping",
+TNS_SIGNALS = {
+    TNS_SIGNAL_SHUTDOWN: "tns/signal/shutdown",
+    TNS_SIGNAL_LAST_WRITE: "tns/signal/last_write",
+    TNS_SIGNAL_STOPPING: "tns/signal/stopping",
 }
 
 SIGNAL_SCHEMA = vol.Schema(
     vol.In(
-        VISERON_SIGNALS.keys(),
+        TNS_SIGNALS.keys(),
     )
 )
 
 LOGGER = logging.getLogger(f"{__name__}.core")
 
 
-def setup_viseron(vis: Viseron) -> None:
-    """Set up and run Viseron."""
+def setup_tns(vis: TNS) -> None:
+    """Set up and run TNS."""
     start = timer()
-    viseron_version = os.getenv("VISERON_VERSION")
+    tns_version = os.getenv("TNS_VERSION")
     LOGGER.info("-------------------------------------------")
-    LOGGER.info(f"Initializing Viseron {viseron_version or ''}")
+    LOGGER.info(f"Initializing TNS {tns_version or ''}")
 
     try:
         config = load_config()
@@ -152,16 +152,16 @@ def setup_viseron(vis: Viseron) -> None:
     vis.setup()
 
     if vis.safe_mode:
-        LOGGER.warning("Viseron is running in safe mode")
+        LOGGER.warning("TNS is running in safe mode")
     else:
         vis.critical_components_config_store.save(config)
 
     vis.initialized_event.set()
-    LOGGER.info("Viseron initialized in %.1f seconds", timer() - start)
+    LOGGER.info("TNS initialized in %.1f seconds", timer() - start)
 
 
-class Viseron:
-    """Viseron."""
+class TNS:
+    """TNS."""
 
     def __init__(self, *, start_background_scheduler: bool = True) -> None:
         self.logger = LOGGER
@@ -169,7 +169,7 @@ class Viseron:
 
         self.setup_threads: list[threading.Thread] = []
 
-        self.data: ViseronData = {}
+        self.data: TNSData = {}
         self.data[LOADING] = {}
         self.data[LOADED] = {}
         self.data[FAILED] = {}
@@ -217,13 +217,13 @@ class Viseron:
 
     @property
     def version(self) -> str:
-        """Return the version of Viseron."""
-        return os.getenv("VISERON_VERSION", "unknown")
+        """Return the version of TNS."""
+        return os.getenv("TNS_VERSION", "unknown")
 
     @property
     def git_commit(self) -> str:
-        """Return the git commit of Viseron."""
-        git_commit = os.getenv("VISERON_GIT_COMMIT")
+        """Return the git commit of TNS."""
+        git_commit = os.getenv("TNS_GIT_COMMIT")
         if git_commit:
             return git_commit[:7]
         return "unknown"
@@ -239,31 +239,29 @@ class Viseron:
         return self._domain_registry
 
     def register_signal_handler(
-        self, viseron_signal: str, callback: Callable
+        self, tns_signal: str, callback: Callable
     ) -> Callable[[], None]:
-        """Register a callback which gets called on signals emitted by Viseron.
+        """Register a callback which gets called on signals emitted by TNS.
 
         Signals currently available:
             - shutdown = Emitted when shutdown has been requested
         """
         if DATA_STREAM_COMPONENT not in self.data:
             LOGGER.error(
-                f"Failed to register signal handler for {viseron_signal}: "
+                f"Failed to register signal handler for {tns_signal}: "
                 f"{DATA_STREAM_COMPONENT} is not loaded"
             )
             raise DataStreamNotLoaded
 
         try:
-            SIGNAL_SCHEMA(viseron_signal)
+            SIGNAL_SCHEMA(tns_signal)
         except vol.Invalid as err:
-            LOGGER.error(
-                f"Failed to register signal handler for {viseron_signal}: {err}"
-            )
-            raise ValueError(f"Invalid signal {viseron_signal}") from err
+            LOGGER.error(f"Failed to register signal handler for {tns_signal}: {err}")
+            raise ValueError(f"Invalid signal {tns_signal}") from err
 
         data_stream: DataStream = self.data[DATA_STREAM_COMPONENT]
-        topic = VISERON_SIGNALS[viseron_signal]
-        uuid = data_stream.subscribe_data(topic, callback, stage=viseron_signal)
+        topic = TNS_SIGNALS[tns_signal]
+        uuid = data_stream.subscribe_data(topic, callback, stage=tns_signal)
 
         def unsubscribe() -> None:
             data_stream.unsubscribe_data(topic, uuid)
@@ -299,7 +297,7 @@ class Viseron:
             return
 
         self._event_writer = EventWriter(self.storage)
-        self.register_signal_handler(VISERON_SIGNAL_LAST_WRITE, self._event_writer.stop)
+        self.register_signal_handler(TNS_SIGNAL_LAST_WRITE, self._event_writer.stop)
 
     def _insert_event(self, event: Event[EventData]) -> None:
         """Queue an event for persistence.
@@ -496,15 +494,15 @@ class Viseron:
         return self._domain_registry.get_all_instances(domain)
 
     def shutdown(self) -> None:
-        """Shut down Viseron."""
+        """Shut down TNS."""
         start = timer()
         LOGGER.info("Initiating shutdown")
         self.shutdown_event.set()
         self.domain_registry.cancel_all_retries()
         if not self.initialized_event.is_set():
-            LOGGER.debug("Waiting for Viseron to be initialized before shutdown")
+            LOGGER.debug("Waiting for TNS to be initialized before shutdown")
             self.initialized_event.wait()
-            LOGGER.debug("Viseron initialized, continuing shutdown")
+            LOGGER.debug("TNS initialized, continuing shutdown")
 
         data_stream = self.data[DATA_STREAM_COMPONENT]
 
@@ -523,15 +521,9 @@ class Viseron:
         except SchedulerNotRunningError as err:
             LOGGER.warning(f"Failed to shutdown scheduler: {err}")
 
-        wait_for_threads_and_processes_to_exit(
-            self, data_stream, VISERON_SIGNAL_SHUTDOWN
-        )
-        wait_for_threads_and_processes_to_exit(
-            self, data_stream, VISERON_SIGNAL_LAST_WRITE
-        )
-        wait_for_threads_and_processes_to_exit(
-            self, data_stream, VISERON_SIGNAL_STOPPING
-        )
+        wait_for_threads_and_processes_to_exit(self, data_stream, TNS_SIGNAL_SHUTDOWN)
+        wait_for_threads_and_processes_to_exit(self, data_stream, TNS_SIGNAL_LAST_WRITE)
+        wait_for_threads_and_processes_to_exit(self, data_stream, TNS_SIGNAL_STOPPING)
 
         if data_stream:
             data_stream.remove_all_subscriptions()
@@ -597,7 +589,7 @@ class Viseron:
         )
 
     def setup(self) -> None:
-        """Set up Viseron."""
+        """Set up TNS."""
         if os.getenv(ENV_PROFILE_MEMORY) == "true":
             tracemalloc.start()
             self.background_scheduler.add_job(
@@ -611,14 +603,14 @@ class Viseron:
 
 
 def wait_for_threads_and_processes_to_exit(
-    vis: Viseron,
+    vis: TNS,
     data_stream: DataStream,
     stage: Literal["shutdown", "last_write", "stopping"],
 ) -> None:
     """Wait for all threads and processes to exit."""
     LOGGER.debug(f"Sending signal for stage {stage}")
     vis.shutdown_stage = stage
-    data_stream.publish_data(VISERON_SIGNALS[stage])
+    data_stream.publish_data(TNS_SIGNALS[stage])
     time.sleep(0.1)  # Wait for signal to be processed
     LOGGER.debug(f"Waiting for threads and processes to exit in stage {stage}")
 

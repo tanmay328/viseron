@@ -23,5 +23,5 @@ SUPPORTED_MODELS: Final = [
     "cnn",
 ]
 
-# Viseron data keys
+# TNS data keys
 CLASSIFIER: Final = "classifier"

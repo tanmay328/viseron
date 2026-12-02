@@ -6,13 +6,13 @@ from typing import Final
 import cv2
 
 DEFAULT_PORT = 9999
-CONFIG_DIR = os.getenv("VISERON_CONFIG_DIR", "/config")
+CONFIG_DIR = os.getenv("TNS_CONFIG_DIR", "/config")
 CONFIG_PATH = f"{CONFIG_DIR}/config.yaml"
 SECRETS_PATH = f"{CONFIG_DIR}/secrets.yaml"
-STORAGE_PATH = f"{CONFIG_DIR}/.viseron"
-VISERON_LOG_PATH = f"{CONFIG_DIR}/viseron.log"
-TEMP_DIR = "/tmp/viseron"
-DEFAULT_CONFIG = """# Thanks for trying out Viseron!
+STORAGE_PATH = f"{CONFIG_DIR}/.tns"
+TNS_LOG_PATH = f"{CONFIG_DIR}/tns.log"
+TEMP_DIR = "/tmp/tns"
+DEFAULT_CONFIG = """# Thanks for trying out TNS!
 # This is a small walkthrough of the configuration to get you started.
 # There are far more components and options available than what is listed here.
 # See the documentation for the full list of configuration options.
@@ -79,7 +79,7 @@ go2rtc:
     camera_2: # This must match the camera_2 identifier used in the ffmpeg configuration
       - <full stream URL for camera_2, e.g. rtsp://user:pass@192.168.XX.X:554/Streaming/Channels/101/>
 
-# Now you can restart or reload Viseron and you should be good to go!
+# Now you can restart or reload TNS and you should be good to go!
 
 """
 
@@ -105,19 +105,19 @@ HLS_SKIP_BOUNDARY_TARGET_DURATIONS = 6
 
 
 # Environment variables
-ENV_CUDA_SUPPORTED = "VISERON_CUDA_SUPPORTED"
-ENV_VAAPI_SUPPORTED = "VISERON_VAAPI_SUPPORTED"
-ENV_OPENCL_SUPPORTED = "VISERON_OPENCL_SUPPORTED"
-ENV_RASPBERRYPI3 = "VISERON_RASPBERRYPI3"
-ENV_RASPBERRYPI4 = "VISERON_RASPBERRYPI4"
-ENV_RASPBERRYPI5 = "VISERON_RASPBERRYPI5"
-ENV_JETSON_NANO = "VISERON_JETSON_NANO"
-ENV_FFMPEG_BACKEND = "VISERON_FFMPEG_BACKEND"
-ENV_PROFILE_MEMORY = "VISERON_PROFILE_MEMORY"
-ENV_LOG_FD = "VISERON_LOG_FD"
-ENV_LOG_MAX_BYTES = "VISERON_LOG_MAX_BYTES"
-ENV_LOG_BACKUP_COUNT = "VISERON_LOG_BACKUP_COUNT"
-ENV_DEV_WARNINGS = "VISERON_DEV_WARNINGS"
+ENV_CUDA_SUPPORTED = "TNS_CUDA_SUPPORTED"
+ENV_VAAPI_SUPPORTED = "TNS_VAAPI_SUPPORTED"
+ENV_OPENCL_SUPPORTED = "TNS_OPENCL_SUPPORTED"
+ENV_RASPBERRYPI3 = "TNS_RASPBERRYPI3"
+ENV_RASPBERRYPI4 = "TNS_RASPBERRYPI4"
+ENV_RASPBERRYPI5 = "TNS_RASPBERRYPI5"
+ENV_JETSON_NANO = "TNS_JETSON_NANO"
+ENV_FFMPEG_BACKEND = "TNS_FFMPEG_BACKEND"
+ENV_PROFILE_MEMORY = "TNS_PROFILE_MEMORY"
+ENV_LOG_FD = "TNS_LOG_FD"
+ENV_LOG_MAX_BYTES = "TNS_LOG_MAX_BYTES"
+ENV_LOG_BACKUP_COUNT = "TNS_LOG_BACKUP_COUNT"
+ENV_DEV_WARNINGS = "TNS_DEV_WARNINGS"
 
 
 ULIMIT_WARNING_THRESHOLD = 85
@@ -131,15 +131,15 @@ MIN_LABEL_Y_POSITION = 10
 
 TOPIC_STATIC_MJPEG_STREAMS = "static_mjepg_streams"
 
-# Viseron.data constants
+# TNS.data constants
 LOADING: Final = "loading"
 LOADED: Final = "loaded"
 FAILED: Final = "failed"
 
 # Signal constants
-VISERON_SIGNAL_SHUTDOWN: Final = "shutdown"
-VISERON_SIGNAL_LAST_WRITE: Final = "last_write"
-VISERON_SIGNAL_STOPPING: Final = "stopping"
+TNS_SIGNAL_SHUTDOWN: Final = "shutdown"
+TNS_SIGNAL_LAST_WRITE: Final = "last_write"
+TNS_SIGNAL_STOPPING: Final = "stopping"
 
 # State constants
 STATE_ON = "on"
@@ -166,8 +166,8 @@ LOGGING_COMPONENTS = {"logger"}
 CORE_COMPONENTS = {"data_stream"}
 # Default components are always loaded even if they are not present in config
 DEFAULT_COMPONENTS = {"webserver", "storage"}
-# Critical components are required for Viseron to function properly
-# If one of these components fail to load, Viseron will activate safe mode
+# Critical components are required for TNS to function properly
+# If one of these components fail to load, TNS will activate safe mode
 CRITICAL_COMPONENTS = LOGGING_COMPONENTS | CORE_COMPONENTS | DEFAULT_COMPONENTS
 
 

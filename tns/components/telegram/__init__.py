@@ -21,40 +21,40 @@ from telegram.ext import (
 )
 from telegram.request import HTTPXRequest
 
-from viseron.components.onvif.const import COMPONENT as ONVIF_COMPONENT
-from viseron.components.storage.models import TriggerTypes
-from viseron.components.telegram.ptz_control import TelegramPTZ
-from viseron.components.telegram.utils import limit_user_access
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.domains.camera.const import (
+from tns.components.onvif.const import COMPONENT as ONVIF_COMPONENT
+from tns.components.storage.models import TriggerTypes
+from tns.components.telegram.ptz_control import TelegramPTZ
+from tns.components.telegram.utils import limit_user_access
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.domains.camera.const import (
     DOMAIN as CAMERA_DOMAIN,
     EVENT_RECORDER_COMPLETE,
 )
-from viseron.domains.camera.recorder import EventRecorderData, ManualRecording
-from viseron.exceptions import ComponentNotReady, DomainNotRegisteredError
-from viseron.helpers import escape_string
-from viseron.helpers.logs import SensitiveInformationFilterTracker
-from viseron.helpers.notifications import (
+from tns.domains.camera.recorder import EventRecorderData, ManualRecording
+from tns.exceptions import ComponentNotReady, DomainNotRegisteredError
+from tns.helpers import escape_string
+from tns.helpers.logs import SensitiveInformationFilterTracker
+from tns.helpers.notifications import (
     notifications_paused,
     register_notification_cameras,
     unregister_notification_cameras,
 )
-from viseron.viseron_types import Domain
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.tns_types import Domain
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .config import TelegramCameraConfig, TelegramConfig, TelegramRoot
 from .const import COMPONENT, DATA_NOTIFIER, DATA_PTZ, DEFAULT_DETECTION_LABELS
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
 
 LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = TelegramRoot
 
 
-def setup(vis: Viseron, config: TelegramRoot) -> bool:
+def setup(vis: TNS, config: TelegramRoot) -> bool:
     """Set up the telegram component."""
     component_config = config.telegram
     vis.data[COMPONENT] = {}
@@ -86,7 +86,7 @@ def setup(vis: Viseron, config: TelegramRoot) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the telegram component."""
     component_data = vis.data.get(COMPONENT, {})
     notifier = component_data.get(DATA_NOTIFIER)
@@ -130,7 +130,7 @@ class TelegramEventNotifier:
     This class sends notifications to a Telegram chat when an event occurs.
     """
 
-    def __init__(self, vis: Viseron, config: TelegramConfig) -> None:
+    def __init__(self, vis: TNS, config: TelegramConfig) -> None:
         request = HTTPXRequest(
             connect_timeout=60,
             read_timeout=60,
@@ -159,7 +159,7 @@ class TelegramEventNotifier:
                 )
             )
         self._event_listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
         self._thread = RestartableThread(
             name="TelegramEventNotifier", daemon=True, target=self.run_async
@@ -584,7 +584,7 @@ class TelegramEventNotifier:
                 )
                 commands.append(f"{command_list} — {first_line_doc}")
 
-        help_message = "Viseron Telegram commands:\n\n"
+        help_message = "TNS Telegram commands:\n\n"
         help_message += "\n".join(commands)
         help_message += (
             "\n\nUse /help <command> to get more information about a command."

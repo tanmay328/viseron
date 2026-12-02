@@ -8,11 +8,11 @@ from typing import Any
 import cv2
 import numpy as np
 
-from viseron import Viseron
-from viseron.domains.object_detector import AbstractObjectDetector
-from viseron.domains.object_detector.const import DOMAIN
-from viseron.domains.object_detector.detected_object import DetectedObject
-from viseron.exceptions import DomainNotReady
+from tns import TNS
+from tns.domains.object_detector import AbstractObjectDetector
+from tns.domains.object_detector.const import DOMAIN
+from tns.domains.object_detector.detected_object import DetectedObject
+from tns.exceptions import DomainNotReady
 
 from . import EdgeTPUDetection, MakeInterpreterError
 from .const import COMPONENT, CONFIG_OBJECT_DETECTOR
@@ -22,7 +22,7 @@ LOGGER = logging.getLogger(__name__)
 MAKE_INTERPRETER_LOCK = threading.Lock()
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the edgetpu object_detector domain."""
     with MAKE_INTERPRETER_LOCK:
         if not vis.data[COMPONENT].get(CONFIG_OBJECT_DETECTOR, None):
@@ -42,7 +42,7 @@ def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the edgetpu object_detector domain."""
     if object_detector := vis.data.get(COMPONENT, {}).get(CONFIG_OBJECT_DETECTOR, None):
         object_detector.stop()
@@ -53,7 +53,7 @@ class ObjectDetector(AbstractObjectDetector):
     """Performs object detection."""
 
     def __init__(
-        self, vis: Viseron, config: dict[str, Any], camera_identifier: str
+        self, vis: TNS, config: dict[str, Any], camera_identifier: str
     ) -> None:
         self._vis = vis
         self._config = config

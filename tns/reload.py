@@ -1,4 +1,4 @@
-"""Configuration reload functionality for Viseron."""
+"""Configuration reload functionality for TNS."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from viseron.components import (
+from tns.components import (
     Component,
     ComponentError,
     ComponentErrorSource,
@@ -15,7 +15,7 @@ from viseron.components import (
     setup_components,
     unload_component,
 )
-from viseron.config import (
+from tns.config import (
     ComponentChange,
     ConfigDiff,
     DomainChange,
@@ -25,18 +25,18 @@ from viseron.config import (
     diff_identifier_config,
     load_config,
 )
-from viseron.const import DEFAULT_COMPONENTS, FAILED, LOADED, LOADING
-from viseron.domain_registry import DomainState
-from viseron.domains import (
+from tns.const import DEFAULT_COMPONENTS, FAILED, LOADED, LOADING
+from tns.domain_registry import DomainState
+from tns.domains import (
     setup_domains,
     unload_domain,
     unload_domain_chain,
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domain_registry import DomainEntry
-    from viseron.viseron_types import SupportedDomains
+    from tns import TNS
+    from tns.domain_registry import DomainEntry
+    from tns.tns_types import SupportedDomains
 
 LOGGER = logging.getLogger(__name__)
 
@@ -169,7 +169,7 @@ def _get_changes(diff: ConfigDiff) -> ReloadChanges:
 
 
 def _load_and_diff_config(
-    vis: Viseron,
+    vis: TNS,
 ) -> tuple[dict, ConfigDiff, ReloadChanges]:
     """Load new config and compute diff against current config.
 
@@ -207,7 +207,7 @@ def _check_default_component_changes(diff: ConfigDiff) -> set[str]:
     return set(component_changes) & set(DEFAULT_COMPONENTS)
 
 
-def _handle_removed_components(vis: Viseron, diff: ConfigDiff, plan: SetupPlan) -> None:
+def _handle_removed_components(vis: TNS, diff: ConfigDiff, plan: SetupPlan) -> None:
     """Unload removed components and track affected components for reloading domains."""
     for component_name in diff.get_removed_components():
         affected_components = unload_component(vis, component_name)
@@ -228,7 +228,7 @@ def _handle_added_components(diff: ConfigDiff, plan: SetupPlan) -> None:
 
 
 def _handle_modified_components(
-    vis: Viseron, changes: ReloadChanges, plan: SetupPlan
+    vis: TNS, changes: ReloadChanges, plan: SetupPlan
 ) -> None:
     """Unload modified components and mark them for re-setup.
 
@@ -241,9 +241,7 @@ def _handle_modified_components(
             plan.domain_components.update(affected_components)
 
 
-def _handle_modified_domains(
-    vis: Viseron, changes: ReloadChanges, plan: SetupPlan
-) -> None:
+def _handle_modified_domains(vis: TNS, changes: ReloadChanges, plan: SetupPlan) -> None:
     """Unload all identifiers for modified domains."""
     for domain_change in changes.domains_to_reload:
         plan.domain_components.add(domain_change.component_name)
@@ -255,7 +253,7 @@ def _handle_modified_domains(
 
 
 def _handle_modified_identifiers(
-    vis: Viseron, changes: ReloadChanges, plan: SetupPlan
+    vis: TNS, changes: ReloadChanges, plan: SetupPlan
 ) -> None:
     """Unload specific identifiers that changed."""
     for identifier_change in changes.identifiers_to_reload:
@@ -286,7 +284,7 @@ def _handle_modified_identifiers(
 
 
 def _handle_cancelled_retries(
-    vis: Viseron, cancelled_retries: list[DomainEntry], plan: SetupPlan
+    vis: TNS, cancelled_retries: list[DomainEntry], plan: SetupPlan
 ) -> None:
     """Unload domain retries that were cancelled before reload."""
     for entry in cancelled_retries:
@@ -302,7 +300,7 @@ def _handle_cancelled_retries(
         )
 
 
-def _unload_dependents_of_pending_domains(vis: Viseron, plan: SetupPlan) -> None:
+def _unload_dependents_of_pending_domains(vis: TNS, plan: SetupPlan) -> None:
     """Unload dependents of newly pending domains.
 
     When new domains become available (e.g., adding a component which provides
@@ -331,7 +329,7 @@ def _unload_dependents_of_pending_domains(vis: Viseron, plan: SetupPlan) -> None
             )
 
 
-def _apply_setup_plan(vis: Viseron, new_config: dict, plan: SetupPlan) -> None:
+def _apply_setup_plan(vis: TNS, new_config: dict, plan: SetupPlan) -> None:
     """Set up all components and domains collected in the plan."""
     if not plan.components and not plan.domain_components:
         LOGGER.debug("No components or domains to set up after reload")
@@ -361,7 +359,7 @@ def _apply_setup_plan(vis: Viseron, new_config: dict, plan: SetupPlan) -> None:
 
 
 def _validate_config(
-    vis: Viseron,
+    vis: TNS,
     new_config: dict,
     changes: ReloadChanges,
 ) -> list[ComponentError]:
@@ -425,7 +423,7 @@ def _validate_config(
     return errors
 
 
-def _clear_validation_errors(vis: Viseron) -> None:
+def _clear_validation_errors(vis: TNS) -> None:
     """Clear validation errors from all components.
 
     Must be called at the start of every reload so stale validation errors
@@ -438,7 +436,7 @@ def _clear_validation_errors(vis: Viseron) -> None:
                 comp.validation_error = None
 
 
-def _reload_config(vis: Viseron) -> ReloadResult:
+def _reload_config(vis: TNS) -> ReloadResult:
     """Reload configuration from config.yaml and apply changes."""
     result = ReloadResult(success=True)
     _clear_validation_errors(vis)
@@ -493,7 +491,7 @@ def _reload_config(vis: Viseron) -> ReloadResult:
     return result
 
 
-def reload_config(vis: Viseron) -> ReloadResult:
+def reload_config(vis: TNS) -> ReloadResult:
     """Reload config.yaml and apply changes."""
     start = time.time()
     LOGGER.info("Config reload requested")

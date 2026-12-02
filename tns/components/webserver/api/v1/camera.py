@@ -14,10 +14,10 @@ import imutils
 import numpy as np
 import voluptuous as vol
 
-from viseron.components.storage.models import TriggerTypes
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role
-from viseron.domains.camera.const import (
+from tns.components.storage.models import TriggerTypes
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role
+from tns.domains.camera.const import (
     AUTHENTICATION_BASIC,
     AUTHENTICATION_DIGEST,
     CONFIG_AUTHENTICATION,
@@ -26,15 +26,15 @@ from viseron.domains.camera.const import (
     CONFIG_USE_LAST_SNAPSHOT_ON_ERROR,
     CONFIG_USERNAME,
 )
-from viseron.domains.camera.recorder import ManualRecording
-from viseron.helpers.notifications import (
+from tns.domains.camera.recorder import ManualRecording
+from tns.helpers.notifications import (
     NOTIFICATIONS_SCHEMA,
     set_notifications_paused,
 )
-from viseron.helpers.validators import request_argument_bool
+from tns.helpers.validators import request_argument_bool
 
 if TYPE_CHECKING:
-    from viseron.domains.camera import AbstractCamera
+    from tns.domains.camera import AbstractCamera
 
 LOGGER = logging.getLogger(__name__)
 

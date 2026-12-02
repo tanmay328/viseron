@@ -6,13 +6,13 @@ import json
 from functools import partial
 from typing import TYPE_CHECKING, Generic, TypeVar
 
-from viseron.components.mqtt.const import COMPONENT as MQTT_COMPONENT
-from viseron.components.mqtt.helpers import PublishPayload
-from viseron.helpers.entity import Entity
-from viseron.helpers.json import JSONEncoder
+from tns.components.mqtt.const import COMPONENT as MQTT_COMPONENT
+from tns.components.mqtt.helpers import PublishPayload
+from tns.helpers.entity import Entity
+from tns.helpers.json import JSONEncoder
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 T = TypeVar("T", bound=Entity)
 
@@ -20,7 +20,7 @@ T = TypeVar("T", bound=Entity)
 class MQTTEntity(Generic[T]):
     """Class that relays Entity state and attributes to the MQTT broker."""
 
-    def __init__(self, vis: Viseron, config, entity: T) -> None:
+    def __init__(self, vis: TNS, config, entity: T) -> None:
         self._vis = vis
         self._config = config
         self.entity = entity

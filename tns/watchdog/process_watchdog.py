@@ -11,20 +11,20 @@ from typing import TYPE_CHECKING, Any
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.helpers import utcnow
-from viseron.helpers.logs import (
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.helpers import utcnow
+from tns.helpers.logs import (
     register_child_log_levels,
     unregister_child_log_levels,
 )
-from viseron.watchdog import WatchDog
-from viseron.watchdog.subprocess_watchdog import SubprocessWatchDog
-from viseron.watchdog.thread_watchdog import ThreadWatchDog
+from tns.watchdog import WatchDog
+from tns.watchdog.subprocess_watchdog import SubprocessWatchDog
+from tns.watchdog.thread_watchdog import ThreadWatchDog
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron.helpers.logs import ChildLogLevels
+    from tns.helpers.logs import ChildLogLevels
 
 LOGGER = logging.getLogger(__name__)
 
@@ -95,7 +95,7 @@ class RestartableProcess:
         grace_period=20,
         register=True,
         context: str | None = None,
-        stage: str | None = VISERON_SIGNAL_SHUTDOWN,
+        stage: str | None = TNS_SIGNAL_SHUTDOWN,
         create_process_method: Callable[[], mp.Process] | None = None,
         create_args_method: Callable[[], tuple[Any, ...]] | None = None,
         start_watchdogs: bool = False,

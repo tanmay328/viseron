@@ -2,7 +2,7 @@
 
 from typing import Final
 
-from viseron.const import CONFIG_DIR
+from tns.const import CONFIG_DIR
 
 DOMAIN: Final = "face_recognition"
 

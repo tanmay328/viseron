@@ -9,7 +9,7 @@ from typing import Any, Generic
 
 from typing_extensions import TypeVar
 
-from viseron.helpers.json import JSONEncoder
+from tns.helpers.json import JSONEncoder
 
 T = TypeVar("T")
 

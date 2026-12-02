@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.helpers.entity.sensor import SensorEntity
+from tns.helpers.entity.sensor import SensorEntity
 
 from . import CameraEntity
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.domains.camera import AbstractCamera
+    from tns import TNS
+    from tns.domains.camera import AbstractCamera
 
 
 class CameraSensor(CameraEntity, SensorEntity):
@@ -22,7 +22,7 @@ class CameraAccessTokenSensor(CameraSensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
     ) -> None:
         super().__init__(vis, camera)
@@ -42,7 +42,7 @@ class CameraNotificationsPausedSensor(CameraSensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera: AbstractCamera,
     ) -> None:
         super().__init__(vis, camera)

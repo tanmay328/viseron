@@ -19,14 +19,14 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import delete, func, select
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIER_CATEGORY_SNAPSHOTS,
     TIER_SUBCATEGORY_EVENT_CLIPS,
     TIER_SUBCATEGORY_SEGMENTS,
     TIER_SUBCATEGORY_THUMBNAILS,
     TIER_SUBCATEGORY_TIMELAPSE,
 )
-from viseron.components.storage.models import (
+from tns.components.storage.models import (
     Files,
     Motion,
     MotionContours,
@@ -34,22 +34,22 @@ from viseron.components.storage.models import (
     PostProcessorResults,
     Recordings,
 )
-from viseron.const import FAILED, LOADING
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.viseron_types import SnapshotDomain
+from tns.const import FAILED, LOADING
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.tns_types import SnapshotDomain
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from sqlalchemy.orm import Session
 
-    from viseron import Viseron
-    from viseron.components.storage import Storage
-    from viseron.components.storage.config import StorageConfig, Tier
+    from tns import TNS
+    from tns.components.storage import Storage
+    from tns.components.storage.config import StorageConfig, Tier
 
 LOGGER = logging.getLogger(__name__)
 
-# Camera identifiers are slugs, see viseron.helpers.validators.valid_camera_identifier
+# Camera identifiers are slugs, see tns.helpers.validators.valid_camera_identifier
 CAMERA_IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z0-9_]+$")
 
 # Directories directly under a tier path that contain one folder per camera
@@ -74,7 +74,7 @@ class OrphanedCameraError(Exception):
 
 
 class OrphanedCameraUnavailableError(OrphanedCameraError):
-    """Raised when Viseron does not yet know which cameras are configured."""
+    """Raised when TNS does not yet know which cameras are configured."""
 
 
 @dataclass
@@ -210,12 +210,12 @@ def _validate_identifier(camera_identifier: str) -> None:
         raise OrphanedCameraError(f"Invalid camera identifier: {camera_identifier}")
 
 
-def _configured_identifiers(vis: Viseron) -> set[str]:
+def _configured_identifiers(vis: TNS) -> set[str]:
     """Return every camera identifier known to the configuration."""
     return set(vis.domain_registry.get_identifiers(CAMERA_DOMAIN))
 
 
-def _assert_setup_complete(vis: Viseron) -> None:
+def _assert_setup_complete(vis: TNS) -> None:
     """Raise unless every component has finished setting up.
 
     A camera is only known once the component that owns it has been set up, so
@@ -223,7 +223,7 @@ def _assert_setup_complete(vis: Viseron) -> None:
     """
     if vis.safe_mode:
         raise OrphanedCameraUnavailableError(
-            "Viseron is running in safe mode, the configuration could not be read"
+            "TNS is running in safe mode, the configuration could not be read"
         )
 
     if components := sorted(vis.data[LOADING]):
@@ -240,7 +240,7 @@ def _assert_setup_complete(vis: Viseron) -> None:
         )
 
 
-def get_orphaned_cameras(vis: Viseron, storage: Storage) -> list[OrphanedCamera]:
+def get_orphaned_cameras(vis: TNS, storage: Storage) -> list[OrphanedCamera]:
     """Return stored data for every camera that is no longer configured."""
     _assert_setup_complete(vis)
 
@@ -283,7 +283,7 @@ def _build_orphaned_camera(
 
 
 def delete_orphaned_camera(
-    vis: Viseron, storage: Storage, camera_identifier: str
+    vis: TNS, storage: Storage, camera_identifier: str
 ) -> OrphanedCamera:
     """Delete all stored data for a camera that is no longer configured.
 

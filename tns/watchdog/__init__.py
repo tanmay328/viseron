@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from abc import ABC, abstractmethod
 
-from viseron.helpers import caller_name
+from tns.helpers import caller_name
 
 LOGGER = logging.getLogger(__name__)
 

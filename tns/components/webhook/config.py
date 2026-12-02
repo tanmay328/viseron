@@ -7,8 +7,8 @@ from typing import Annotated, Self
 from pydantic import Field, SecretStr, model_validator
 from pydantic_core import PydanticCustomError
 
-from viseron.helpers.config_model import ComponentRoot, ConfigModel, MapKey
-from viseron.helpers.config_types import (
+from tns.helpers.config_model import ComponentRoot, ConfigModel, MapKey
+from tns.helpers.config_types import (
     Jinja2Template,
     Lower,
     NoneToDict,

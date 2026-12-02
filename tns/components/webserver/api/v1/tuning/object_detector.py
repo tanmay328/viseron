@@ -3,7 +3,7 @@
 import logging
 from typing import Any
 
-from viseron.domains.object_detector.const import (
+from tns.domains.object_detector.const import (
     CONFIG_LABELS,
     CONFIG_MASK,
     CONFIG_ZONES,

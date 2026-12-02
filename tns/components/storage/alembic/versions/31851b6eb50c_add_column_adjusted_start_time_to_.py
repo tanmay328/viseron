@@ -14,9 +14,9 @@ import datetime
 import sqlalchemy as sa
 from alembic import op
 
-from viseron.components.storage.models import Recordings, UTCDateTime
-from viseron.const import CAMERA_SEGMENT_DURATION
-from viseron.domains.camera.const import DEFAULT_LOOKBACK
+from tns.components.storage.models import Recordings, UTCDateTime
+from tns.const import CAMERA_SEGMENT_DURATION
+from tns.domains.camera.const import DEFAULT_LOOKBACK
 
 # revision identifiers, used by Alembic.
 revision: str | None = "31851b6eb50c"

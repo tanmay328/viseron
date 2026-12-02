@@ -8,14 +8,14 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import insert
 
-from viseron.components.storage.models import Events
-from viseron.helpers import pop_if_full
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.components.storage.models import Events
+from tns.helpers import pop_if_full
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     import datetime
 
-    from viseron.components.storage import Storage
+    from tns.components.storage import Storage
 
 LOGGER = logging.getLogger(__name__)
 

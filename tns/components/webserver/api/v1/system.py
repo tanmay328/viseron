@@ -2,8 +2,8 @@
 
 import logging
 
-from viseron.components.webserver.api.handlers import BaseAPIHandler
-from viseron.components.webserver.auth import Role
+from tns.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.webserver.auth import Role
 
 LOGGER = logging.getLogger(__name__)
 

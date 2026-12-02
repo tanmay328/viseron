@@ -8,13 +8,13 @@ from typing import TYPE_CHECKING, Any
 
 import cv2
 
-from viseron.domains.image_classification import (
+from tns.domains.image_classification import (
     AbstractImageClassification,
     ImageClassificationResult,
 )
-from viseron.domains.image_classification.const import DOMAIN
-from viseron.exceptions import DomainNotReady
-from viseron.helpers import calculate_absolute_coords
+from tns.domains.image_classification.const import DOMAIN
+from tns.exceptions import DomainNotReady
+from tns.helpers import calculate_absolute_coords
 
 from . import EdgeTPUClassification, MakeInterpreterError
 from .const import COMPONENT, CONFIG_CROP_CORRECTION, CONFIG_IMAGE_CLASSIFICATION
@@ -22,13 +22,13 @@ from .const import COMPONENT, CONFIG_CROP_CORRECTION, CONFIG_IMAGE_CLASSIFICATIO
 if TYPE_CHECKING:
     import numpy as np
 
-    from viseron import Viseron
-    from viseron.domains.post_processor import PostProcessorFrame
+    from tns import TNS
+    from tns.domains.post_processor import PostProcessorFrame
 
 MAKE_INTERPRETER_LOCK = threading.Lock()
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the edgetpu image_classification domain."""
     with MAKE_INTERPRETER_LOCK:
         if not vis.data[COMPONENT].get(CONFIG_IMAGE_CLASSIFICATION, None):
@@ -48,7 +48,7 @@ def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the edgetpu image_classification domain."""
     if image_classification := vis.data.get(COMPONENT, {}).get(
         CONFIG_IMAGE_CLASSIFICATION, None
@@ -62,7 +62,7 @@ class ImageClassification(AbstractImageClassification):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         component: str,
         config: dict[str, Any],
         camera_identifier: str,

@@ -11,21 +11,21 @@ from typing import TYPE_CHECKING, Any, Generic
 
 from typing_extensions import TypeVar
 
-from viseron.const import (
+from tns.const import (
     EVENT_DOMAIN_REGISTERED,
     EVENT_DOMAIN_SETUP_STATUS,
     EVENT_DOMAIN_UNREGISTERED,
 )
-from viseron.events import EventData, EventEmptyData
-from viseron.exceptions import DomainNotRegisteredError
+from tns.events import EventData, EventEmptyData
+from tns.exceptions import DomainNotRegisteredError
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
 
-    from viseron import Viseron
-    from viseron.domains import AbstractDomain, OptionalDomain, RequireDomain
-    from viseron.domains.camera import FailedCamera
-    from viseron.viseron_types import SupportedDomains
+    from tns import TNS
+    from tns.domains import AbstractDomain, OptionalDomain, RequireDomain
+    from tns.domains.camera import FailedCamera
+    from tns.tns_types import SupportedDomains
 
 LOGGER = logging.getLogger(__name__)
 
@@ -112,7 +112,7 @@ class EventDomainRegisteredData(EventData, Generic[T]):
 class DomainRegistry:
     """Centralized registry for all domain lifecycle management."""
 
-    def __init__(self, vis: Viseron) -> None:
+    def __init__(self, vis: TNS) -> None:
         self._vis = vis
         self._lock = threading.Lock()
         self._domains: dict[str, dict[str, DomainEntry]] = {}

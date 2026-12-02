@@ -14,23 +14,23 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     TIMELAPSE_MAX_CONCURRENT_RENDERS,
     TIMELAPSE_MAX_QUEUED_RENDERS,
     TIMELAPSE_RENDER_TIMEOUT,
     TIMELAPSE_SEGMENT_FRAMES,
     TIMELAPSE_STREAM_FPS,
 )
-from viseron.components.storage.queries import TimelapseFrame, get_timelapse_frames
-from viseron.components.storage.timelapse_segments import (
+from tns.components.storage.queries import TimelapseFrame, get_timelapse_frames
+from tns.components.storage.timelapse_segments import (
     SegmentRequest,
     TimelapseSegmentEncoder,
     TimelapseSegmentError,
     stream_size,
 )
-from viseron.const import TEMP_DIR
-from viseron.helpers import create_directory
-from viseron.helpers.logs import LogPipe
+from tns.const import TEMP_DIR
+from tns.helpers import create_directory
+from tns.helpers.logs import LogPipe
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session

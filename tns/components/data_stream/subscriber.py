@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
     from tornado.ioloop import IOLoop
 
-    from viseron.components.data_stream.delivery import SerialDelivery
+    from tns.components.data_stream.delivery import SerialDelivery
 
 
 class SubscriberKind(IntEnum):

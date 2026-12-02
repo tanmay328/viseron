@@ -7,7 +7,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from viseron.helpers import calculate_relative_contours
+from tns.helpers import calculate_relative_contours
 
 
 class Contours:

@@ -9,21 +9,21 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any, cast
 
-from viseron.components.data_stream.const import (
+from tns.components.data_stream.const import (
     CALLBACK_WORKERS,
     DROP_WARNING_INTERVAL,
     SUBSCRIBER_QUEUE_MAXSIZE,
 )
-from viseron.components.data_stream.subscriber import SubscriberKind, describe
-from viseron.helpers import pop_if_full
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.components.data_stream.subscriber import SubscriberKind, describe
+from tns.helpers import pop_if_full
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from tornado.ioloop import IOLoop
 
-    from viseron.components.data_stream.subscriber import Subscriber
+    from tns.components.data_stream.subscriber import Subscriber
 
 LOGGER = logging.getLogger(__name__)
 
@@ -151,7 +151,7 @@ class Dispatcher:
     def _run_in_signal_thread(subscriber: Subscriber, data: Any) -> None:
         """Run a signal handler in its own non-daemon thread.
 
-        Viseron.shutdown enumerates live threads and joins the ones tagged with
+        TNS.shutdown enumerates live threads and joins the ones tagged with
         the stage it is currently draining, so these must not share the pool.
         """
         args = () if data is None else (data,)

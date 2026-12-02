@@ -43,7 +43,7 @@ DESC_ONVIF_AUTO_CONFIG = (
 )
 
 """
-If all the service configurations below are filled in, then when Viseron starts up all
+If all the service configurations below are filled in, then when TNS starts up all
 these configurations will be overridden to the ONVIF device and only if the auto_config
 key is set to False. If auto_config is set to True, then all the service configurations
 will be ignored and the existing configuration on the ONVIF device will be used.

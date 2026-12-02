@@ -21,10 +21,10 @@ from pydantic import (
 )
 from pydantic_core import CoreSchema, PydanticCustomError, core_schema
 
-from viseron.helpers import slugify
-from viseron.helpers.config_model import ConfigModel, Docs, MapKey
-from viseron.helpers.schemas import DESC_X, DESC_Y
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers import slugify
+from tns.helpers.config_model import ConfigModel, Docs, MapKey
+from tns.helpers.schemas import DESC_X, DESC_Y
+from tns.helpers.validators import UNDEFINED
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

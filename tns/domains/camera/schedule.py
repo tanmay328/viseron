@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 
 from croniter import croniter
 
-from viseron.helpers import get_local_timezone, utcnow
-from viseron.helpers.validators import UNDEFINED
+from tns.helpers import get_local_timezone, utcnow
+from tns.helpers.validators import UNDEFINED
 
 from .const import (
     CONFIG_SCHEDULE_END,

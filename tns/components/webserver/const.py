@@ -3,7 +3,7 @@
 from datetime import timedelta
 from typing import Final
 
-from viseron.const import CONFIG_DIR
+from tns.const import CONFIG_DIR
 
 COMPONENT: Final = "webserver"
 
@@ -37,7 +37,7 @@ DESC_DEBUG = (
     " production as it weakens security.</b>"
 )
 DESC_PUBLIC_BASE_URL = (
-    "Public base URL for Viseron (e.g., https://viseron.example.com). "
+    "Public base URL for TNS (e.g., https://tns.example.com). "
     "Used for generating public links accessible from outside your network."
 )
 DESC_PUBLIC_URL_EXPIRY_HOURS = (
@@ -49,7 +49,7 @@ DESC_PUBLIC_URL_MAX_DOWNLOADS = (
 )
 DESC_SUBPATH = (
     "Subpath where the webserver is served from when behind a reverse proxy "
-    "(e.g. '/viseron')."
+    "(e.g. '/tns')."
 )
 
 # Auth config constants
@@ -107,7 +107,7 @@ WS_ERROR_NOT_FOUND = "not_found"
 WS_ERROR_UNAUTHORIZED = "unauthorized"
 
 
-# Viseron data constants
+# TNS data constants
 WEBSOCKET_COMMANDS: Final = "websocket_commands"
 WEBSOCKET_CONNECTIONS: Final = "websocket_connections"
 DOWNLOAD_TOKENS: Final = "download_tokens"

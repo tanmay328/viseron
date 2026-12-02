@@ -9,7 +9,7 @@ import voluptuous as vol
 from croniter import croniter
 from jinja2 import BaseLoader, Environment
 
-from viseron.helpers import slugify
+from tns.helpers import slugify
 
 LOGGER = logging.getLogger(__name__)
 

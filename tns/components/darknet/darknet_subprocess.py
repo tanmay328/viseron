@@ -71,7 +71,7 @@ class DarknetDNN:
 def setup_logger(loglevel: str) -> None:
     """Log to stdout without any formatting.
 
-    Viserons main log formatter takes care of the format in the main process.
+    TNS's main log formatter takes care of the format in the main process.
     """
     root = logging.getLogger()
     root.setLevel(loglevel)

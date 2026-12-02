@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.domains.camera.entity.sensor import CameraSensor
+from tns.domains.camera.entity.sensor import CameraSensor
 
 from .const import EVENT_OPERATION_STATE
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.components.nvr.nvr import EventOperationState
+    from tns import Event, TNS
+    from tns.components.nvr.nvr import EventOperationState
 
     from .nvr import NVR
 
@@ -20,7 +20,7 @@ class OperationStateSensor(CameraSensor):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         nvr: NVR,
     ) -> None:
         super().__init__(vis, nvr.camera)

@@ -10,12 +10,12 @@ import requests
 from pydantic import Field
 from ruamel.yaml import YAML
 
-from viseron.helpers.config_model import ComponentRoot
+from tns.helpers.config_model import ComponentRoot
 
 from .const import COMPONENT, DESC_COMPONENT, GO2RTC_CONFIG
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -29,14 +29,14 @@ class Go2RTCRoot(ComponentRoot):
 CONFIG_SCHEMA = Go2RTCRoot
 
 
-def setup(vis: Viseron, config: Go2RTCRoot) -> bool:
+def setup(vis: TNS, config: Go2RTCRoot) -> bool:
     """Set up the go2rtc component."""
     vis.data[COMPONENT] = Go2RTC(vis, {COMPONENT: config.go2rtc})
 
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the go2rtc component."""
     vis.data.pop(COMPONENT, None)
 
@@ -44,7 +44,7 @@ def unload(vis: Viseron) -> None:
 class Go2RTC:
     """Go2RTC class."""
 
-    def __init__(self, vis: Viseron, config: dict[str, Any]) -> None:
+    def __init__(self, vis: TNS, config: dict[str, Any]) -> None:
         """Initialize go2rtc."""
         self._vis = vis
         self._config = config

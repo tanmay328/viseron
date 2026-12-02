@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.domains.camera.const import (
+from tns.domains.camera.const import (
     EVENT_CAMERA_START,
     EVENT_CAMERA_STARTED,
     EVENT_CAMERA_STOP,
     EVENT_CAMERA_STOPPED,
 )
-from viseron.helpers.entity.toggle import ToggleEntity
+from tns.helpers.entity.toggle import ToggleEntity
 
 from . import CameraEntity
 
 if TYPE_CHECKING:
-    from viseron import Event, Viseron
-    from viseron.domains.camera import AbstractCamera
+    from tns import Event, TNS
+    from tns.domains.camera import AbstractCamera
 
 
 class CameraToggle(CameraEntity, ToggleEntity):
@@ -26,7 +26,7 @@ class CameraToggle(CameraEntity, ToggleEntity):
 class CameraConnectionToggle(CameraToggle):
     """Entity that toggles camera connection on/off."""
 
-    def __init__(self, vis: Viseron, camera: AbstractCamera) -> None:
+    def __init__(self, vis: TNS, camera: AbstractCamera) -> None:
         super().__init__(vis, camera)
         self.object_id = f"{camera.identifier}_connection"
         self.name = f"{camera.name} Connection"

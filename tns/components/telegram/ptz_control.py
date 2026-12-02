@@ -12,18 +12,18 @@ import numpy as np
 from telegram.constants import ParseMode
 from telegram.ext import CallbackContext, CommandHandler
 
-from viseron.components.onvif.const import COMPONENT as ONVIF_COMPONENT
-from viseron.components.telegram.utils import limit_user_access, parse_command_args
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.components.onvif.const import COMPONENT as ONVIF_COMPONENT
+from tns.components.telegram.utils import limit_user_access, parse_command_args
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.watchdog.thread_watchdog import RestartableThread
 
 if TYPE_CHECKING:
     from telegram import Update
 
-    from viseron import Viseron
-    from viseron.components.onvif import ONVIF
-    from viseron.components.telegram import TelegramEventNotifier
-    from viseron.components.telegram.config import TelegramConfig
+    from tns import TNS
+    from tns.components.onvif import ONVIF
+    from tns.components.telegram import TelegramEventNotifier
+    from tns.components.telegram.config import TelegramConfig
 
 LOGGER = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ class TelegramPTZ:
     """TelegramPTZ class allows control of p/t/z (and other stuff) over Telegram."""
 
     def __init__(
-        self, vis: Viseron, config: TelegramConfig, telegram: TelegramEventNotifier
+        self, vis: TNS, config: TelegramConfig, telegram: TelegramEventNotifier
     ) -> None:
         self._vis = vis
         self._config = config
@@ -48,7 +48,7 @@ class TelegramPTZ:
         self._stop_event = asyncio.Event()
         self._event_listeners = []
         self._event_listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
         self._thread = RestartableThread(
             name="TelegramPTZ", daemon=True, target=self.run_async

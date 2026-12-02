@@ -8,24 +8,24 @@ import logging
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, TypeAlias
 
-from viseron.components.onvif import ONVIF
-from viseron.components.onvif.const import (
+from tns.components.onvif import ONVIF
+from tns.components.onvif.const import (
     COMPONENT as ONVIF_COMPONENT,
     CONFIG_DEVICE,
     CONFIG_IMAGING,
     CONFIG_MEDIA,
     CONFIG_PTZ,
 )
-from viseron.components.onvif.utils import to_dict
-from viseron.components.webserver.api.handlers import BaseAPIHandler
+from tns.components.onvif.utils import to_dict
+from tns.components.webserver.api.handlers import BaseAPIHandler
 
 LOGGER = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from viseron.components.onvif.device import Device
-    from viseron.components.onvif.imaging import Imaging
-    from viseron.components.onvif.media import Media
-    from viseron.components.onvif.ptz import PTZ
+    from tns.components.onvif.device import Device
+    from tns.components.onvif.imaging import Imaging
+    from tns.components.onvif.media import Media
+    from tns.components.onvif.ptz import PTZ
 
 ServiceType: TypeAlias = "Device | Media | Imaging | PTZ"
 

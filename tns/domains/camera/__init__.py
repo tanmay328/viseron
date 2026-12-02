@@ -20,29 +20,29 @@ from apscheduler.jobstores.base import JobLookupError
 from sqlalchemy import or_, select
 from typing_extensions import assert_never
 
-from viseron.components.go2rtc.const import COMPONENT as GO2RTC_COMPONENT
-from viseron.components.storage.config import validate_tiers
-from viseron.components.storage.const import (
+from tns.components.go2rtc.const import COMPONENT as GO2RTC_COMPONENT
+from tns.components.storage.config import validate_tiers
+from tns.components.storage.const import (
     COMPONENT as STORAGE_COMPONENT,
     TIER_CATEGORY_RECORDER,
     TIER_CATEGORY_SNAPSHOTS,
     TIER_SUBCATEGORY_SEGMENTS,
     TIER_SUBCATEGORY_THUMBNAILS,
 )
-from viseron.components.storage.models import Files, TriggerTypes
-from viseron.components.webserver.const import COMPONENT as WEBSERVER_COMPONENT
-from viseron.const import TEMP_DIR
-from viseron.domain_registry import DomainEntry, DomainState
-from viseron.domains import AbstractDomain
-from viseron.domains.camera.const import DOMAIN
-from viseron.domains.camera.entity.sensor import (
+from tns.components.storage.models import Files, TriggerTypes
+from tns.components.webserver.const import COMPONENT as WEBSERVER_COMPONENT
+from tns.const import TEMP_DIR
+from tns.domain_registry import DomainEntry, DomainState
+from tns.domains import AbstractDomain
+from tns.domains.camera.const import DOMAIN
+from tns.domains.camera.entity.sensor import (
     CameraAccessTokenSensor,
     CameraNotificationsPausedSensor,
 )
-from viseron.domains.camera.fragmenter import Fragmenter
-from viseron.domains.camera.recorder import FailedCameraRecorder
-from viseron.events import EventData, EventEmptyData
-from viseron.helpers import (
+from tns.domains.camera.fragmenter import Fragmenter
+from tns.domains.camera.recorder import FailedCameraRecorder
+from tns.events import EventData, EventEmptyData
+from tns.helpers import (
     annotate_frame,
     calculate_absolute_coords,
     create_directory,
@@ -51,9 +51,9 @@ from viseron.helpers import (
     utcnow,
     zoom_boundingbox,
 )
-from viseron.helpers.logs import SensitiveInformationFilterTracker
-from viseron.helpers.notifications import notifications_configured
-from viseron.viseron_types import SnapshotDomain
+from tns.helpers.logs import SensitiveInformationFilterTracker
+from tns.helpers.notifications import notifications_configured
+from tns.tns_types import SnapshotDomain
 
 from .const import (
     CONFIG_MJPEG_STREAMS,
@@ -90,9 +90,9 @@ if TYPE_CHECKING:
 
     import numpy as np
 
-    from viseron import Viseron
-    from viseron.components.nvr.nvr import FrameIntervalCalculator
-    from viseron.domains.object_detector.detected_object import DetectedObject
+    from tns import TNS
+    from tns.components.nvr.nvr import FrameIntervalCalculator
+    from tns.domains.object_detector.detected_object import DetectedObject
 
     from .recorder import AbstractRecorder
     from .shared_frames import SharedFrame
@@ -130,9 +130,7 @@ EVENT_FRAME_BYTES_TOPIC = "{camera_identifier}/camera/frame_bytes"
 class AbstractCamera(AbstractDomain):
     """Represent a camera."""
 
-    def __init__(
-        self, vis: Viseron, component: str, config: dict, identifier: str
-    ) -> None:
+    def __init__(self, vis: TNS, component: str, config: dict, identifier: str) -> None:
         self._vis = vis
         self._config = config
         self._identifier = identifier
@@ -727,11 +725,11 @@ class FailedCamera:
     It also gives access to the cameras recordings.
     """
 
-    def __init__(self, vis: Viseron, entry: DomainEntry) -> None:
+    def __init__(self, vis: TNS, entry: DomainEntry) -> None:
         """Initialize failed camera."""
         # Local import to avoid circular import
         # pylint: disable=import-outside-toplevel
-        from viseron.components.storage.tier_handler import (  # noqa: PLC0415
+        from tns.components.storage.tier_handler import (  # noqa: PLC0415
             add_file_handler,
         )
 
@@ -860,6 +858,6 @@ class FailedCamera:
         return self._recorder
 
 
-def setup_failed(vis: Viseron, entry: DomainEntry) -> FailedCamera:
+def setup_failed(vis: TNS, entry: DomainEntry) -> FailedCamera:
     """Handle failed setup."""
     return FailedCamera(vis, entry)

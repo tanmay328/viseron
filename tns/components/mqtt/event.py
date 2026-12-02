@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from viseron.events import EventData
+from tns.events import EventData
 
 if TYPE_CHECKING:
     from .entity import MQTTEntity

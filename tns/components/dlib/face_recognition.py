@@ -6,10 +6,10 @@ import logging
 import threading
 from typing import TYPE_CHECKING, Any
 
-from viseron.components.darknet.object_detector import SETUP_LOCK as DARKNET_SETUP_LOCK
-from viseron.domains.face_recognition import AbstractFaceRecognition
-from viseron.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH
-from viseron.helpers import calculate_absolute_coords
+from tns.components.darknet.object_detector import SETUP_LOCK as DARKNET_SETUP_LOCK
+from tns.domains.face_recognition import AbstractFaceRecognition
+from tns.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH
+from tns.helpers import calculate_absolute_coords
 
 from .const import CLASSIFIER, COMPONENT, CONFIG_FACE_RECOGNITION, CONFIG_MODEL
 from .predict import predict
@@ -19,16 +19,16 @@ if TYPE_CHECKING:
     import numpy as np
     from sklearn.neighbors import KNeighborsClassifier
 
-    from viseron import Viseron
-    from viseron.domains.object_detector.detected_object import DetectedObject
-    from viseron.domains.post_processor import PostProcessorFrame
+    from tns import TNS
+    from tns.domains.object_detector.detected_object import DetectedObject
+    from tns.domains.post_processor import PostProcessorFrame
 
 LOGGER = logging.getLogger(__name__)
 
 TRAIN_LOCK = threading.Lock()
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the dlib face_recognition domain."""
     # We have to train after darknet has been setup because of a race
     # condition between darknet and dlib. Darknet has to be setup first.
@@ -45,7 +45,7 @@ def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the dlib face_recognition domain."""
     vis.data[COMPONENT].pop(CLASSIFIER, None)
 
@@ -55,7 +55,7 @@ class FaceRecognition(AbstractFaceRecognition):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         config: dict[str, Any],
         camera_identifier: str,
         classifier: KNeighborsClassifier,

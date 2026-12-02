@@ -13,7 +13,7 @@ const ComponentMetadata: Component = {{
   image: "<ENTER VALUE>",
   tags: {tags},
   category: "new",
-  path: "viseron/components/{component}",
+  path: "tns/components/{component}",
   issue: "{component}",
 }};
 

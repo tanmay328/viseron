@@ -6,7 +6,7 @@ import os
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
-from viseron.const import CAMERA_SEGMENT_DURATION, ENV_VAAPI_SUPPORTED
+from tns.const import CAMERA_SEGMENT_DURATION, ENV_VAAPI_SUPPORTED
 
 from .const import (
     CONFIG_AUDIO_CODEC,
@@ -27,8 +27,8 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron.components.gstreamer.stream import Stream
-    from viseron.domains.camera import AbstractCamera
+    from tns.components.gstreamer.stream import Stream
+    from tns.domains.camera import AbstractCamera
 
 
 class AbstractPipeline(ABC):

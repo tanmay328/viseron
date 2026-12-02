@@ -15,34 +15,34 @@ from enum import Enum
 from queue import Empty, Queue
 from typing import TYPE_CHECKING, Any, Literal
 
-from viseron.components.nvr.const import COMPONENT
-from viseron.components.nvr.sensor import OperationStateSensor
-from viseron.components.nvr.toggle import ManualRecordingToggle
-from viseron.components.storage.models import TriggerTypes
-from viseron.const import VISERON_SIGNAL_SHUTDOWN
-from viseron.domains.camera.const import (
+from tns.components.nvr.const import COMPONENT
+from tns.components.nvr.sensor import OperationStateSensor
+from tns.components.nvr.toggle import ManualRecordingToggle
+from tns.components.storage.models import TriggerTypes
+from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.domains.camera.const import (
     CONFIG_RECORDER,
     CONFIG_SCHEDULE,
     CONFIG_SCHEDULE_EVENTS,
     DOMAIN as CAMERA_DOMAIN,
 )
-from viseron.domains.camera.schedule import resolve_timezone, schedule_active
-from viseron.domains.motion_detector import AbstractMotionDetectorScanner
-from viseron.domains.motion_detector.const import (
+from tns.domains.camera.schedule import resolve_timezone, schedule_active
+from tns.domains.motion_detector import AbstractMotionDetectorScanner
+from tns.domains.motion_detector.const import (
     EVENT_MOTION_DETECTOR_RESULT,
     EVENT_MOTION_DETECTOR_SCAN,
 )
-from viseron.domains.nvr import AbstractNVR
-from viseron.domains.object_detector.const import (
+from tns.domains.nvr import AbstractNVR
+from tns.domains.object_detector.const import (
     EVENT_OBJECT_DETECTOR_RESULT,
     EVENT_OBJECT_DETECTOR_SCAN,
 )
-from viseron.events import EventData
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.helpers import object_motion_overlap, utcnow
-from viseron.helpers.validators import UNDEFINED
-from viseron.viseron_types import Domain
-from viseron.watchdog.thread_watchdog import RestartableThread
+from tns.events import EventData
+from tns.exceptions import DomainNotRegisteredError
+from tns.helpers import object_motion_overlap, utcnow
+from tns.helpers.validators import UNDEFINED
+from tns.tns_types import Domain
+from tns.watchdog.thread_watchdog import RestartableThread
 
 from .const import (
     DOMAIN,
@@ -57,21 +57,21 @@ from .const import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Viseron
-    from viseron.domains.camera import AbstractCamera, EventFrameBytesData
-    from viseron.domains.camera.recorder import ManualRecording
-    from viseron.domains.camera.shared_frames import SharedFrame
-    from viseron.domains.motion_detector import AbstractMotionDetector, Contours
-    from viseron.domains.object_detector import AbstractObjectDetector
-    from viseron.domains.object_detector.detected_object import DetectedObject
-    from viseron.domains.post_processor import AbstractPostProcessor
-    from viseron.events import Event
-    from viseron.helpers.filter import Filter
+    from tns import TNS
+    from tns.domains.camera import AbstractCamera, EventFrameBytesData
+    from tns.domains.camera.recorder import ManualRecording
+    from tns.domains.camera.shared_frames import SharedFrame
+    from tns.domains.motion_detector import AbstractMotionDetector, Contours
+    from tns.domains.object_detector import AbstractObjectDetector
+    from tns.domains.object_detector.detected_object import DetectedObject
+    from tns.domains.post_processor import AbstractPostProcessor
+    from tns.events import Event
+    from tns.helpers.filter import Filter
 
 LOGGER = logging.getLogger(__name__)
 
 
-def setup(vis: Viseron, config: dict[str, Any], identifier: str) -> bool:
+def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the edgetpu object_detector domain."""
     object_detector: AbstractObjectDetector | Literal[False] = False
     if vis.domain_registry.is_configured(OBJECT_DETECTOR, identifier):
@@ -138,7 +138,7 @@ class FrameIntervalCalculator:
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         camera_identifier: str,
         name: str,
         logger: logging.Logger,
@@ -258,7 +258,7 @@ class NVR(AbstractNVR):
 
     def __init__(
         self,
-        vis: Viseron,
+        vis: TNS,
         config: dict,
         camera_identifier: str,
         object_detector: AbstractObjectDetector | Literal[False],
@@ -402,7 +402,7 @@ class NVR(AbstractNVR):
             COMPONENT, ManualRecordingToggle(vis, self), DOMAIN, self._camera.identifier
         )
         self._listeners.append(
-            vis.register_signal_handler(VISERON_SIGNAL_SHUTDOWN, self.stop)
+            vis.register_signal_handler(TNS_SIGNAL_SHUTDOWN, self.stop)
         )
 
         self._camera.start_camera()

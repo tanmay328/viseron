@@ -28,6 +28,6 @@ def get_child_process_context() -> mp.context.ForkServerContext:
         "mp.context.ForkServerContext", mp.get_context(CHILD_PROCESS_START_METHOD)
     )
     if not _PRELOAD_SET:
-        context.set_forkserver_preload(["viseron.helpers.child_process_preload"])
+        context.set_forkserver_preload(["tns.helpers.child_process_preload"])
         _PRELOAD_SET = True
     return context

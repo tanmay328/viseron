@@ -11,7 +11,7 @@ from pydantic import AfterValidator, Field, ValidationError, model_validator
 from pydantic_core import PydanticCustomError
 from typing_extensions import Self
 
-from viseron.components.storage.const import (
+from tns.components.storage.const import (
     COMPONENT,
     CONFIG_CHECK_INTERVAL,
     CONFIG_CONTINUOUS,
@@ -135,12 +135,12 @@ from viseron.components.storage.const import (
     TIER_SUBCATEGORY_SEGMENTS,
     TIER_SUBCATEGORY_THUMBNAILS,
 )
-from viseron.config import UNSUPPORTED
-from viseron.const import TEMP_DIR
-from viseron.helpers.config_model import ComponentRoot, ConfigModel
-from viseron.helpers.config_types import NoneToDict
-from viseron.helpers.config_validation import format_validation_error
-from viseron.helpers.validators import UNDEFINED, CoerceNoneToDict, Maybe
+from tns.config import UNSUPPORTED
+from tns.const import TEMP_DIR
+from tns.helpers.config_model import ComponentRoot, ConfigModel
+from tns.helpers.config_types import NoneToDict
+from tns.helpers.config_validation import format_validation_error
+from tns.helpers.validators import UNDEFINED, CoerceNoneToDict, Maybe
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -573,7 +573,7 @@ def validate_tiers(config: dict[str, Any]) -> dict[str, Any]:
 
 
 # Voluptuous schemas of the tiers that a camera can set in its own config. They are
-# used by viseron/domains/camera/config.py, and are removed when it is ported.
+# used by tns/domains/camera/config.py, and are removed when it is ported.
 
 
 def custom_convert(value) -> dict[str, str] | object:

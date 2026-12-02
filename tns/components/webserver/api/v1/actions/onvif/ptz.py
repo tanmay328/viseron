@@ -4,8 +4,8 @@ import logging
 
 import numpy as np
 
-from viseron.components.onvif.const import CONFIG_PTZ
-from viseron.components.webserver.auth import Role
+from tns.components.onvif.const import CONFIG_PTZ
+from tns.components.webserver.auth import Role
 
 from .base import (
     ActionsOnvifAPIHandler,

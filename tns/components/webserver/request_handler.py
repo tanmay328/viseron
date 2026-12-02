@@ -1,4 +1,4 @@
-"""Viseron request handler."""
+"""TNS request handler."""
 
 from __future__ import annotations
 
@@ -12,35 +12,35 @@ import pytz
 import tornado.web
 from tornado.ioloop import IOLoop
 
-from viseron.components.nvr.const import DOMAIN as NVR_DOMAIN
-from viseron.components.storage.const import COMPONENT as STORAGE_COMPONENT
-from viseron.components.webserver.auth import Role
-from viseron.components.webserver.const import COMPONENT
-from viseron.domains.camera.const import DOMAIN as CAMERA_DOMAIN
-from viseron.exceptions import DomainNotRegisteredError
-from viseron.helpers import get_utc_offset, normalize_subpath, utcnow
+from tns.components.nvr.const import DOMAIN as NVR_DOMAIN
+from tns.components.storage.const import COMPONENT as STORAGE_COMPONENT
+from tns.components.webserver.auth import Role
+from tns.components.webserver.const import COMPONENT
+from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.exceptions import DomainNotRegisteredError
+from tns.helpers import get_utc_offset, normalize_subpath, utcnow
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from sqlalchemy.orm import Session
 
-    from viseron import Viseron
-    from viseron.components.nvr.nvr import NVR
-    from viseron.components.webserver import Webserver
-    from viseron.components.webserver.auth import RefreshToken, User
-    from viseron.domain_registry import DomainEntry
-    from viseron.domains.camera import AbstractCamera, FailedCamera
+    from tns import TNS
+    from tns.components.nvr.nvr import NVR
+    from tns.components.webserver import Webserver
+    from tns.components.webserver.auth import RefreshToken, User
+    from tns.domain_registry import DomainEntry
+    from tns.domains.camera import AbstractCamera, FailedCamera
 
 _T = TypeVar("_T")
 
 LOGGER = logging.getLogger(__name__)
 
 
-class ViseronRequestHandler(tornado.web.RequestHandler):
+class TNSRequestHandler(tornado.web.RequestHandler):
     """Base request handler."""
 
-    def initialize(self, vis: Viseron) -> None:
+    def initialize(self, vis: TNS) -> None:
         """Initialize request handler."""
         self._vis = vis
         self._webserver = vis.data[COMPONENT]

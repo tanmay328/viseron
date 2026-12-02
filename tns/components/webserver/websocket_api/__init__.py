@@ -14,8 +14,8 @@ from tornado.ioloop import IOLoop
 from tornado.queues import Queue
 from voluptuous.humanize import humanize_error
 
-from viseron.components.webserver.auth import SessionExpiredError
-from viseron.components.webserver.const import (
+from tns.components.webserver.auth import SessionExpiredError
+from tns.components.webserver.const import (
     WEBSOCKET_COMMANDS,
     WEBSOCKET_CONNECTIONS,
     WS_ERROR_INVALID_FORMAT,
@@ -25,9 +25,9 @@ from viseron.components.webserver.const import (
     WS_ERROR_UNKNOWN_COMMAND,
     WS_ERROR_UNKNOWN_ERROR,
 )
-from viseron.components.webserver.request_handler import ViseronRequestHandler
-from viseron.exceptions import Unauthorized
-from viseron.helpers.json import JSONEncoder
+from tns.components.webserver.request_handler import TNSRequestHandler
+from tns.exceptions import Unauthorized
+from tns.helpers.json import JSONEncoder
 
 from .messages import (
     MINIMAL_MESSAGE_SCHEMA,
@@ -42,7 +42,7 @@ from .messages import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -54,10 +54,10 @@ AUTH_MESSAGE_SCHEMA = vol.Schema(
 )
 
 
-class WebSocketHandler(ViseronRequestHandler, tornado.websocket.WebSocketHandler):
+class WebSocketHandler(TNSRequestHandler, tornado.websocket.WebSocketHandler):
     """Websocket handler."""
 
-    def initialize(self, vis: Viseron) -> None:
+    def initialize(self, vis: TNS) -> None:
         """Initialize websocket handler."""
         super().initialize(vis)
         self.vis = vis

@@ -7,9 +7,9 @@ COMPONENT = "ffmpeg"
 
 DESC_COMPONENT = "FFmpeg Configuration."
 
-ENV_FFMPEG_PATH = "VISERON_FFMPEG_PATH"
+ENV_FFMPEG_PATH = "TNS_FFMPEG_PATH"
 FFMPEG_BACKEND_JETSON_ORIN_R39 = "jetson_orin_r39"
-ORIN_RAWVIDEO_OUTPUT = "pipe:__VISERON_ORIN_RAWVIDEO_FD__"
+ORIN_RAWVIDEO_OUTPUT = "pipe:__TNS_ORIN_RAWVIDEO_FD__"
 MAX_EMPTY_FRAMES = 10
 
 # A dead or unreachable camera would otherwise spawn a new decode process
@@ -145,7 +145,7 @@ DESC_RTSP_TRANSPORT = (
 )
 DESC_VIDEO_FILTERS = (
     "A list of FFmpeg filter arguments. "
-    "These filters are applied <b>before</b> Viseron receives the image for processing."
+    "These filters are applied <b>before</b> TNS receives the image for processing."
 )
 DESC_PIX_FMT = (
     "Only change this if the decoder you are using does not support <code>nv12</code>, "
@@ -254,7 +254,7 @@ DESC_FFMPEG_LOGLEVEL = (
 )
 DESC_FFMPEG_RECOVERABLE_ERRORS = (
     "FFmpeg sometimes print errors that are not fatal, "
-    "but are preventing Viseron from reading the stream.<br>"
+    "but are preventing TNS from reading the stream.<br>"
     "If you get errors like <code>Error starting decoder pipe!</code>, "
     "see <a href=#recoverable-errors>recoverable errors</a> below."
 )
@@ -264,7 +264,7 @@ DESC_FFPROBE_LOGLEVEL = (
 DESC_RECORDER = "Recorder config."
 DESC_RAW_COMMAND = (
     "A raw FFmpeg command to use instead of the generated one. "
-    "This is useful if you want to use sources that Viseron does not support. "
+    "This is useful if you want to use sources that TNS does not support. "
     "This is an advanced option and should only be used if you know what you are doing."
     "<br>See <a href=#raw-command>Raw command</a> for more information."
 )

@@ -4,14 +4,14 @@ from typing import Any
 
 import voluptuous as vol
 
-from viseron import Viseron
-from viseron.domains import RequireDomain, setup_domain
-from viseron.domains.face_recognition import (
+from tns import TNS
+from tns.domains import RequireDomain, setup_domain
+from tns.domains.face_recognition import (
     BASE_CONFIG_SCHEMA as FACE_RECOGNITION_BASE_CONFIG_SCHEMA,
 )
-from viseron.domains.face_recognition.const import CONFIG_CAMERAS
-from viseron.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
-from viseron.helpers.validators import Maybe
+from tns.domains.face_recognition.const import CONFIG_CAMERAS
+from tns.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
+from tns.helpers.validators import Maybe
 
 from .const import (
     COMPONENT,
@@ -105,13 +105,13 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-def setup(vis: Viseron, _config: dict[str, Any]) -> bool:
+def setup(vis: TNS, _config: dict[str, Any]) -> bool:
     """Set up the compreface component."""
     vis.data[COMPONENT] = {}
     return True
 
 
-def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
+def setup_domains(vis: TNS, config: dict[str, Any]) -> None:
     """Set up compreface domains."""
     config = config[COMPONENT]
 
@@ -134,6 +134,6 @@ def setup_domains(vis: Viseron, config: dict[str, Any]) -> None:
         )
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the compreface component."""
     vis.data.pop(COMPONENT, None)

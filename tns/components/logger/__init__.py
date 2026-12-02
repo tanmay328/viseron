@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING, Annotated
 
 from pydantic import Field
 
-from viseron.helpers.config_model import ComponentRoot, ConfigModel, MapKey
-from viseron.helpers.config_types import CameraIdentifier, Lower, NoneToDict, OneOf
-from viseron.helpers.logs import refresh_child_log_levels
+from tns.helpers.config_model import ComponentRoot, ConfigModel, MapKey
+from tns.helpers.config_types import CameraIdentifier, Lower, NoneToDict, OneOf
+from tns.helpers.logs import refresh_child_log_levels
 
 from .const import (
     COMPONENT,
@@ -31,7 +31,7 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from viseron import Viseron
+    from tns import TNS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ class LoggerRoot(ComponentRoot):
 CONFIG_SCHEMA = LoggerRoot
 
 
-def setup(vis: Viseron, config: LoggerRoot) -> bool:
+def setup(vis: TNS, config: LoggerRoot) -> bool:
     """Set up the logger component."""
     logger_config = config.logger
 
@@ -99,7 +99,7 @@ def setup(vis: Viseron, config: LoggerRoot) -> bool:
     return True
 
 
-def unload(vis: Viseron) -> None:
+def unload(vis: TNS) -> None:
     """Unload the logger component.
 
     The logger component is a special case because it is always loaded and its config
@@ -117,7 +117,7 @@ def unload(vis: Viseron) -> None:
     }
 
 
-def _apply_config_changes(vis: Viseron, new_config: LoggerConfig) -> None:
+def _apply_config_changes(vis: TNS, new_config: LoggerConfig) -> None:
     """Apply only the changes between old and new logger config.
 
     Computes the delta and applies removals first, then additions/changes.
@@ -203,7 +203,7 @@ def _get_loggers_for_camera(camera_id: str) -> list[logging.Logger]:
 
 
 def _set_log_levels(
-    vis: Viseron,
+    vis: TNS,
     logpoints: dict[str, str],
     camera_overrides: dict[str, str],
 ) -> None:
@@ -216,7 +216,7 @@ def _set_log_levels(
 
 
 def _set_log_level(logger: logging.Logger, level: str) -> None:
-    """Set log level, bypassing ViseronLogger.setLevel override."""
+    """Set log level, bypassing TNSLogger.setLevel override."""
     getattr(logger, "orig_setLevel", logger.setLevel)(VALID_LOG_LEVELS[level])
 
 
@@ -228,7 +228,7 @@ def _get_logger_class(
     Used to make sure overridden log levels are set properly.
     """
 
-    class ViseronLogger(logging.Logger):
+    class TNSLogger(logging.Logger):
         """Logger with built in level overrides."""
 
         def __init__(self, name: str, level: int = logging.NOTSET) -> None:
@@ -254,4 +254,4 @@ def _get_logger_class(
             """Set the log level."""
             super().setLevel(level)
 
-    return ViseronLogger
+    return TNSLogger

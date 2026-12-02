@@ -4,21 +4,21 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from viseron.components.storage.models import TriggerTypes
-from viseron.domains.camera.const import EVENT_RECORDER_START, EVENT_RECORDER_STOP
-from viseron.domains.camera.entity.toggle import CameraToggle
-from viseron.domains.camera.recorder import EventRecorderData, ManualRecording
-from viseron.events import Event
+from tns.components.storage.models import TriggerTypes
+from tns.domains.camera.const import EVENT_RECORDER_START, EVENT_RECORDER_STOP
+from tns.domains.camera.entity.toggle import CameraToggle
+from tns.domains.camera.recorder import EventRecorderData, ManualRecording
+from tns.events import Event
 
 if TYPE_CHECKING:
-    from viseron import Viseron
-    from viseron.components.nvr.nvr import NVR
+    from tns import TNS
+    from tns.components.nvr.nvr import NVR
 
 
 class ManualRecordingToggle(CameraToggle):
     """Entity that toggles manual recording on/off for a camera's NVR."""
 
-    def __init__(self, vis: Viseron, nvr: NVR) -> None:
+    def __init__(self, vis: TNS, nvr: NVR) -> None:
         super().__init__(vis, nvr.camera)
         self.nvr = nvr
         self.object_id = f"{nvr.camera.identifier}_manual_recording"

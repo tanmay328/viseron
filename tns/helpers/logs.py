@@ -1,4 +1,4 @@
-"""Logging helpers Viseron."""
+"""Logging helpers TNS."""
 
 from __future__ import annotations
 
@@ -14,13 +14,13 @@ from typing import Any, AnyStr, ClassVar, Final, Literal, NoReturn, TextIO
 
 from colorlog import ColoredFormatter
 
-from viseron.const import (
+from tns.const import (
     ENV_DEV_WARNINGS,
     ENV_LOG_BACKUP_COUNT,
     ENV_LOG_MAX_BYTES,
-    VISERON_LOG_PATH,
+    TNS_LOG_PATH,
 )
-from viseron.helpers import parse_size_to_bytes
+from tns.helpers import parse_size_to_bytes
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -157,7 +157,7 @@ class UnhelpfullLogFilter(logging.Filter):
         return not any(error in record.msg for error in self.errors_to_ignore)
 
 
-class ViseronLogFormat(ColoredFormatter):
+class TNSLogFormat(ColoredFormatter):
     """Log formatter.
 
     Used only by the StreamHandler logs.
@@ -480,7 +480,7 @@ def _setup_logging(
     sensitive_strings: tuple[str, ...] = (),
     rollover: bool = False,
 ) -> None:
-    """Configure the root logger with Viserons handlers and filters.
+    """Configure the root logger with TNS's handlers and filters.
 
     Any handlers already attached to the root logger are replaced, making this
     safe to call more than once.
@@ -496,14 +496,14 @@ def _setup_logging(
     sensitive_information_filter = SensitiveInformationFilter()
 
     stream_handler = logging.StreamHandler()
-    stream_handler.setFormatter(ViseronLogFormat())
+    stream_handler.setFormatter(TNSLogFormat())
     stream_handler.addFilter(DuplicateFilter())
     stream_handler.addFilter(sensitive_information_filter)
     root_logger.addHandler(stream_handler)
 
     max_bytes, backup_count = _get_rotation_rules()
     file_handler = RotatingFileHandler(
-        VISERON_LOG_PATH,
+        TNS_LOG_PATH,
         maxBytes=max_bytes,
         backupCount=backup_count,
         delay=True,
@@ -524,7 +524,7 @@ def _setup_logging(
 def enable_logging(level: int = logging.INFO) -> None:
     """Enable logging in the main process.
 
-    Rotates the log file so that every start of Viseron gets a fresh log.
+    Rotates the log file so that every start of TNS gets a fresh log.
     """
     _setup_logging(level, rollover=True)
 
