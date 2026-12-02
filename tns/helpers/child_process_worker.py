@@ -1,8 +1,9 @@
 """Helper to perform work in a child process.
 
-The child process is created with the forkserver start method to reduce memory usage,
-so it does not inherit anything from the running TNS instance. Everything it needs
-is handed over as a picklable ChildProcessWork.
+The child process is created with the configured start method (``forkserver`` on
+POSIX, ``spawn`` on Windows) to reduce memory usage and preserve cross-platform
+compatibility, so it does not inherit anything from the running TNS instance.
+Everything it needs is handed over as a picklable ChildProcessWork.
 
 Workers that are not yet migrated to ChildProcessWork implement work_input and
 process_initialization on the worker itself instead. The worker is then run in a child
@@ -278,7 +279,8 @@ class ChildProcessWorker(ABC):
         self, exit_event: Event, process_queue: mp.Queue, output_queue: mp.Queue
     ) -> None:
         """Entrypoint of the child process of a worker without work."""
-        os.setsid()
+        if hasattr(os, "setsid"):
+            os.setsid()
         remove_shm_from_resource_tracker()
         setproctitle.setproctitle(self.child_process_name)
         self.process_initialization()
