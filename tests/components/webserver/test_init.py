@@ -3,11 +3,38 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from tns import TNS
+from tns.components.storage import Storage
+from tns.components.storage.const import COMPONENT as STORAGE_COMPONENT
 
 from tests.components.webserver.common import TestAppBase
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from tns.components.webserver.rate_limit import RateLimiter
+
+
+@pytest.fixture(autouse=True)
+def mock_storage_for_webserver() -> Iterator[None]:
+    """Avoid PostgreSQL and tier path dependencies during webserver rate-limit tests."""
+
+    def _fake_storage_setup(vis: TNS, _config: object) -> bool:
+        storage = MagicMock(spec=Storage)
+        storage.camera_requested_files_count = {}
+        vis.data[STORAGE_COMPONENT] = storage
+        return True
+
+    with (
+        patch("tns.components.storage.config._check_path_exists"),
+        patch("tns.components.storage.setup", side_effect=_fake_storage_setup),
+        patch.object(TNS, "start_event_writer"),
+    ):
+        yield
 
 
 def _limits(limiter: RateLimiter) -> tuple[int, float]:

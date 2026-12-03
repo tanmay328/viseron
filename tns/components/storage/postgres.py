@@ -137,15 +137,22 @@ def find_pg_bin() -> str | None:
 
 
 def _run_pg_command(
-    command: list[str], *, timeout: int = 30
+    command: list[str],
+    *,
+    timeout: int = 30,
+    capture_output: bool = True,
 ) -> sp.CompletedProcess[str]:
     """Execute a PostgreSQL CLI tool non-interactively."""
     kwargs: dict[str, Any] = {
-        "capture_output": True,
         "text": True,
         "stdin": sp.DEVNULL,
         "timeout": timeout,
     }
+    if capture_output:
+        kwargs["capture_output"] = True
+    else:
+        kwargs["stdout"] = sp.DEVNULL
+        kwargs["stderr"] = sp.DEVNULL
     create_no_window = getattr(sp, "CREATE_NO_WINDOW", None)
     if is_windows() and create_no_window is not None:
         kwargs["creationflags"] = create_no_window
@@ -296,6 +303,7 @@ class PostgresManager:
         )
         check_cmd = [
             psql_exe,
+            "-w",
             "-h",
             "localhost",
             "-p",
@@ -326,6 +334,7 @@ class PostgresManager:
         LOGGER.info("Creating PostgreSQL database '%s'", DEFAULT_PG_DB)
         create_cmd = [
             psql_exe,
+            "-w",
             "-h",
             "localhost",
             "-p",
@@ -466,6 +475,8 @@ class PostgresManager:
                 "Starting local PostgreSQL server from %s on port %s", pgdata, port
             )
             try:
+                # On Windows, pg_ctl's child postgres.exe inherits PIPE handles and
+                # blocks sp.run(capture_output=True); server logs already go to pg_log.
                 start_res = _run_pg_command(
                     [
                         pg_ctl_exe,
@@ -479,6 +490,7 @@ class PostgresManager:
                         "start",
                     ],
                     timeout=_PG_CTL_START_TIMEOUT + 15,
+                    capture_output=False,
                 )
             except (sp.TimeoutExpired, OSError) as err:
                 raise ComponentNotReady(
@@ -486,9 +498,12 @@ class PostgresManager:
                 ) from err
 
             if start_res.returncode != 0:
+                details = (start_res.stderr or "").strip() or (
+                    start_res.stdout or ""
+                ).strip()
                 raise ComponentNotReady(
                     f"pg_ctl start failed for {pgdata}: "
-                    f"{start_res.stderr.strip() or start_res.stdout.strip()}"
+                    f"{details or f'exit code {start_res.returncode} (see {pg_log})'}"
                 )
             self._started_by_us = True
         else:
