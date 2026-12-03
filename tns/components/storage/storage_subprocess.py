@@ -6,6 +6,8 @@ import argparse
 import itertools
 import logging
 import multiprocessing as mp
+import os
+import shutil
 import sys
 import threading
 import time
@@ -20,6 +22,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from manager import connect
 from tns.components.storage.check_tier import Worker
+from tns.helpers.platform import is_windows
 from tns.helpers.subprocess_worker import SubProcessWorker
 from tns.watchdog.subprocess_watchdog import RestartablePopen
 from tns.watchdog.thread_watchdog import RestartableThread, ThreadWatchDog
@@ -202,18 +205,45 @@ class TierCheckWorker(SubProcessWorker):
 
     def spawn_subprocess(self) -> RestartablePopen:
         """Spawn subprocess."""
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "tns.components.storage.storage_subprocess",
+            "--manager-port",
+            str(self._server_port),
+            "--manager-authkey",
+            str(self._authkey_store.authkey),
+        ]
+        if self._cpulimit is not None:
+            command.extend(["--cpulimit", str(self._cpulimit)])
+        command.extend(
+            [
+                "--workers",
+                str(self._workers),
+                "--loglevel",
+                "DEBUG",
+            ]
+        )
+
+        package_root = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "..", "..")
+        )
+        env = os.environ.copy()
+        existing_pythonpath = env.get("PYTHONPATH", "")
+        if existing_pythonpath:
+            entries = existing_pythonpath.split(os.pathsep)
+            if package_root not in entries:
+                env["PYTHONPATH"] = os.pathsep.join([package_root, existing_pythonpath])
+        else:
+            env["PYTHONPATH"] = package_root
+
         return RestartablePopen(
-            (
-                "python3 -u tns/components/storage/storage_subprocess.py "
-                f"--manager-port {self._server_port} "
-                f"--manager-authkey {self._authkey_store.authkey} "
-                f"--cpulimit {self._cpulimit} "
-                f"--workers {self._workers} "
-                f"--loglevel DEBUG"
-            ).split(" "),
+            command,
             name=self.subprocess_name,
             stdout=self._log_pipe,
             stderr=self._log_pipe,
+            env=env,
         )
 
     def send_command(
@@ -310,18 +340,26 @@ def get_parser() -> argparse.ArgumentParser:
 
 def initializer(cpulimit: int | None) -> None:
     """Initialize engine in process."""
-    # Limit CPU by spawning cpulimit
+    # Limit CPU by lowering priority and spawning cpulimit on POSIX
     pid = mp.current_process().pid
     if pid:
         ps = psutil.Process(pid)
-        ps.nice(20)
-    if pid and cpulimit is not None:
-        command = ["cpulimit", "-l", str(cpulimit), "-p", str(pid), "-z", "-q"]
-        LOGGER.debug(f"Running command: {command}")
-        RestartablePopen(
-            command,
-            register=False,
-        )
+        if is_windows():
+            below_normal = getattr(psutil, "BELOW_NORMAL_PRIORITY_CLASS", 0x4000)
+            ps.nice(below_normal)
+        else:
+            ps.nice(20)
+    if not is_windows() and pid and cpulimit is not None:
+        cpulimit_bin = shutil.which("cpulimit")
+        if cpulimit_bin:
+            command = [cpulimit_bin, "-l", str(cpulimit), "-p", str(pid), "-z", "-q"]
+            LOGGER.debug("Running command: %s", command)
+            RestartablePopen(
+                command,
+                register=False,
+            )
+        else:
+            LOGGER.debug("cpulimit binary not found; skipping CPU limit wrapper")
     # Set process name
     setproctitle.setproctitle(f"tns_storage_subprocess_{pid}")
 

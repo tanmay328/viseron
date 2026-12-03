@@ -64,6 +64,7 @@ from tns.components.storage.models import (
     PendingMove,
     Recordings,
 )
+from tns.components.storage.postgres import PostgresManager
 from tns.components.storage.storage_subprocess import TierCheckWorker
 from tns.components.storage.tier_handler import (
     EventClipTierHandler,
@@ -211,12 +212,30 @@ def _check_database_readiness(
 
 def setup(vis: TNS, config: StorageRoot) -> bool:
     """Set up storage component."""
+    postgres_manager = PostgresManager()
+    postgres_manager.ensure_started()
+
     # Check database readiness before initializing storage
-    if not _check_database_readiness(ENGINE):
+    try:
+        ready = _check_database_readiness(ENGINE)
+    except Exception:
+        postgres_manager.stop()
+        raise
+    if not ready:
+        postgres_manager.stop()
         raise ComponentNotReady("Database is not ready for connections")
 
-    vis.data[COMPONENT] = Storage(vis, config.storage)
-    vis.data[COMPONENT].initialize()
+    storage: Storage | None = None
+    try:
+        storage = Storage(vis, config.storage, postgres_manager=postgres_manager)
+        vis.data[COMPONENT] = storage
+        storage.initialize()
+    except Exception:
+        vis.data.pop(COMPONENT, None)
+        if storage is not None and getattr(storage, "engine", None):
+            storage.engine.dispose()
+        postgres_manager.stop()
+        raise
     return True
 
 
@@ -250,9 +269,16 @@ class Storage:
     size.
     """
 
-    def __init__(self, vis: TNS, config: StorageConfig) -> None:
+    def __init__(
+        self,
+        vis: TNS,
+        config: StorageConfig,
+        *,
+        postgres_manager: PostgresManager | None = None,
+    ) -> None:
         self._vis = vis
         self._config = config
+        self._postgres_manager = postgres_manager
         self._timelapse_tiers = config.timelapse.tiers if config.timelapse else []
         self._camera_tier_handlers: dict[
             str,
@@ -736,6 +762,8 @@ class Storage:
         self._timelapse_segment_encoder.stop()
         if self.engine:
             self.engine.dispose()
+        if self._postgres_manager:
+            self._postgres_manager.stop()
 
 
 def _get_tiers(
