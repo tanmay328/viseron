@@ -27,6 +27,7 @@ from tns.helpers.child_process_context import (
     get_child_process_context,
 )
 from tns.helpers.logs import SensitiveInformationFilter
+from tns.helpers.platform import is_windows
 from tns.helpers.validators import (
     UNDEFINED,
     CameraIdentifier,
@@ -133,7 +134,9 @@ from .const import (
     DESC_USERNAME,
     DESC_VIDEO_FILTERS,
     DESC_WIDTH,
+    ENV_HWACCEL_BACKEND,
     FFMPEG_LOGLEVELS,
+    HWACCEL_PROFILES,
     HWACCEL_VAAPI,
     STREAM_FORMAT_MAP,
 )
@@ -152,14 +155,44 @@ if TYPE_CHECKING:
     from tns.domains.object_detector.detected_object import DetectedObject
 
 
+LOGGER = logging.getLogger(__name__)
+
+
 def get_default_hwaccel_args() -> list[str]:
     """Return hardware acceleration args for FFmpeg."""
-    # Dont enable VA-API if CUDA is available
+    backend = os.getenv(ENV_HWACCEL_BACKEND, "").strip().lower()
+    if backend in ("cpu", "none"):
+        return DEFAULT_HWACCEL_ARGS
+    if backend == "vaapi":
+        if is_windows() or not os.path.exists("/dev/dri/renderD128"):
+            LOGGER.warning(
+                "VA-API hardware acceleration requested via %s, but "
+                "/dev/dri/renderD128 is unavailable on this host; falling back to CPU",
+                ENV_HWACCEL_BACKEND,
+            )
+            return DEFAULT_HWACCEL_ARGS
+        return HWACCEL_VAAPI
+    if backend in HWACCEL_PROFILES:
+        return HWACCEL_PROFILES[backend]
+    if backend:
+        LOGGER.warning(
+            "Unknown %s=%r; falling back to CPU decoding",
+            ENV_HWACCEL_BACKEND,
+            backend,
+        )
+        return DEFAULT_HWACCEL_ARGS
+
+    # CUDA decoding uses -c:v *_cuvid in Stream.get_decoder_codec().
+    if os.getenv(ENV_CUDA_SUPPORTED) == "true":
+        return DEFAULT_HWACCEL_ARGS
+
     if (
-        os.getenv(ENV_VAAPI_SUPPORTED) == "true"
-        and os.getenv(ENV_CUDA_SUPPORTED) != "true"
+        not is_windows()
+        and os.getenv(ENV_VAAPI_SUPPORTED) == "true"
+        and os.path.exists("/dev/dri/renderD128")
     ):
         return HWACCEL_VAAPI
+
     return DEFAULT_HWACCEL_ARGS
 
 

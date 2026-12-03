@@ -11,6 +11,8 @@ COMPONENT = "ffmpeg"
 DESC_COMPONENT = "FFmpeg Configuration."
 
 ENV_FFMPEG_PATH = "TNS_FFMPEG_PATH"
+ENV_FFPROBE_PATH = "TNS_FFPROBE_PATH"
+ENV_HWACCEL_BACKEND = "TNS_HWACCEL_BACKEND"
 FFMPEG_BACKEND_JETSON_ORIN_R39 = "jetson_orin_r39"
 ORIN_RAWVIDEO_OUTPUT = "pipe:__TNS_ORIN_RAWVIDEO_FD__"
 MAX_EMPTY_FRAMES = 10
@@ -63,6 +65,17 @@ FFPROBE_TIMEOUT = 15
 
 # Hardware acceleration constants
 HWACCEL_VAAPI = ["-hwaccel", "vaapi", "-vaapi_device", "/dev/dri/renderD128"]
+HWACCEL_D3D11VA = ["-hwaccel", "d3d11va"]
+HWACCEL_DXVA2 = ["-hwaccel", "dxva2"]
+HWACCEL_CUDA = ["-hwaccel", "cuda"]
+HWACCEL_QSV = ["-hwaccel", "qsv"]
+HWACCEL_PROFILES = {
+    "d3d11va": HWACCEL_D3D11VA,
+    "dxva2": HWACCEL_DXVA2,
+    "cuda": HWACCEL_CUDA,
+    "qsv": HWACCEL_QSV,
+    "vaapi": HWACCEL_VAAPI,
+}
 HWACCEL_CUDA_DECODER_CODEC_MAP = {
     "h264": "h264_cuvid",
     "h265": "hevc_cuvid",

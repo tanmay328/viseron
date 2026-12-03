@@ -7,6 +7,7 @@ import subprocess as sp
 from typing import TYPE_CHECKING, BinaryIO
 
 from tns.helpers.logs import LogPipe
+from tns.helpers.platform import is_windows
 from tns.watchdog.subprocess_watchdog import RestartablePopen
 
 from .const import ORIN_RAWVIDEO_OUTPUT
@@ -59,6 +60,10 @@ class FFmpegPipe:
 
     def _start_decoder_with_rawvideo_fd(self) -> None:
         """Create the pipe here; the forkserver payload contains no live FD."""
+        if is_windows():
+            raise RuntimeError(
+                "jetson_orin_r39 rawvideo FD transport is not supported on Windows"
+            )
         if (
             not self._decoder_command
             or self._decoder_command[-1] != ORIN_RAWVIDEO_OUTPUT

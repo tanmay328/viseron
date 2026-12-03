@@ -21,6 +21,12 @@ from tns.const import (
 from tns.exceptions import FFprobeError, FFprobeTimeout, StreamInformationError
 from tns.helpers import escape_string
 from tns.helpers.logs import LogPipe, UnhelpfullLogFilter
+from tns.helpers.platform import (
+    find_ffmpeg_binary,
+    find_ffprobe_binary,
+    is_container,
+    is_windows,
+)
 from tns.helpers.validators import UNDEFINED
 from tns.watchdog.subprocess_watchdog import RestartablePopen
 
@@ -61,6 +67,7 @@ from .const import (
     DEFAULT_FFMPEG_RECOVERABLE_ERRORS,
     DEFAULT_RECORDER_AUDIO_CODEC,
     ENV_FFMPEG_PATH,
+    ENV_HWACCEL_BACKEND,
     FFMPEG_BACKEND_JETSON_ORIN_R39,
     FFMPEG_LOGLEVELS,
     FFPROBE_LOGLEVELS,
@@ -178,6 +185,7 @@ class Stream:
         self.color_plane_height = int(self.height * 1.5)
         self.frame_bytes_size = int(self.width * self.height * 1.5)
 
+        self._ffmpeg_binary = self.resolve_ffmpeg_executable()
         self.create_symlink(self.alias)
         self.create_symlink(self.segments_alias)
 
@@ -208,15 +216,32 @@ class Stream:
         return f"ffmpeg_{self._camera_identifier}_seg"
 
     @staticmethod
+    def resolve_ffmpeg_executable() -> str:
+        """Resolve the native FFmpeg executable path."""
+        return find_ffmpeg_binary() or "ffmpeg"
+
+    def executable_for_command(self, alias: str) -> str:
+        """Return the executable path for an FFmpeg subprocess command."""
+        symlink_path = f"/home/abc/bin/{alias}"
+        if is_container() and os.path.exists(symlink_path):
+            return symlink_path
+        ffmpeg_binary = getattr(self, "_ffmpeg_binary", None)
+        if ffmpeg_binary:
+            return ffmpeg_binary
+        return self.resolve_ffmpeg_executable()
+
+    @staticmethod
     def create_symlink(alias: str) -> None:
-        """Create a symlink to FFmpeg executable.
+        """Create a symlink to FFmpeg executable inside containers.
 
         This is done to know which FFmpeg command belongs to which camera.
         """
-        path = os.getenv(ENV_FFMPEG_PATH)
+        if not is_container() or not os.path.isdir("/home/abc/bin"):
+            return
 
+        path = os.getenv(ENV_FFMPEG_PATH) or find_ffmpeg_binary()
         if not path:
-            raise RuntimeError("FFmpeg path not set")
+            return
 
         try:
             os.symlink(path, f"/home/abc/bin/{alias}")
@@ -358,7 +383,10 @@ class Stream:
                 codec_map = HWACCEL_RPI4_DECODER_CODEC_MAP
             elif os.getenv(ENV_JETSON_NANO) == "true":
                 codec_map = HWACCEL_JETSON_NANO_DECODER_CODEC_MAP
-            elif os.getenv(ENV_CUDA_SUPPORTED) == "true":
+            elif (
+                os.getenv(ENV_CUDA_SUPPORTED) == "true"
+                or os.getenv(ENV_HWACCEL_BACKEND, "").strip().lower() == "cuda"
+            ):
                 codec_map = HWACCEL_CUDA_DECODER_CODEC_MAP
             if codec_map:
                 codec = codec_map.get(stream_codec, None)
@@ -509,6 +537,7 @@ class Stream:
 
     def segment_args(self) -> list[str]:
         """Generate FFmpeg segment args."""
+        segment_pattern = "%Y%m%d%H%M%S.m4s" if is_windows() else "%s.m4s"
         return (
             [
                 "-f",
@@ -526,7 +555,7 @@ class Stream:
                 "-hls_segment_filename",
                 os.path.join(
                     self._camera.temp_segments_folder,
-                    "%s.m4s",
+                    segment_pattern,
                 ),
             ]
             + self.encoder_codec_args()
@@ -569,7 +598,7 @@ class Stream:
             self._config, self._mainstream.codec, self._mainstream.url
         )
         return (
-            [self.segments_alias]
+            [self.executable_for_command(self.segments_alias)]
             + self._config[CONFIG_GLOBAL_ARGS]
             + ["-loglevel"]
             + [self._config[CONFIG_FFMPEG_LOGLEVEL]]
@@ -607,7 +636,7 @@ class Stream:
             camera_segment_args = self.segment_args()
 
         return (
-            [self.alias]
+            [self.executable_for_command(self.alias)]
             + self._config[CONFIG_GLOBAL_ARGS]
             + ["-loglevel"]
             + [self._config[CONFIG_FFMPEG_LOGLEVEL]]
@@ -699,7 +728,7 @@ class FFprobe:
         """Run FFprobe command."""
         ffprobe_command = (
             [
-                "ffprobe",
+                find_ffprobe_binary() or "ffprobe",
                 "-hide_banner",
                 "-loglevel",
             ]
