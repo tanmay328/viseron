@@ -14,22 +14,26 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-import gi
 import setproctitle
+
+try:
+    import gi
+
+    gi.require_version("Gst", "1.0")
+    gi.require_version("GstApp", "1.0")
+    from gi.repository import GLib, Gst, GstApp  # noqa: F401
+except (ImportError, ValueError) as _err:
+    GI_IMPORT_ERROR: Exception | None = _err
+    GLib = None
+    Gst = None
+    GstApp = None
+else:
+    GI_IMPORT_ERROR = None
 
 from tns.helpers import pop_if_full
 from tns.helpers.logs import enable_child_logging
 
 from .const import CONFIG_LOGLEVEL_TO_GSTREAMER, GSTREAMER_LOGLEVEL_TO_PYTHON
-
-# pylint: disable=useless-suppression
-# pylint: disable=wrong-import-position,wrong-import-order,no-name-in-module
-gi.require_version("Gst", "1.0")
-gi.require_version("GstApp", "1.0")
-from gi.repository import GLib, Gst, GstApp  # noqa: E402
-
-# pylint: enable=useless-suppression
-# pylint: enable=wrong-import-position,wrong-import-order,no-name-in-module
 
 if TYPE_CHECKING:
     from multiprocessing import Queue
@@ -124,7 +128,7 @@ class GstRunner:
     ) -> None:
         """Handle GStreamer log messages."""
         self._logger_gstreamer.log(
-            GSTREAMER_LOGLEVEL_TO_PYTHON[level],
+            GSTREAMER_LOGLEVEL_TO_PYTHON.get(level, logging.INFO),
             "%s %s:%s:%s: %s",
             category.get_name(),
             file,
@@ -135,6 +139,19 @@ class GstRunner:
 
     def run(self) -> None:
         """Run the GStreamer pipeline until the exit event is set."""
+        if Gst is not None and not GSTREAMER_LOGLEVEL_TO_PYTHON:
+            GSTREAMER_LOGLEVEL_TO_PYTHON.update(
+                {
+                    Gst.DebugLevel.NONE: logging.NOTSET,
+                    Gst.DebugLevel.ERROR: logging.ERROR,
+                    Gst.DebugLevel.WARNING: logging.WARNING,
+                    Gst.DebugLevel.FIXME: logging.INFO,
+                    Gst.DebugLevel.INFO: logging.INFO,
+                    Gst.DebugLevel.DEBUG: logging.DEBUG,
+                    Gst.DebugLevel.LOG: logging.DEBUG,
+                    Gst.DebugLevel.TRACE: logging.DEBUG,
+                }
+            )
         mainloop = GLib.MainLoop()
 
         Gst.init(None)
@@ -167,6 +184,10 @@ def run_gstreamer(
     exit_event: Event,
 ) -> None:
     """Entrypoint of the GStreamer child process."""
+    if Gst is None:
+        raise RuntimeError(
+            f"PyGObject / GStreamer runtime unavailable: {GI_IMPORT_ERROR}"
+        )
     setproctitle.setproctitle(config.alias)
     enable_child_logging(config.sensitive_strings, config.log_level)
     GstRunner(config, frame_queue, exit_event).run()

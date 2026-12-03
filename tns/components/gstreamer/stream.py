@@ -16,12 +16,14 @@ from tns.const import (
     ENV_RASPBERRYPI5,
 )
 from tns.domains.camera.shared_frames import SharedFrame
+from tns.exceptions import DomainNotReady
 from tns.helpers import pop_if_full
 from tns.helpers.child_process_context import (
     CHILD_PROCESS_START_METHOD,
     get_child_process_context,
 )
 from tns.helpers.logs import SensitiveInformationFilter, UnhelpfullLogFilter
+from tns.helpers.platform import is_container, is_windows
 from tns.watchdog.process_watchdog import RestartableProcess
 
 from .const import (
@@ -29,6 +31,7 @@ from .const import (
     CONFIG_GSTREAMER_RECOVERABLE_ERRORS,
     CONFIG_RAW_PIPELINE,
     ENV_GSTREAMER_PATH,
+    GI_AVAILABLE,
     PIXEL_FORMAT,
 )
 from .gst_process import GstProcessConfig, gst_logger_names, run_gstreamer
@@ -53,6 +56,8 @@ class Stream(FFmpegStream):
         camera_identifier: str,
         attempt: int = 1,
     ) -> None:
+        if not GI_AVAILABLE:
+            raise DomainNotReady("GStreamer PyGObject ('gi') runtime is not installed")
         self._logger = logging.getLogger(__name__ + "." + camera_identifier)
         self._logger.addFilter(
             UnhelpfullLogFilter(config[CONFIG_GSTREAMER_RECOVERABLE_ERRORS])
@@ -86,13 +91,13 @@ class Stream(FFmpegStream):
         self._pipeline: AbstractPipeline
         if self._config[CONFIG_RAW_PIPELINE]:
             self._pipeline = RawPipeline(config)
-        elif os.getenv(ENV_RASPBERRYPI3) == "true":
+        elif not is_windows() and os.getenv(ENV_RASPBERRYPI3) == "true":
             self._pipeline = BasePipeline(config, self, camera)
-        elif os.getenv(ENV_RASPBERRYPI4) == "true":
+        elif not is_windows() and os.getenv(ENV_RASPBERRYPI4) == "true":
             self._pipeline = BasePipeline(config, self, camera)
-        elif os.getenv(ENV_RASPBERRYPI5) == "true":
+        elif not is_windows() and os.getenv(ENV_RASPBERRYPI5) == "true":
             self._pipeline = BasePipeline(config, self, camera)
-        elif os.getenv(ENV_JETSON_NANO) == "true":
+        elif not is_windows() and os.getenv(ENV_JETSON_NANO) == "true":
             self._pipeline = JetsonPipeline(config, self, camera)
         elif os.getenv(ENV_CUDA_SUPPORTED) == "true":
             self._pipeline = BasePipeline(config, self, camera)
@@ -116,14 +121,16 @@ class Stream(FFmpegStream):
 
     @staticmethod
     def create_symlink(alias) -> None:
-        """Create a symlink to GStreamer executable.
+        """Create a symlink to GStreamer executable inside containers.
 
         This is done to know which GStreamer command belongs to which camera.
         """
-        path = os.getenv(ENV_GSTREAMER_PATH)
+        if not is_container() or not os.path.isdir("/home/abc/bin"):
+            return
 
+        path = os.getenv(ENV_GSTREAMER_PATH)
         if not path:
-            raise RuntimeError("GStreamer path not set")
+            return
 
         try:
             os.symlink(path, f"/home/abc/bin/{alias}")

@@ -4,9 +4,18 @@
 from __future__ import annotations
 
 import logging
-from typing import Final, TypedDict
+from typing import Any, Final, TypedDict
 
-import gi
+try:
+    import gi
+
+    gi.require_version("Gst", "1.0")
+    from gi.repository import Gst
+except (ImportError, ValueError):
+    GI_AVAILABLE = False
+    Gst = None
+else:
+    GI_AVAILABLE = True
 
 COMPONENT = "gstreamer"
 
@@ -22,14 +31,6 @@ DEFAULT_RESTART_DELAY = 5
 MAX_RESTART_DELAY = 60
 
 RECORDER = "recorder"
-
-# pylint: disable=useless-suppression
-# pylint: disable=wrong-import-position,wrong-import-order,no-name-in-module
-gi.require_version("Gst", "1.0")
-from gi.repository import Gst  # noqa: E402
-
-# enable: disable=useless-suppression
-# enable: disable=wrong-import-position,wrong-import-order,no-name-in-module
 
 
 class StreamFormat(TypedDict):
@@ -89,25 +90,35 @@ VAAPI_DECODER_ELEMENT_MAP = {
 
 PIXEL_FORMAT = "NV12"
 
-CONFIG_LOGLEVEL_TO_GSTREAMER = {
-    "error": Gst.DebugLevel.ERROR,
-    "warning": Gst.DebugLevel.WARNING,
-    "fixme": Gst.DebugLevel.FIXME,
-    "info": Gst.DebugLevel.INFO,
-    "debug": Gst.DebugLevel.DEBUG,
-    "trace": Gst.DebugLevel.TRACE,
-}
-
-GSTREAMER_LOGLEVEL_TO_PYTHON = {
-    Gst.DebugLevel.NONE: logging.NOTSET,
-    Gst.DebugLevel.ERROR: logging.ERROR,
-    Gst.DebugLevel.WARNING: logging.WARNING,
-    Gst.DebugLevel.FIXME: logging.INFO,
-    Gst.DebugLevel.INFO: logging.INFO,
-    Gst.DebugLevel.DEBUG: logging.DEBUG,
-    Gst.DebugLevel.LOG: logging.DEBUG,
-    Gst.DebugLevel.TRACE: logging.DEBUG,
-}
+if Gst is not None:
+    CONFIG_LOGLEVEL_TO_GSTREAMER: dict[str, Any] = {
+        "error": Gst.DebugLevel.ERROR,
+        "warning": Gst.DebugLevel.WARNING,
+        "fixme": Gst.DebugLevel.FIXME,
+        "info": Gst.DebugLevel.INFO,
+        "debug": Gst.DebugLevel.DEBUG,
+        "trace": Gst.DebugLevel.TRACE,
+    }
+    GSTREAMER_LOGLEVEL_TO_PYTHON: dict[Any, int] = {
+        Gst.DebugLevel.NONE: logging.NOTSET,
+        Gst.DebugLevel.ERROR: logging.ERROR,
+        Gst.DebugLevel.WARNING: logging.WARNING,
+        Gst.DebugLevel.FIXME: logging.INFO,
+        Gst.DebugLevel.INFO: logging.INFO,
+        Gst.DebugLevel.DEBUG: logging.DEBUG,
+        Gst.DebugLevel.LOG: logging.DEBUG,
+        Gst.DebugLevel.TRACE: logging.DEBUG,
+    }
+else:
+    CONFIG_LOGLEVEL_TO_GSTREAMER = {
+        "error": 1,
+        "warning": 2,
+        "fixme": 3,
+        "info": 4,
+        "debug": 5,
+        "trace": 6,
+    }
+    GSTREAMER_LOGLEVEL_TO_PYTHON = {}
 
 # STREAM_SCHEMA constants
 CONFIG_STREAM_FORMAT = "stream_format"

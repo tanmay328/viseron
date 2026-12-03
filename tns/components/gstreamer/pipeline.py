@@ -7,6 +7,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from tns.const import CAMERA_SEGMENT_DURATION, ENV_VAAPI_SUPPORTED
+from tns.helpers.platform import is_windows
 
 from .const import (
     CONFIG_AUDIO_CODEC,
@@ -134,7 +135,7 @@ class BasePipeline(AbstractPipeline):
         Returns decoder element from override map if it exists.
         Otherwise we assume the decoder element shares name with the codec.
         """
-        if os.getenv(ENV_VAAPI_SUPPORTED) == "true":
+        if not is_windows() and os.getenv(ENV_VAAPI_SUPPORTED) == "true":
             decoder_element = VAAPI_DECODER_ELEMENT_MAP.get(
                 self._stream.mainstream.codec, None
             )
