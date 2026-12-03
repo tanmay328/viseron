@@ -5,7 +5,6 @@ import logging
 import voluptuous as vol
 
 from tns import TNS
-from tns.components.codeprojectai.face_recognition import CodeProjectAITrain
 from tns.domains import OptionalDomain, RequireDomain, setup_domain
 from tns.domains.face_recognition import (
     BASE_CONFIG_SCHEMA as FACE_RECOGNITION_BASE_CONFIG_SCHEMA,
@@ -18,6 +17,7 @@ from tns.domains.object_detector import (
     BASE_CONFIG_SCHEMA as OBJECT_DETECTOR_BASE_CONFIG_SCHEMA,
 )
 from tns.domains.object_detector.const import CONFIG_CAMERAS
+from tns.exceptions import ComponentNotReady
 from tns.helpers.schemas import FLOAT_MIN_ZERO_MAX_ONE
 from tns.helpers.validators import Maybe
 
@@ -114,6 +114,14 @@ def setup(_vis: TNS, config) -> bool:
 
     if config.get(CONFIG_FACE_RECOGNITION, None):
         if config[CONFIG_FACE_RECOGNITION][CONFIG_TRAIN]:
+            try:
+                from tns.components.codeprojectai.face_recognition import (  # noqa: PLC0415
+                    CodeProjectAITrain,
+                )
+            except ImportError as err:
+                raise ComponentNotReady(
+                    f"Optional dependency missing for codeprojectai: {err}"
+                ) from err
             CodeProjectAITrain(config)
 
     return True

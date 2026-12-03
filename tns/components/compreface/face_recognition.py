@@ -8,11 +8,11 @@ import threading
 from typing import TYPE_CHECKING, Any
 
 import cv2
-from compreface import CompreFace
 
 from tns.domains.face_recognition import AbstractFaceRecognition
 from tns.domains.face_recognition.binary_sensor import FaceDetectionBinarySensor
 from tns.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH, DOMAIN
+from tns.exceptions import DomainNotReady
 from tns.helpers import calculate_absolute_coords, get_image_files_in_folder
 
 from .const import (
@@ -34,6 +34,7 @@ from .const import (
 
 if TYPE_CHECKING:
     import numpy as np
+    from compreface import CompreFace
     from compreface.service.recognition_service import RecognitionService
 
     from tns import TNS
@@ -185,6 +186,13 @@ class CompreFaceService:
     """CompreFace service."""
 
     def __init__(self, config: dict[str, Any]) -> None:
+        try:
+            from compreface import CompreFace  # noqa: PLC0415
+        except ImportError as err:
+            raise DomainNotReady(
+                f"Optional dependency 'compreface-sdk' missing: {err}"
+            ) from err
+
         options = {
             CONFIG_LIMIT: config[CONFIG_FACE_RECOGNITION][CONFIG_LIMIT],
             CONFIG_DET_PROB_THRESHOLD: config[CONFIG_FACE_RECOGNITION][
