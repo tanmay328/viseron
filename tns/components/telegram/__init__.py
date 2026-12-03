@@ -3,29 +3,20 @@
 from __future__ import annotations
 
 import asyncio
+from collections import defaultdict
+from contextlib import ExitStack
 import logging
 import os
-from collections import defaultdict
 from textwrap import dedent
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+import uuid
 
 import cv2
-from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.constants import ParseMode
-from telegram.error import TelegramError
-from telegram.ext import (
-    Application,
-    CallbackContext,
-    CallbackQueryHandler,
-    CommandHandler,
-)
-from telegram.request import HTTPXRequest
 
 from tns.components.onvif.const import COMPONENT as ONVIF_COMPONENT
 from tns.components.storage.models import TriggerTypes
-from tns.components.telegram.ptz_control import TelegramPTZ
 from tns.components.telegram.utils import limit_user_access
-from tns.const import TNS_SIGNAL_SHUTDOWN
+from tns.const import TEMP_DIR, TNS_SIGNAL_SHUTDOWN
 from tns.domains.camera.const import (
     DOMAIN as CAMERA_DOMAIN,
     EVENT_RECORDER_COMPLETE,
@@ -46,16 +37,59 @@ from .config import TelegramCameraConfig, TelegramConfig, TelegramRoot
 from .const import COMPONENT, DATA_NOTIFIER, DATA_PTZ, DEFAULT_DETECTION_LABELS
 
 if TYPE_CHECKING:
+    from telegram import Bot, Update
+    from telegram.ext import Application, CallbackContext
+
     from tns import Event, TNS
     from tns.domains.camera import AbstractCamera
+else:
+    Bot = None
+    Application = None
 
 LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = TelegramRoot
 
 
+def _import_telegram() -> dict[str, Any]:
+    """Lazy-import python-telegram-bot symbols."""
+    try:
+        from telegram import (  # noqa: PLC0415
+            Bot as telegram_bot,
+            InlineKeyboardButton,
+            InlineKeyboardMarkup,
+        )
+        from telegram.constants import ParseMode  # noqa: PLC0415
+        from telegram.error import TelegramError  # noqa: PLC0415
+        from telegram.ext import (  # noqa: PLC0415
+            Application as telegram_application,
+            CallbackQueryHandler,
+            CommandHandler,
+        )
+        from telegram.request import HTTPXRequest  # noqa: PLC0415
+    except ImportError as err:
+        raise ComponentNotReady(
+            f"Optional dependency 'python-telegram-bot' missing: {err}"
+        ) from err
+
+    return {
+        "Bot": Bot if Bot is not None else telegram_bot,
+        "Application": (
+            Application if Application is not None else telegram_application
+        ),
+        "HTTPXRequest": HTTPXRequest,
+        "InlineKeyboardButton": InlineKeyboardButton,
+        "InlineKeyboardMarkup": InlineKeyboardMarkup,
+        "ParseMode": ParseMode,
+        "TelegramError": TelegramError,
+        "CallbackQueryHandler": CallbackQueryHandler,
+        "CommandHandler": CommandHandler,
+    }
+
+
 def setup(vis: TNS, config: TelegramRoot) -> bool:
     """Set up the telegram component."""
+    _import_telegram()
     component_config = config.telegram
     vis.data[COMPONENT] = {}
 
@@ -73,6 +107,14 @@ def setup(vis: TNS, config: TelegramRoot) -> bool:
     if not onvif_configured:
         LOGGER.info("No ONVIF component. Won't start Telegram PTZ Controller.")
     else:
+        try:
+            from tns.components.telegram.ptz_control import (  # noqa: PLC0415
+                TelegramPTZ,
+            )
+        except ImportError as err:
+            raise ComponentNotReady(
+                f"Optional dependency 'python-telegram-bot' missing: {err}"
+            ) from err
         telegram_ptz = TelegramPTZ(vis, component_config, telegram_notifier)
 
     vis.data[COMPONENT][DATA_NOTIFIER] = telegram_notifier
@@ -105,6 +147,8 @@ def rescale_image_cv2(image_path, max_size):
     """Rescale an image using OpenCV."""
     # Load the image
     img = cv2.imread(image_path)
+    if img is None:
+        return None
     height, width = img.shape[:2]
 
     # Calculate the new dimensions
@@ -118,8 +162,11 @@ def rescale_image_cv2(image_path, max_size):
     # Rescale the image
     resized_img = cv2.resize(img, (new_width, new_height), interpolation=cv2.INTER_AREA)
 
-    # Save the resized image
-    resized_image_path = "rescaled_thumbnail.jpg"
+    # Save the resized image in TEMP_DIR to avoid CWD writes
+    os.makedirs(TEMP_DIR, exist_ok=True)
+    resized_image_path = os.path.join(
+        TEMP_DIR, f"telegram_thumb_{uuid.uuid4().hex}.jpg"
+    )
     cv2.imwrite(resized_image_path, resized_img)
     return resized_image_path
 
@@ -131,7 +178,8 @@ class TelegramEventNotifier:
     """
 
     def __init__(self, vis: TNS, config: TelegramConfig) -> None:
-        request = HTTPXRequest(
+        self._tg = _import_telegram()
+        request = self._tg["HTTPXRequest"](
             connect_timeout=60,
             read_timeout=60,
             write_timeout=60,
@@ -146,8 +194,10 @@ class TelegramEventNotifier:
         self._sensitive_string_tracker.add_sensitive_string(escape_string(bot_token))
         self._chat_ids = config.telegram_chat_ids
         self._loop = asyncio.new_event_loop()
-        self._bot = Bot(token=bot_token)
-        self._app = Application.builder().request(request).token(bot_token).build()
+        self._bot = self._tg["Bot"](token=bot_token)
+        self._app = (
+            self._tg["Application"].builder().request(request).token(bot_token).build()
+        )
         self._stop_event = asyncio.Event()
         self._active_camera_identifier: str = next(iter(config.cameras), "")
         self._event_listeners = []
@@ -251,34 +301,45 @@ class TelegramEventNotifier:
             if matching_object is not None:
                 caption += f" detected a {matching_object.label}"
 
-            if event_data.data.recording.thumbnail_path and os.path.exists(
-                event_data.data.recording.thumbnail_path
-            ):
-                thumb = rescale_image_cv2(
-                    event_data.data.recording.thumbnail_path, max_size=320
-                )
-            else:
-                thumb = None
-
-            for chat_id in self._chat_ids:
-                with open(file, "rb") as video_file:
-                    await self._bot.send_video(
-                        chat_id=chat_id,
-                        thumbnail=thumb,  # is ignored by telegram for small videos
-                        video=video_file,
-                        caption=caption,
+            thumb: str | None = None
+            try:
+                if event_data.data.recording.thumbnail_path and os.path.exists(
+                    event_data.data.recording.thumbnail_path
+                ):
+                    thumb = rescale_image_cv2(
+                        event_data.data.recording.thumbnail_path, max_size=320
                     )
+
+                for chat_id in self._chat_ids:
+                    with ExitStack() as stack:
+                        video_file = stack.enter_context(open(file, "rb"))
+                        thumb_file = (
+                            stack.enter_context(open(thumb, "rb"))
+                            if thumb is not None
+                            else None
+                        )
+                        # thumbnail is ignored by telegram for small videos
+                        await self._bot.send_video(
+                            chat_id=chat_id,
+                            thumbnail=thumb_file,
+                            video=video_file,
+                            caption=caption,
+                        )
+            finally:
+                if thumb is not None and os.path.exists(thumb):
+                    os.remove(thumb)
         if (
             event_data.data.recording.thumbnail_path
             and os.path.exists(event_data.data.recording.thumbnail_path)
             and self._config.send_detection_thumbnail
         ):
             for chat_id in self._chat_ids:
-                await self._bot.send_photo(
-                    chat_id=chat_id,
-                    photo=open(event_data.data.recording.thumbnail_path, "rb"),
-                    caption=f"Thumbnail for {event_data.data.camera.identifier}",
-                )
+                with open(event_data.data.recording.thumbnail_path, "rb") as photo_file:
+                    await self._bot.send_photo(
+                        chat_id=chat_id,
+                        photo=photo_file,
+                        caption=f"Thumbnail for {event_data.data.camera.identifier}",
+                    )
         if self._config.send_detection_message:
             for chat_id in self._chat_ids:
                 await self._bot.send_message(
@@ -288,20 +349,22 @@ class TelegramEventNotifier:
 
     async def _listen(self) -> None:
         """Start listening for commands from Telegram."""
-        self._app.add_handler(CommandHandler("record", self._record))
-        self._app.add_handler(CommandHandler("r", self._record))
-        self._app.add_handler(CommandHandler("stop_recorder", self._stop_recorder))
-        self._app.add_handler(CommandHandler("sr", self._stop_recorder))
-        self._app.add_handler(CommandHandler("list", self._list_cams))
-        self._app.add_handler(CommandHandler("li", self._list_cams))
-        self._app.add_handler(CommandHandler("select", self._list_cams))
-        self._app.add_handler(CommandHandler("which", self._which_cam))
-        self._app.add_handler(CommandHandler("w", self._which_cam))
-        self._app.add_handler(CommandHandler("toggle", self._toggle_camera))
-        self._app.add_handler(CommandHandler("t", self._toggle_camera))
-        self._app.add_handler(CommandHandler("snapshot", self._snapshot))
-        self._app.add_handler(CommandHandler("help", self._help))
-        self._app.add_handler(CallbackQueryHandler(self._callback_parser))
+        command_handler = self._tg["CommandHandler"]
+        callback_query_handler = self._tg["CallbackQueryHandler"]
+        self._app.add_handler(command_handler("record", self._record))
+        self._app.add_handler(command_handler("r", self._record))
+        self._app.add_handler(command_handler("stop_recorder", self._stop_recorder))
+        self._app.add_handler(command_handler("sr", self._stop_recorder))
+        self._app.add_handler(command_handler("list", self._list_cams))
+        self._app.add_handler(command_handler("li", self._list_cams))
+        self._app.add_handler(command_handler("select", self._list_cams))
+        self._app.add_handler(command_handler("which", self._which_cam))
+        self._app.add_handler(command_handler("w", self._which_cam))
+        self._app.add_handler(command_handler("toggle", self._toggle_camera))
+        self._app.add_handler(command_handler("t", self._toggle_camera))
+        self._app.add_handler(command_handler("snapshot", self._snapshot))
+        self._app.add_handler(command_handler("help", self._help))
+        self._app.add_handler(callback_query_handler(self._callback_parser))
 
         try:
             await self._app.initialize()
@@ -374,12 +437,14 @@ class TelegramEventNotifier:
         The user can select a camera to switch to by clicking on the camera name.
         """
         try:
+            inline_keyboard_button = self._tg["InlineKeyboardButton"]
+            inline_keyboard_markup = self._tg["InlineKeyboardMarkup"]
             keyboard = []
             cameras = self.get_cameras() or {}
             for cam in cameras.values():
                 keyboard.append(
                     [
-                        InlineKeyboardButton(
+                        inline_keyboard_button(
                             f"{cam.name or cam.identifier}",
                             callback_data=f"{cam.identifier}",
                         )
@@ -389,11 +454,11 @@ class TelegramEventNotifier:
                 if len(cameras) > 0:
                     await update.message.reply_text(
                         "Select a camera",
-                        reply_markup=InlineKeyboardMarkup(keyboard),
+                        reply_markup=inline_keyboard_markup(keyboard),
                     )
                 else:
                     await update.message.reply_text("No cameras registered.")
-        except TelegramError as e:
+        except self._tg["TelegramError"] as e:
             LOGGER.error(e)
 
     @limit_user_access
@@ -403,7 +468,7 @@ class TelegramEventNotifier:
             if self.active_camera_identifier:
                 await update.message.reply_text(
                     f"Active camera: <b>{self.active_camera_identifier}</b>",
-                    parse_mode=ParseMode.HTML,
+                    parse_mode=self._tg["ParseMode"].HTML,
                 )
             else:
                 await update.message.reply_text("No camera selected.")
@@ -418,7 +483,7 @@ class TelegramEventNotifier:
                 await update.message.reply_photo(
                     photo=snapshot,
                     caption=f"Snapshot from <b>{cam.name or cam.identifier}</b>",
-                    parse_mode=ParseMode.HTML,
+                    parse_mode=self._tg["ParseMode"].HTML,
                 )
         else:
             if update.message:
@@ -434,14 +499,14 @@ class TelegramEventNotifier:
                 if update.message:
                     await update.message.reply_text(
                         f"<b>{cam.name or cam.identifier}</b> is turned off.",
-                        parse_mode=ParseMode.HTML,
+                        parse_mode=self._tg["ParseMode"].HTML,
                     )
             else:
                 cam.start_camera()
                 if update.message:
                     await update.message.reply_text(
                         f"<b>{cam.name or cam.identifier}</b> is turned on.",
-                        parse_mode=ParseMode.HTML,
+                        parse_mode=self._tg["ParseMode"].HTML,
                     )
 
     @limit_user_access
@@ -500,7 +565,7 @@ class TelegramEventNotifier:
                 await update.message.reply_text(
                     f"Started manual recording for camera <b>{cam.identifier}</b> with "
                     f"{f'duration {duration}s' if duration else 'no duration'}.",
-                    parse_mode=ParseMode.HTML,
+                    parse_mode=self._tg["ParseMode"].HTML,
                 )
             if duration:
                 await asyncio.sleep(duration)
@@ -557,11 +622,12 @@ class TelegramEventNotifier:
         if not self._app:
             return
 
+        command_handler = self._tg["CommandHandler"]
         handler_commands = defaultdict(list)
         handlers = list(self._app.handlers[0])
 
         for handler in handlers:
-            if isinstance(handler, CommandHandler):
+            if isinstance(handler, command_handler):
                 command = list(handler.commands)[0]
                 handler_commands[handler.callback].append(command)
 

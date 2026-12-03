@@ -305,6 +305,7 @@ class GotifyEventNotifier:
             webserver = self._vis.data.get(WEBSERVER_COMPONENT)
 
             # Save the image with configured quality
+            os.makedirs(PUBLIC_IMAGES_PATH, exist_ok=True)
             quality = self._config.image_quality
             cv2.imwrite(image_file, image, [cv2.IMWRITE_JPEG_QUALITY, quality])
 
