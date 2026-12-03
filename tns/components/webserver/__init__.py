@@ -446,9 +446,7 @@ class Webserver(threading.Thread):
                 LOGGER.debug("Closing websocket connection, %s", connection)
                 await connection.force_close()
 
-            for connection in list(
-                self._vis.data.get(LIVE_PROXY_CONNECTIONS, [])
-            ):
+            for connection in list(self._vis.data.get(LIVE_PROXY_CONNECTIONS, [])):
                 LOGGER.debug("Closing live proxy connection, %s", connection)
                 await connection.force_close()
 
