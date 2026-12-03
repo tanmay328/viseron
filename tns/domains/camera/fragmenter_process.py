@@ -83,7 +83,7 @@ def _extract_extinf_number(playlist_content: str, file: str) -> float | None:
 def _extract_program_date_time(
     playlist_content: str, file: str
 ) -> datetime.datetime | None:
-    """Extract the EXT-X-PROGRAM-DATE-TIME number from a HLS playlist."""
+    """Extract the EXT-X-PROGRAM-DATE-TIME timestamp from an HLS playlist."""
     escaped_file = re.escape(file)
     pattern = (
         r"#EXT-X-PROGRAM-DATE-TIME:"
@@ -94,12 +94,14 @@ def _extract_program_date_time(
 
     try:
         if match:
-            # Remove timezone information since fromisoformat does not support it
-            no_tz = re.sub(r"\+[0-9]{4}$", "", match.group(1))
-            # Adjust according to local timezone
-            return (datetime.datetime.fromisoformat(no_tz) - get_utc_offset()).replace(
-                tzinfo=datetime.timezone.utc
-            )
+            raw_ts = match.group(1).strip()
+            # Python <3.11 fromisoformat does not accept 'Z' or '+HHMM' without ':'
+            normalized_ts = re.sub(r"Z$", "+00:00", raw_ts)
+            normalized_ts = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", normalized_ts)
+            parsed = datetime.datetime.fromisoformat(normalized_ts)
+            if parsed.tzinfo is not None:
+                return parsed.astimezone(datetime.timezone.utc)
+            return (parsed - get_utc_offset()).replace(tzinfo=datetime.timezone.utc)
     except ValueError:
         pass
     return None

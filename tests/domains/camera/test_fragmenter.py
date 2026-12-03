@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import os
 import shutil
+import sys
 import tempfile
 import threading
 from unittest.mock import MagicMock, Mock, call, patch
@@ -29,7 +30,10 @@ from tns.domains.camera.fragmenter_process import (
     fragmenter_logger_names,
 )
 from tns.helpers import utcnow
-from tns.helpers.child_process_context import get_child_process_context
+from tns.helpers.child_process_context import (
+    CHILD_PROCESS_START_METHOD,
+    get_child_process_context,
+)
 
 from tests.common import pickle_for_child_process
 
@@ -389,9 +393,38 @@ def _fragmenter_work(temp_segments_folder: str, segments_folder: str) -> Fragmen
     )
 
 
+def _pickle_work_for_child(obj):
+    """Pickle obj for a child process, providing DuplicateHandle on Windows."""
+    if sys.platform != "win32":
+        return pickle_for_child_process(obj)
+
+    import _winapi  # noqa: PLC0415
+    from multiprocessing.context import set_spawning_popen  # noqa: PLC0415
+
+    class _Win32SpawningPopen:
+        @staticmethod
+        def duplicate_for_child(handle: int) -> int:
+            return _winapi.DuplicateHandle(
+                _winapi.GetCurrentProcess(),
+                handle,
+                _winapi.GetCurrentProcess(),
+                0,
+                False,
+                _winapi.DUPLICATE_SAME_ACCESS,
+            )
+
+    with patch(
+        "tests.common.set_spawning_popen",
+        side_effect=lambda value: set_spawning_popen(
+            None if value is None else _Win32SpawningPopen()
+        ),
+    ):
+        return pickle_for_child_process(obj)
+
+
 def test_fragmenter_work_is_picklable() -> None:
-    """The work crosses a forkserver boundary, so it must pickle."""
-    restored = pickle_for_child_process(
+    """The work crosses a child-process boundary, so it must pickle."""
+    restored = _pickle_work_for_child(
         _fragmenter_work("/tmp/temp_segments", "/tmp/segments")
     )
     assert restored.temp_segments_folder == "/tmp/temp_segments"
@@ -543,8 +576,8 @@ def test_worker_child_state() -> None:
             MagicMock(), MagicMock(), camera, "/tmp/temp", "/segments", MagicMock()
         )
 
-    assert worker._mp_context.get_start_method() == "forkserver"
-    work = pickle_for_child_process(worker._work)
+    assert worker._mp_context.get_start_method() == CHILD_PROCESS_START_METHOD
+    work = _pickle_work_for_child(worker._work)
     assert work.segments_folder == "/segments"
     assert work._timelapse_folder == "/timelapse/test_camera"
 
@@ -763,6 +796,10 @@ def test_timelapse_frame_metadata_uses_segment_orig_ctime(
         patch.object(work, "_read_m3u8", return_value=m3u8),
         patch.object(work, "_read_m3u8_mp4box", return_value=m3u8),
         patch.object(work, "_mp4box_command", return_value=True),
+        patch(
+            "tns.domains.camera.fragmenter_process._read_segment_payload",
+            return_value=b"fake-segment-bytes",
+        ),
         patch("tns.domains.camera.fragmenter_process.sp.run") as mock_run,
         patch("tns.domains.camera.fragmenter_process.shutil", order.shutil),
         patch("tns.domains.camera.fragmenter_process.os.remove"),
@@ -770,14 +807,14 @@ def test_timelapse_frame_metadata_uses_segment_orig_ctime(
         mock_run.return_value.returncode = 0
         getattr(work, handler)(file)
 
-    frame_path = "/timelapse/test_camera/1723111156.jpg"
+    frame_path = os.path.join("/timelapse/test_camera", "1723111156.jpg")
     frame_meta = call.output_queue.put(
         {"path": frame_path, "orig_ctime": expected_orig_ctime, "duration": None}
     )
     assert frame_meta in order.mock_calls
     # The metadata must be registered before the file appears in the tier
     frame_move = call.shutil.move(
-        "/tmp/timelapse/test_camera/1723111156.jpg", frame_path
+        os.path.join("/tmp/timelapse/test_camera", "1723111156.jpg"), frame_path
     )
     assert order.mock_calls.index(frame_meta) < order.mock_calls.index(frame_move)
     segment_meta = order.output_queue.put.call_args_list[0].args[0]
