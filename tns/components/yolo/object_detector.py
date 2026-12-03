@@ -1,14 +1,13 @@
 """YOLO object detector."""
 
+from __future__ import annotations
+
 import logging
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
-from ultralytics import YOLO
-from ultralytics.engine.results import Results
 
-from tns import TNS
 from tns.domains.object_detector import AbstractObjectDetector
 from tns.domains.object_detector.detected_object import DetectedObject
 from tns.exceptions import DomainNotReady
@@ -24,11 +23,16 @@ from .const import (
     CONFIG_OBJECT_DETECTOR,
 )
 
+if TYPE_CHECKING:
+    from ultralytics import YOLO as _YOLO  # noqa: F401
+    from ultralytics.engine.results import Results
+
+    from tns import TNS
+
 LOGGER = logging.getLogger(__name__)
 
-# Opt out of ultralytics' built-in analytics/crash reporting at import time,
-# before any model is loaded.
-set_ultralytics_settings()
+# Exposed at module scope for test monkeypatching; lazily imported in ObjectDetector.
+YOLO: Any = None
 
 
 def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
@@ -48,9 +52,22 @@ class ObjectDetector(AbstractObjectDetector):
             vis, COMPONENT, config[CONFIG_OBJECT_DETECTOR], camera_identifier
         )
 
+        set_ultralytics_settings()
+
+        yolo_cls = YOLO
+        if yolo_cls is None:
+            try:
+                from ultralytics import YOLO as ULTRALYTICS_YOLO  # noqa: N814, PLC0415
+            except ImportError as error:
+                LOGGER.error("Optional dependency 'ultralytics' missing: %s", error)
+                raise DomainNotReady(
+                    f"Optional dependency 'ultralytics' missing: {error}"
+                ) from error
+            yolo_cls = ULTRALYTICS_YOLO
+
         try:
             model = Path(self._config[CONFIG_MODEL_PATH])
-            self._detector = YOLO(model)
+            self._detector = yolo_cls(model)
         except Exception as error:
             LOGGER.error("YOLO model file not loaded: %s", error)
             raise DomainNotReady from error

@@ -1,10 +1,11 @@
 """Helpers for the third-party ultralytics package."""
 
+import logging
 import os
 
-from ultralytics import settings
-
 from tns.const import TEMP_DIR
+
+LOGGER = logging.getLogger(__name__)
 
 
 def set_ultralytics_settings() -> None:
@@ -21,6 +22,15 @@ def set_ultralytics_settings() -> None:
     ``runs_dir``:
         Sets a writable path so Ultralytics works when running as a non-root user.
     """
+    try:
+        from ultralytics import settings  # noqa: PLC0415
+    except ImportError as err:
+        LOGGER.debug(
+            "Skipping ultralytics settings update; optional package missing: %s",
+            err,
+        )
+        return
+
     settings.update(
         {
             "sync": False,

@@ -9,13 +9,14 @@ from typing import TYPE_CHECKING, Any
 from tns.components.darknet.object_detector import SETUP_LOCK as DARKNET_SETUP_LOCK
 from tns.domains.face_recognition import AbstractFaceRecognition
 from tns.domains.face_recognition.const import CONFIG_FACE_RECOGNITION_PATH
+from tns.exceptions import DomainNotReady
 from tns.helpers import calculate_absolute_coords
 
 from .const import CLASSIFIER, COMPONENT, CONFIG_FACE_RECOGNITION, CONFIG_MODEL
-from .predict import predict
-from .train import train
 
 if TYPE_CHECKING:
+    from typing import NoReturn
+
     import numpy as np
     from sklearn.neighbors import KNeighborsClassifier
 
@@ -28,12 +29,24 @@ LOGGER = logging.getLogger(__name__)
 TRAIN_LOCK = threading.Lock()
 
 
+def _raise_missing_dependency(err: ImportError) -> NoReturn:
+    """Raise DomainNotReady when dlib optional packages are missing."""
+    raise DomainNotReady(
+        f"Optional dependency missing for dlib ({err}); "
+        "install dlib, face-recognition, Pillow, and scikit-learn"
+    ) from err
+
+
 def setup(vis: TNS, config: dict[str, Any], identifier: str) -> bool:
     """Set up the dlib face_recognition domain."""
     # We have to train after darknet has been setup because of a race
     # condition between darknet and dlib. Darknet has to be setup first.
     with DARKNET_SETUP_LOCK, TRAIN_LOCK:
         if not vis.data[COMPONENT].get(CLASSIFIER, None):
+            try:
+                from .train import train  # noqa: PLC0415
+            except ImportError as err:
+                _raise_missing_dependency(err)
             classifier, _tracked_faces = train(
                 config[CONFIG_FACE_RECOGNITION][CONFIG_FACE_RECOGNITION_PATH],
                 model=config[CONFIG_FACE_RECOGNITION][CONFIG_MODEL],
@@ -90,6 +103,11 @@ class FaceRecognition(AbstractFaceRecognition):
             self._camera.resolution,
         )
         cropped_frame = post_processor_frame.frame[y1:y2, x1:x2].copy()
+
+        try:
+            from .predict import predict  # noqa: PLC0415
+        except ImportError as err:
+            _raise_missing_dependency(err)
 
         faces = predict(
             cropped_frame,

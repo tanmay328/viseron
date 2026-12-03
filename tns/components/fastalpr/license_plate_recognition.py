@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import logging
 import statistics
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import cv2
 import numpy as np
-from fast_alpr import ALPR
 
 from tns.domains.license_plate_recognition import (
     AbstractLicensePlateRecognition,
@@ -31,15 +30,21 @@ from .const import (
 )
 
 if TYPE_CHECKING:
+    from fast_alpr import ALPR as _ALPR
+
     from tns import TNS
     from tns.domains.object_detector.detected_object import DetectedObject
     from tns.domains.post_processor import PostProcessorFrame
 
 LOGGER = logging.getLogger(__name__)
 
+# Exposed at module scope for test patching; lazily imported in _get_alpr.
+ALPR: Any = None
+
 DEVICE_PROVIDERS = {
     "cuda": ["CUDAExecutionProvider", "CPUExecutionProvider"],
     "cpu": ["CPUExecutionProvider"],
+    # None lets onnxruntime auto-select DirectML/CUDA/CPU on Windows & Linux.
     "auto": None,
 }
 
@@ -62,7 +67,7 @@ class LicensePlateRecognition(AbstractLicensePlateRecognition):
         self._alpr = self._get_alpr(vis, self._config)
 
     @staticmethod
-    def _get_alpr(vis: TNS, config) -> ALPR:
+    def _get_alpr(vis: TNS, config) -> _ALPR:
         """Get a shared ALPR instance for the given config, creating it if needed.
 
         ALPR instances are cached and shared across cameras that use identical
@@ -83,8 +88,19 @@ class LicensePlateRecognition(AbstractLicensePlateRecognition):
             if alpr is not None:
                 return alpr
 
+            alpr_cls = ALPR
+            if alpr_cls is None:
+                try:
+                    from fast_alpr import ALPR as FAST_ALPR  # noqa: N814, PLC0415
+                except ImportError as error:
+                    LOGGER.error("Optional dependency 'fast-alpr' missing: %s", error)
+                    raise DomainNotReady(
+                        f"Optional dependency 'fast-alpr' missing: {error}"
+                    ) from error
+                alpr_cls = FAST_ALPR
+
             try:
-                alpr = ALPR(
+                alpr = alpr_cls(
                     detector_model=config[CONFIG_DETECTOR_MODEL],
                     detector_conf_thresh=config[CONFIG_DETECTOR_CONF_THRESH],
                     detector_providers=DEVICE_PROVIDERS[device],

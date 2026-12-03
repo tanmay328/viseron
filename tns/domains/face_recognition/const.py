@@ -1,5 +1,6 @@
 """Face recognition constants."""
 
+import os
 from typing import Final
 
 from tns.const import CONFIG_DIR
@@ -22,7 +23,7 @@ CONFIG_SAVE_UNKNOWN_FACES = "save_unknown_faces"
 CONFIG_UNKNOWN_FACES_PATH = "unknown_faces_path"
 CONFIG_EXPIRE_AFTER = "expire_after"
 
-DEFAULT_FACE_RECOGNITION_PATH = f"{CONFIG_DIR}/face_recognition/faces"
+DEFAULT_FACE_RECOGNITION_PATH = os.path.join(CONFIG_DIR, "face_recognition", "faces")
 DEFAULT_SAVE_FACES = True
 DEFAULT_SAVE_UNKNOWN_FACES = True
 DEFAULT_EXPIRE_AFTER = 5

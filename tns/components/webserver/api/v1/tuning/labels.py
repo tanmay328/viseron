@@ -3,8 +3,6 @@
 import logging
 import os
 
-from ultralytics import YOLO
-
 from tns.components.codeprojectai.const import (
     COMPONENT as CODEPROJECTAI_COMPONENT,
     CONFIG_CUSTOM_MODEL as CODEPROJECTAI_CONFIG_CUSTOM_MODEL,
@@ -36,10 +34,6 @@ from tns.components.yolo.const import (
 from tns.helpers.ultralytics_settings import set_ultralytics_settings
 
 LOGGER = logging.getLogger(__name__)
-
-# Opt out of ultralytics' built-in analytics/crash reporting at import time,
-# before any model is loaded.
-set_ultralytics_settings()
 
 CODEPROJECTAI_MODELS = {
     "ipcam-animal": [
@@ -109,14 +103,17 @@ def _load_labels_from_file(file_path: str) -> list[str]:
 
 def _load_yolo_labels(model_path: str) -> list[str] | None:
     """Load labels from YOLO model."""
+    set_ultralytics_settings()
     try:
+        from ultralytics import YOLO  # noqa: PLC0415
+
         if not os.path.exists(model_path):
             LOGGER.warning(f"YOLO model not found: {model_path}")
             return None
 
         model = YOLO(model_path)
         return list(model.names.values())
-    except (OSError, RuntimeError) as e:
+    except (ImportError, OSError, RuntimeError) as e:
         LOGGER.warning(f"Failed to load YOLO labels from {model_path}: {e}")
         return None
 
