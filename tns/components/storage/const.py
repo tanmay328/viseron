@@ -12,6 +12,32 @@ from tns.const import TEMP_DIR
 
 COMPONENT: Final = "storage"
 
+ENV_POSTGRES_DATABASE_URL: Final = "POSTGRES_DATABASE_URL"
+ENV_TNS_PGDATA_DIR: Final = "TNS_PGDATA_DIR"
+ENV_TNS_PG_BIN: Final = "TNS_PG_BIN"
+ENV_TNS_PG_PORT: Final = "TNS_PG_PORT"
+DEFAULT_PG_PORT: Final = 5432
+DEFAULT_PG_DB: Final = "tns"
+
+
+def get_pg_port() -> int:
+    """Return the configured local PostgreSQL port."""
+    raw_port = os.getenv(ENV_TNS_PG_PORT, "").strip()
+    if not raw_port:
+        return DEFAULT_PG_PORT
+    return int(raw_port)
+
+
+def get_default_database_url() -> str:
+    """Return the SQLAlchemy database URL from env or local PostgreSQL defaults."""
+    env_url = os.getenv(ENV_POSTGRES_DATABASE_URL, "").strip()
+    if env_url:
+        return env_url
+    port = get_pg_port()
+    if port != DEFAULT_PG_PORT:
+        return f"postgresql://postgres@localhost:{port}/{DEFAULT_PG_DB}"
+    return f"postgresql://postgres@localhost/{DEFAULT_PG_DB}"
+
 
 def _database_url(url: str) -> str:
     """Pin plain postgresql:// URLs to psycopg2, the driver TNS ships."""
@@ -22,9 +48,7 @@ def _database_url(url: str) -> str:
     return parsed.render_as_string(hide_password=False)
 
 
-DATABASE_URL = _database_url(
-    os.getenv("POSTGRES_DATABASE_URL", "postgresql://postgres@localhost/tns")
-)
+DATABASE_URL = _database_url(get_default_database_url())
 ENGINE = create_engine(
     DATABASE_URL,
     connect_args={"options": "-c timezone=UTC"},
