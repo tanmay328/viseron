@@ -42,6 +42,7 @@ from .frontend_handler import (
     ImmutableStaticFileHandler,
     resolve_frontend_dir,
 )
+from .live_proxy_handler import LIVE_PROXY_CONNECTIONS, LiveStreamProxyHandler
 from .stream_handler import DynamicStreamHandler, StaticStreamHandler
 from .websocket_api import WebSocketHandler
 from .websocket_api.commands import (
@@ -196,6 +197,7 @@ def create_application(
                 {"vis": vis},
             ),
             (r"/websocket$", WebSocketHandler, {"vis": vis}),
+            (r"/live$", LiveStreamProxyHandler, {"vis": vis}),
         ],
         debug=config.debug,
         autoreload=False,
@@ -256,6 +258,7 @@ class Webserver(threading.Thread):
         vis.data[COMPONENT] = self
         vis.data[WEBSOCKET_COMMANDS] = {}
         vis.data[WEBSOCKET_CONNECTIONS] = []
+        vis.data[LIVE_PROXY_CONNECTIONS] = []
         vis.data[DOWNLOAD_TOKENS] = {}
         vis.data[PUBLIC_IMAGE_TOKENS] = {}
 
@@ -441,6 +444,12 @@ class Webserver(threading.Thread):
 
             for connection in self._vis.data[WEBSOCKET_CONNECTIONS]:
                 LOGGER.debug("Closing websocket connection, %s", connection)
+                await connection.force_close()
+
+            for connection in list(
+                self._vis.data.get(LIVE_PROXY_CONNECTIONS, [])
+            ):
+                LOGGER.debug("Closing live proxy connection, %s", connection)
                 await connection.force_close()
 
             tasks = [
