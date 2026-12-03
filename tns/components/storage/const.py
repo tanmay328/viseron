@@ -9,6 +9,7 @@ from typing import Any, Final
 from sqlalchemy import create_engine, make_url
 
 from tns.const import TEMP_DIR
+from tns.helpers.platform import get_default_tier_path
 
 COMPONENT: Final = "storage"
 
@@ -143,6 +144,7 @@ CONFIG_TIERS: Final = "tiers"
 CONFIG_INTERVAL: Final = "interval"
 
 
+DEFAULT_TIER_PATH: Final = get_default_tier_path()
 DEFAULT_TIER_CHECK_CPU_LIMIT: Final = 10
 DEFAULT_TIER_CHECK_WORKERS: Final = 4
 DEFAULT_TIER_CHECK_BATCH_SIZE: Final = 5
@@ -150,7 +152,7 @@ DEFAULT_TIER_CHECK_SLEEP_BETWEEN_BATCHES: Final = 0.5
 DEFAULT_RECORDER: dict[str, Any] = {}
 DEFAULT_RECORDER_TIERS = [
     {
-        CONFIG_PATH: "/",
+        CONFIG_PATH: DEFAULT_TIER_PATH,
         CONFIG_EVENTS: {
             CONFIG_MAX_AGE: {
                 CONFIG_DAYS: 7,
@@ -161,7 +163,7 @@ DEFAULT_RECORDER_TIERS = [
 DEFAULT_SNAPSHOTS: dict[str, Any] = {}
 DEFAULT_SNAPSHOTS_TIERS = [
     {
-        CONFIG_PATH: "/",
+        CONFIG_PATH: DEFAULT_TIER_PATH,
         CONFIG_MAX_AGE: {
             CONFIG_DAYS: 7,
         },

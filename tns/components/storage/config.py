@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import posixpath
 from datetime import timedelta
 from typing import TYPE_CHECKING, Annotated, Any, Final, Literal
 
@@ -75,6 +76,7 @@ from tns.components.storage.const import (
     DEFAULT_TIER_CHECK_CPU_LIMIT,
     DEFAULT_TIER_CHECK_SLEEP_BETWEEN_BATCHES,
     DEFAULT_TIER_CHECK_WORKERS,
+    DEFAULT_TIER_PATH,
     DEFAULT_TIMELAPSE,
     DESC_CHECK_INTERVAL,
     DESC_CHECK_INTERVAL_DAYS,
@@ -140,14 +142,24 @@ from tns.const import TEMP_DIR
 from tns.helpers.config_model import ComponentRoot, ConfigModel
 from tns.helpers.config_types import NoneToDict
 from tns.helpers.config_validation import format_validation_error
+from tns.helpers.platform import get_default_tier_path, is_container, is_windows
 from tns.helpers.validators import UNDEFINED, CoerceNoneToDict, Maybe
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
 
-def _ends_with_slash(value: str) -> str:
+def normalize_tier_path(value: str) -> str:
+    """Normalize a tier path with an OS-appropriate trailing separator."""
+    if not value or value == "/":
+        return value
+    if is_windows() and ("\\" in value or bool(os.path.splitdrive(value)[0])):
+        return os.path.normpath(value).rstrip("\\/") + os.sep
     return value if value.endswith("/") else f"{value}/"
+
+
+def _ends_with_slash(value: str) -> str:
+    return normalize_tier_path(value)
 
 
 TierPath = Annotated[str, Field(min_length=1), AfterValidator(_ends_with_slash)]
@@ -336,8 +348,20 @@ def _tier_error(path: str, message: str) -> PydanticCustomError:
     return PydanticCustomError("storage_tier", message, {"path": path})
 
 
+def _is_reserved_path(path: str) -> bool:
+    """Return True if path resolves to /tmp, /tmp/tns, or TEMP_DIR."""
+    norm_path = os.path.normcase(os.path.normpath(path))
+    if norm_path in {
+        os.path.normcase(os.path.normpath(TEMP_DIR)),
+        os.path.normcase(os.path.normpath("/tmp")),
+    }:
+        return True
+    posix_norm = posixpath.normpath(path.replace("\\", "/")).rstrip("/")
+    return posix_norm in {"/tmp", "/tmp/tns"}
+
+
 def _check_path_exists(path: str, category: str) -> None:
-    """Check that the folders of a tier are mounted."""
+    """Check that the folders of a tier exist, creating default native paths."""
     if path == "/":
         if category == TIER_CATEGORY_RECORDER:
             folders = [
@@ -348,6 +372,31 @@ def _check_path_exists(path: str, category: str) -> None:
         else:
             folders = [f"/{category}"]
     else:
+        default_candidates = {DEFAULT_TIER_PATH, get_default_tier_path()}
+        norm_path = os.path.normcase(os.path.normpath(path))
+        is_default_native = not is_container() and any(
+            candidate != "/"
+            and norm_path == os.path.normcase(os.path.normpath(candidate))
+            for candidate in default_candidates
+        )
+        if is_default_native:
+            if category == TIER_CATEGORY_RECORDER:
+                required_dirs = [
+                    path,
+                    os.path.join(path, TIER_SUBCATEGORY_SEGMENTS),
+                    os.path.join(path, TIER_SUBCATEGORY_EVENT_CLIPS),
+                    os.path.join(path, TIER_SUBCATEGORY_THUMBNAILS),
+                ]
+            elif category == TIER_CATEGORY_SNAPSHOTS:
+                required_dirs = [
+                    path,
+                    os.path.join(path, TIER_CATEGORY_SNAPSHOTS),
+                ]
+            else:
+                required_dirs = [path]
+            for directory in required_dirs:
+                if not os.path.exists(directory):
+                    os.makedirs(directory, exist_ok=True)
         folders = [path]
 
     for folder in folders:
@@ -367,14 +416,15 @@ def _check_tiers(tiers: Iterable[tuple[str, MaxAge]], category: str) -> None:
     - The path has to exist.
     - max_age has to be greater than max_age of the previous tier.
     """
-    paths: list[str] = []
+    seen_paths: set[str] = set()
     previous_max_age: timedelta | None = None
     for path, max_age in tiers:
-        if os.path.normpath(path) in ["/tmp", TEMP_DIR]:
+        if _is_reserved_path(path):
             raise _tier_error(path, "Tier {path} is a reserved path and cannot be used")
-        if path in paths:
+        norm_key = os.path.normcase(os.path.normpath(path))
+        if norm_key in seen_paths:
             raise _tier_error(path, "Tier {path} is defined multiple times")
-        paths.append(path)
+        seen_paths.add(norm_key)
 
         _check_path_exists(path, category)
 
@@ -592,12 +642,8 @@ class CoerceEndsWithSlash:
         pass
 
     def __call__(self, value: str) -> str:
-        """Validate that a path ends with slash."""
-        if value == "/":
-            return value
-        if value[-1] != "/":
-            return value + "/"
-        return value
+        """Validate that a path ends with an OS-appropriate separator."""
+        return normalize_tier_path(value)
 
 
 def get_size_schema(
