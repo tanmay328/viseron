@@ -31,6 +31,7 @@ from tns.events import EventEmptyData
 from tns.helpers.child_process_context import get_child_process_context
 from tns.helpers.child_process_worker import ChildProcessWorker
 from tns.helpers.logs import LogPipe
+from tns.helpers.platform import find_ffmpeg_binary
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -242,8 +243,9 @@ class Fragmenter:
             file_directive=True,
         )
         self._logger.debug(f"HLS Playlist for concatenation: {playlist}")
+        ffmpeg_bin = find_ffmpeg_binary() or "ffmpeg"
         ffmpeg_cmd = [
-            "ffmpeg",
+            ffmpeg_bin,
             "-hide_banner",
             "-loglevel",
             self._camera.config[CONFIG_RECORDER][CONFIG_FFMPEG_LOGLEVEL],

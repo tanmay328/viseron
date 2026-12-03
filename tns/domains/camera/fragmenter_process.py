@@ -23,21 +23,26 @@ from tns.domains.camera.const import MP4BOX_PATH
 from tns.helpers import get_utc_offset
 from tns.helpers.child_process_worker import ChildProcessWork
 from tns.helpers.logs import LogPipe
+from tns.helpers.platform import find_ffmpeg_binary, find_mp4box_binary
 
 if TYPE_CHECKING:
     from multiprocessing.synchronize import Event
 
 TIMELAPSE_FFMPEG_TIMEOUT = 10
+_STRFTIME_SEGMENT_STEM_LENGTH = 14
 
 
 def _get_open_files(path: str, process: psutil.Process) -> list[str]:
     """Get open files for a process."""
     files = []
+    norm_dir = os.path.normcase(os.path.normpath(path))
+    prefix = norm_dir if norm_dir.endswith(os.sep) else norm_dir + os.sep
     try:
         open_files = process.open_files()
         for file in open_files:
-            if file.path.startswith(f"{path}/"):
-                files.append(file.path.split("/")[-1])
+            norm_file = os.path.normcase(os.path.normpath(file.path))
+            if norm_file.startswith(prefix):
+                files.append(os.path.basename(file.path))
     except psutil.Error:
         pass
     return files
@@ -51,8 +56,8 @@ def _get_mp4_files_to_fragment(path: str) -> list[str]:
     files_in_use = ["init.mp4"]
     for process in psutil.process_iter():
         try:
-            process_name = process.name()
-            if any(pattern in process_name for pattern in ["ffmpeg", "gstreamer"]):
+            process_name = process.name().lower()
+            if any(pattern in process_name for pattern in ("ffmpeg", "gstreamer")):
                 files_in_use.extend(_get_open_files(path, process))
         except psutil.Error:
             pass
@@ -103,12 +108,24 @@ def _extract_program_date_time(
 def _get_orig_ctime(
     file: str, program_date_time: datetime.datetime | None
 ) -> datetime.datetime:
-    """Return the creation time of a segment named <epoch>.<ext>."""
+    """Return the creation time of a segment from metadata or filename stem."""
     if program_date_time:
         return program_date_time
-    return datetime.datetime.fromtimestamp(
-        int(file.split(".", maxsplit=1)[0]), tz=datetime.timezone.utc
-    )
+    stem = file.split(".", maxsplit=1)[0]
+    if len(stem) == _STRFTIME_SEGMENT_STEM_LENGTH and stem.isdigit():
+        return datetime.datetime.strptime(stem, "%Y%m%d%H%M%S").replace(
+            tzinfo=datetime.timezone.utc
+        )
+    return datetime.datetime.fromtimestamp(int(stem), tz=datetime.timezone.utc)
+
+
+def _read_segment_payload(init_path: str, segment_path: str) -> bytes:
+    """Read and concatenate init and segment bytes for FFmpeg stdin piping."""
+    with open(init_path, "rb") as init_file:
+        init_bytes = init_file.read()
+    with open(segment_path, "rb") as segment_file:
+        segment_bytes = segment_file.read()
+    return init_bytes + segment_bytes
 
 
 def fragmenter_logger_names(camera_identifier: str) -> tuple[str, str]:
@@ -184,10 +201,11 @@ class FragmenterWork(ChildProcessWork):
         """Create fragmented fmp4 from mp4 using MP4Box."""
         outdir = os.path.join(self.temp_segments_folder, file.split(".", maxsplit=1)[0])
         os.makedirs(outdir, exist_ok=True)
+        mp4box_bin = find_mp4box_binary() or MP4BOX_PATH
         try:
             sp.run(  # type: ignore[call-overload]
                 [
-                    MP4BOX_PATH,
+                    mp4box_bin,
                     "-logs",
                     "dash@error:ncl",
                     "-noprog",
@@ -260,21 +278,28 @@ class FragmenterWork(ChildProcessWork):
     ) -> None:
         """Extract a timelapse frame from segment files."""
         try:
-            # Run ffmpeg command to extract first keyframe of the segment
+            ffmpeg_bin = find_ffmpeg_binary() or "ffmpeg"
+            payload = _read_segment_payload(init_path, segment_path)
             cmd = [
-                "bash",
-                "-c",
-                (
-                    f"cat '{init_path}' '{segment_path}' | "
-                    f"ffmpeg -skip_frame nokey -i pipe:0 -frames:v 1 "
-                    f"-update true -f mjpeg '{tmp_frame_path}' -y"
-                ),
+                ffmpeg_bin,
+                "-skip_frame",
+                "nokey",
+                "-i",
+                "pipe:0",
+                "-frames:v",
+                "1",
+                "-update",
+                "true",
+                "-f",
+                "mjpeg",
+                tmp_frame_path,
+                "-y",
             ]
 
             result = sp.run(
                 cmd,
+                input=payload,
                 capture_output=True,
-                text=True,
                 timeout=TIMELAPSE_FFMPEG_TIMEOUT,
                 check=False,
             )
@@ -283,13 +308,18 @@ class FragmenterWork(ChildProcessWork):
                 self._send_files_metadata(frame_path, orig_ctime, None)
                 shutil.move(tmp_frame_path, frame_path)
             else:
+                stderr_text = (
+                    result.stderr.decode(errors="replace")
+                    if isinstance(result.stderr, bytes)
+                    else result.stderr
+                )
                 self._logger.warning(
-                    f"Timelapse: Failed to extract frame {frame_path}: {result.stderr}"
+                    f"Timelapse: Failed to extract frame {frame_path}: {stderr_text}"
                 )
                 os.remove(tmp_frame_path)
 
-        except FileNotFoundError:
-            self._logger.debug(f"{tmp_frame_path} not found")
+        except FileNotFoundError as error:
+            self._logger.debug(f"Timelapse file not found: {error}")
 
         except (OSError, sp.TimeoutExpired, sp.SubprocessError) as error:
             self._logger.error(

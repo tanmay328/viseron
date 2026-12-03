@@ -200,7 +200,9 @@ class AbstractCamera(AbstractDomain):
         self.event_clips_folder: str = self._storage.get_event_clips_path(self)
         self.segments_folder: str = self._storage.get_segments_path(self)
         self.thumbnails_folder: str = self._storage.get_thumbnails_path(self)
-        self.temp_segments_folder: str = TEMP_DIR + self.segments_folder
+        self.temp_segments_folder: str = os.path.join(
+            TEMP_DIR, "segments", self.identifier
+        )
         self.snapshots_object_folder: str = self._storage.get_snapshots_path(
             self, SnapshotDomain.OBJECT_DETECTOR
         )
@@ -218,7 +220,9 @@ class AbstractCamera(AbstractDomain):
         )
         self.timelapse_folder: str | None = self._storage.get_timelapse_path(self)
         self.temp_timelapse_folder: str | None = (
-            TEMP_DIR + self.timelapse_folder if self.timelapse_folder else None
+            os.path.join(TEMP_DIR, "timelapse", self.identifier)
+            if self.timelapse_folder
+            else None
         )
 
         self.fragmenter: Fragmenter = Fragmenter(vis, self)

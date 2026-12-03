@@ -22,6 +22,7 @@ from tns.domains.camera.fragmenter import Fragment
 from tns.domains.camera.schedule import resolve_timezone
 from tns.events import EventData
 from tns.helpers import create_directory, draw_objects, get_utc_offset, utcnow
+from tns.helpers.platform import sanitize_filename
 from tns.helpers.validators import UNDEFINED
 from tns.watchdog.thread_watchdog import RestartableThread
 
@@ -411,7 +412,7 @@ class AbstractRecorder(ABC, RecorderBase):
         filename_pattern = (start_time + get_utc_offset()).strftime(
             self._config[CONFIG_RECORDER][CONFIG_FILENAME_PATTERN]
         )
-        return f"{filename_pattern}.{self._camera.extension}"
+        return f"{sanitize_filename(filename_pattern)}.{self._camera.extension}"
 
     def _concatenate_fragments(self, recording: Recording) -> int | None:
         sleep(CAMERA_SEGMENT_DURATION * 2)  # include segments still being written to

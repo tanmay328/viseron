@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from tns.helpers.platform import find_mp4box_binary, is_windows
+
 DOMAIN: Final = "camera"
 
 UPDATE_TOKEN_INTERVAL_MINUTES: Final = 5
@@ -11,7 +13,8 @@ MAX_ACCESS_TOKENS = 2
 
 DEFAULT_OUTPUT_FPS: Final = 1
 VIDEO_CONTAINER = "mp4"
-MP4BOX_PATH = "/usr/bin/MP4Box"
+ENV_MP4BOX_PATH = "TNS_MP4BOX_PATH"
+MP4BOX_PATH = find_mp4box_binary() or "/usr/bin/MP4Box"
 
 # Event topic constants
 EVENT_CAMERA_STATUS = "{camera_identifier}/camera/status"
@@ -107,7 +110,7 @@ CONFIG_SCHEDULE_TIMEZONE: Final = "timezone"
 DEFAULT_LOOKBACK = 5
 DEFAULT_IDLE_TIMEOUT = 10
 DEFAULT_MAX_RECORDING_TIME: Final = 300
-DEFAULT_FILENAME_PATTERN = "%H:%M:%S"
+DEFAULT_FILENAME_PATTERN = "%H-%M-%S" if is_windows() else "%H:%M:%S"
 DEFAULT_THUMBNAIL: Final = None
 DEFAULT_CREATE_EVENT_CLIP = False
 DEFAULT_CONTINUOUS_RECORDING = True
