@@ -8,7 +8,7 @@ import os
 import secrets
 import shutil
 import threading
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import tornado.ioloop
 import tornado.web
@@ -37,6 +37,11 @@ from .const import (
     WEBSOCKET_CONNECTIONS,
 )
 from .file_key_handler import FileKeyHandler
+from .frontend_handler import (
+    FrontendSPAHandler,
+    ImmutableStaticFileHandler,
+    resolve_frontend_dir,
+)
 from .stream_handler import DynamicStreamHandler, StaticStreamHandler
 from .websocket_api import WebSocketHandler
 from .websocket_api.commands import (
@@ -73,6 +78,9 @@ LOGGER = logging.getLogger(__name__)
 
 
 CONFIG_SCHEMA = WebserverRoot
+
+_MIN_PORT = 1
+_MAX_PORT = 65535
 
 
 def setup(vis: TNS, config: WebserverRoot) -> bool:
@@ -121,6 +129,34 @@ class WebserverStore:
         return self._data["cookie_secret"]
 
 
+def resolve_webserver_port(config_port: int | None) -> int:
+    """Resolve the Tornado webserver listen port."""
+    if config_port is not None:
+        if not _MIN_PORT <= config_port <= _MAX_PORT:
+            raise ValueError(
+                f"Invalid webserver port {config_port}: "
+                f"must be between {_MIN_PORT} and {_MAX_PORT}"
+            )
+        return config_port
+
+    env_port = os.getenv("TNS_PORT")
+    if env_port is not None and env_port.strip():
+        try:
+            port = int(env_port.strip())
+        except ValueError as error:
+            raise ValueError(
+                f"Invalid TNS_PORT value {env_port!r}: must be an integer"
+            ) from error
+        if not _MIN_PORT <= port <= _MAX_PORT:
+            raise ValueError(
+                f"Invalid TNS_PORT value {port}: "
+                f"must be between {_MIN_PORT} and {_MAX_PORT}"
+            )
+        return port
+
+    return DEFAULT_PORT
+
+
 def create_application(
     vis: TNS,
     config: WebserverConfig,
@@ -129,6 +165,13 @@ def create_application(
     xsrf_cookies: bool = True,
 ) -> tornado.web.Application:
     """Return tornado web app."""
+    frontend_dir = resolve_frontend_dir()
+    if frontend_dir is None:
+        LOGGER.warning(
+            "Frontend build directory not found; UI routes will return 503 until "
+            "frontend/dist is built or TNS_FRONTEND_DIR is configured"
+        )
+
     application = tornado.web.Application(
         [
             (
@@ -156,16 +199,28 @@ def create_application(
         ],
         debug=config.debug,
         autoreload=False,
+        compress_response=True,
         cookie_secret=cookie_secret,
         xsrf_cookies=xsrf_cookies,
+        default_handler_class=FrontendSPAHandler,
+        default_handler_args={"vis": vis, "frontend_dir": frontend_dir},
     )
-    application.add_handlers(
-        r".*",
-        [
-            (PathMatches(r"/api/.*"), APIRouter(vis, application)),
-            (r"/file/([A-Za-z0-9_]+/[0-9a-f]+)$", FileKeyHandler, {"vis": vis}),
-        ],
-    )
+    handlers: list[tuple[Any, ...]] = [
+        (PathMatches(r"/api/.*"), APIRouter(vis, application)),
+        (r"/file/([A-Za-z0-9_]+/[0-9a-f]+)$", FileKeyHandler, {"vis": vis}),
+    ]
+    if frontend_dir is not None:
+        assets_dir = os.path.join(frontend_dir, "assets")
+        if os.path.isdir(assets_dir):
+            handlers.append(
+                (r"/assets/(.*)", ImmutableStaticFileHandler, {"path": assets_dir})
+            )
+        static_dir = os.path.join(frontend_dir, "static")
+        if os.path.isdir(static_dir):
+            handlers.append(
+                (r"/static/(.*)", ImmutableStaticFileHandler, {"path": static_dir})
+            )
+    application.add_handlers(r".*", handlers)
     return application
 
 
@@ -218,11 +273,12 @@ class Webserver(threading.Thread):
         if config.debug:
             self._asyncio_ioloop.set_debug(True)
 
+        self._port = resolve_webserver_port(config.port)
         self._application = create_application(vis, config, self._store.cookie_secret)
         self._httpserver = None
         try:
             self._httpserver = self._application.listen(
-                DEFAULT_PORT,
+                self._port,
                 xheaders=True,
             )
         except OSError as error:
@@ -297,6 +353,11 @@ class Webserver(threading.Thread):
                 break
             except Exception as e:  # pylint: disable=broad-except # noqa: BLE001
                 LOGGER.error(f"Error during public images cleanup: {e}")
+
+    @property
+    def port(self) -> int:
+        """Return the port the webserver is listening on."""
+        return self._port
 
     @property
     def auth(self) -> Auth | None:

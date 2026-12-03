@@ -7,7 +7,7 @@ import cv2
 
 from tns.helpers.platform import get_default_config_dir, get_default_temp_dir
 
-DEFAULT_PORT = 9999
+DEFAULT_PORT = 8888
 CONFIG_DIR = get_default_config_dir()
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.yaml")
 SECRETS_PATH = os.path.join(CONFIG_DIR, "secrets.yaml")
