@@ -142,7 +142,7 @@ from tns.const import TEMP_DIR
 from tns.helpers.config_model import ComponentRoot, ConfigModel
 from tns.helpers.config_types import NoneToDict
 from tns.helpers.config_validation import format_validation_error
-from tns.helpers.platform import get_default_tier_path, is_container, is_windows
+from tns.helpers.platform import get_default_data_dir, is_container, is_windows
 from tns.helpers.validators import UNDEFINED, CoerceNoneToDict, Maybe
 
 if TYPE_CHECKING:
@@ -372,14 +372,14 @@ def _check_path_exists(path: str, category: str) -> None:
         else:
             folders = [f"/{category}"]
     else:
-        default_candidates = {DEFAULT_TIER_PATH, get_default_tier_path()}
+        default_candidates = {DEFAULT_TIER_PATH, get_default_data_dir()}
         norm_path = os.path.normcase(os.path.normpath(path))
-        is_default_native = not is_container() and any(
+        matches_default_native = any(
             candidate != "/"
             and norm_path == os.path.normcase(os.path.normpath(candidate))
             for candidate in default_candidates
         )
-        if is_default_native:
+        if matches_default_native and not is_container():
             if category == TIER_CATEGORY_RECORDER:
                 required_dirs = [
                     path,

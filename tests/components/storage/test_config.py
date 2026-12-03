@@ -18,9 +18,12 @@ from tns.components.storage.config import (
     StorageRoot,
     TierRetention,
     _check_path_exists,
+    normalize_tier_path,
     validate_tiers,
 )
+from tns.components.storage.const import DEFAULT_TIER_PATH
 from tns.helpers.config_validation import ConfigValidationError, validate_config
+from tns.helpers.platform import is_windows
 from tns.helpers.validators import UNDEFINED
 
 if TYPE_CHECKING:
@@ -287,7 +290,7 @@ DEFAULT_RETENTION = {
     "min_age": {"days": None, "hours": None, "minutes": None},
 }
 DEFAULT_TIER = {
-    "path": "/",
+    "path": normalize_tier_path(DEFAULT_TIER_PATH),
     "poll": False,
     "move_on_shutdown": False,
     "drain": False,
@@ -349,6 +352,14 @@ def test_check_interval_null_is_zero() -> None:
         pytest.param("/", "/", id="root"),
         pytest.param("/mnt/ssd", "/mnt/ssd/", id="without_slash"),
         pytest.param("/mnt/ssd/", "/mnt/ssd/", id="with_slash"),
+        *(
+            [
+                pytest.param(r"C:\tier1", "C:\\tier1\\", id="windows_backslash"),
+                pytest.param("C:/tier1", "C:\\tier1\\", id="windows_forward_slash"),
+            ]
+            if is_windows()
+            else []
+        ),
     ],
 )
 def test_path_ends_with_slash(path: str, expected: str) -> None:

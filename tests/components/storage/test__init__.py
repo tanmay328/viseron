@@ -35,6 +35,7 @@ from tns.components.storage.const import (
     CONFIG_TIERS,
     CONFIG_TIMELAPSE,
     DEFAULT_SNAPSHOTS_TIERS,
+    DEFAULT_TIER_PATH,
     TIER_CATEGORY_RECORDER,
     TIER_CATEGORY_SNAPSHOTS,
     TIER_SUBCATEGORY_EVENT_CLIPS,
@@ -95,7 +96,7 @@ DEFAULT_CONFIG = _storage_config({})
                 CONFIG_RECORDER: {
                     CONFIG_TIERS: [
                         {
-                            CONFIG_PATH: "/",
+                            CONFIG_PATH: DEFAULT_TIER_PATH,
                             CONFIG_CONTINUOUS: {CONFIG_MAX_AGE: {CONFIG_DAYS: 123}},
                             CONFIG_EVENTS: {CONFIG_MAX_SIZE: {CONFIG_MB: 1024}},
                         }

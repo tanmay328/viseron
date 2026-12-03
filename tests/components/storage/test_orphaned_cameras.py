@@ -9,7 +9,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from sqlalchemy import select
 
-from tns.components.storage.config import StorageConfig
+from tns.components.storage.config import StorageConfig, normalize_tier_path
+from tns.components.storage.const import DEFAULT_TIER_PATH
 from tns.components.storage.models import (
     Files,
     Motion,
@@ -122,8 +123,10 @@ def test_get_configured_tier_paths() -> None:
 
 
 def test_get_configured_tier_paths_default() -> None:
-    """Test that the default config yields the root tier."""
-    assert get_configured_tier_paths(_storage_config({})) == {"/"}
+    """Test that the default config yields the default tier."""
+    assert get_configured_tier_paths(_storage_config({})) == {
+        normalize_tier_path(DEFAULT_TIER_PATH)
+    }
 
 
 def test_get_camera_directories() -> None:
