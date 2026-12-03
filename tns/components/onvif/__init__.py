@@ -8,11 +8,11 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 import voluptuous as vol
-from onvif import ONVIFClient  # type: ignore[attr-defined]
 
 from tns.const import EVENT_DOMAIN_REGISTERED, TNS_SIGNAL_STOPPING
 from tns.domains.camera import AbstractCamera
 from tns.domains.camera.const import DOMAIN as CAMERA_DOMAIN
+from tns.exceptions import ComponentNotReady
 from tns.helpers import escape_string
 from tns.helpers.logs import SensitiveInformationFilter
 from tns.helpers.validators import CameraIdentifier
@@ -184,15 +184,17 @@ from .const import (
     VIDEO_H264_MAP,
     VIDEO_MPEG4_MAP,
 )
-from .device import Device
-from .imaging import Imaging
-from .media import Media
-from .ptz import PTZ
-from .utils import extract_rtsp_from_go2rtc
 
 if TYPE_CHECKING:
+    from onvif import ONVIFClient  # type: ignore[attr-defined]
+
     from tns import Event, TNS
     from tns.domain_registry import EventDomainRegisteredData
+
+    from .device import Device
+    from .imaging import Imaging
+    from .media import Media
+    from .ptz import PTZ
 
 LOGGER = logging.getLogger(__name__)
 
@@ -549,6 +551,13 @@ class ONVIF:
     """ONVIF Controller manages ONVIF services for cameras."""
 
     def __init__(self, vis: TNS, config) -> None:
+        try:
+            from onvif import ONVIFClient as _onvif_client  # noqa: F401, PLC0415
+        except ImportError as err:
+            raise ComponentNotReady(
+                f"Optional dependency 'onvif-python' missing: {err}"
+            ) from err
+
         self._vis = vis
         self._config = config
         for cam_name in self._config[CONFIG_CAMERAS]:
@@ -609,6 +618,10 @@ class ONVIF:
         LOGGER.debug(f"Camera registered event received for {camera.identifier}")
 
         if camera.identifier in self._config[CONFIG_CAMERAS]:
+            from onvif import ONVIFClient  # type: ignore[attr-defined]  # noqa: PLC0415
+
+            from .utils import extract_rtsp_from_go2rtc  # noqa: PLC0415
+
             LOGGER.debug(f"Processing ONVIF setup for camera {camera.identifier}")
             self._cameras[camera.identifier] = camera
             config = self._config[CONFIG_CAMERAS][camera.identifier]
@@ -662,6 +675,11 @@ class ONVIF:
         """
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
+
+        from .device import Device  # noqa: PLC0415
+        from .imaging import Imaging  # noqa: PLC0415
+        from .media import Media  # noqa: PLC0415
+        from .ptz import PTZ  # noqa: PLC0415
 
         auto_config = config.get(CONFIG_ONVIF_AUTO_CONFIG, True)
 

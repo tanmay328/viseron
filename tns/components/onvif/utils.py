@@ -8,11 +8,22 @@ import logging
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
-import zeep.helpers
-from onvif import ONVIFOperationException  # type: ignore[attr-defined]
 from tornado.ioloop import IOLoop
 
 from tns.components.go2rtc.const import COMPONENT as GO2RTC_COMPONENT
+
+try:
+    import zeep.helpers
+except ImportError:
+    zeep = None  # type: ignore[assignment]
+
+try:
+    from onvif import ONVIFOperationException  # type: ignore[attr-defined]
+except ImportError:
+
+    class ONVIFOperationException(Exception):  # type: ignore[no-redef]
+        """Fallback exception when onvif-python is not installed."""
+
 
 if TYPE_CHECKING:
     from tns.domains.camera import AbstractCamera
@@ -28,11 +39,16 @@ def to_dict(zeep_object: Any) -> dict[str, Any] | list[dict[str, Any]]:
     if zeep_object is None:
         return {}
 
+    if zeep is not None:
+        zeep_helpers = zeep.helpers
+    else:
+        import zeep.helpers as zeep_helpers  # noqa: PLC0415
+
     # Serialize using zeep's helper
     if isinstance(zeep_object, list):
-        serialized = [zeep.helpers.serialize_object(obj) for obj in zeep_object]
+        serialized = [zeep_helpers.serialize_object(obj) for obj in zeep_object]
     else:
-        serialized = zeep.helpers.serialize_object(zeep_object)
+        serialized = zeep_helpers.serialize_object(zeep_object)
 
     return json.loads(json.dumps(serialized, default=str))
 

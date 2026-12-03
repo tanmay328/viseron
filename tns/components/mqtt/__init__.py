@@ -7,9 +7,7 @@ import threading
 from queue import Empty, Queue
 from typing import TYPE_CHECKING, Any
 
-import paho.mqtt.client as mqtt
 import voluptuous as vol
-from paho.mqtt.enums import MQTTErrorCode
 
 from tns.components.nvr.toggle import ManualRecordingToggle
 from tns.const import (
@@ -20,6 +18,7 @@ from tns.const import (
 from tns.domains import RequireDomain, setup_domain
 from tns.domains.motion_detector.const import CONFIG_CAMERAS
 from tns.events import EventEmptyData
+from tns.exceptions import ComponentNotReady
 from tns.helpers.validators import CoerceNoneToDict, Maybe
 from tns.watchdog.thread_watchdog import RestartableThread
 
@@ -81,6 +80,8 @@ from .motion_detector import MOTION_DETECTOR_SCHEMA
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    import paho.mqtt.client as mqtt
 
     from tns import Event, TNS
     from tns.helpers.entity import Entity
@@ -225,6 +226,14 @@ class MQTT:
     """MQTT interface."""
 
     def __init__(self, vis: TNS, config: dict[str, Any]) -> None:
+        try:
+            import paho.mqtt.client as mqtt  # noqa: PLC0415
+            from paho.mqtt.enums import MQTTErrorCode  # noqa: F401, PLC0415
+        except ImportError as err:
+            raise ComponentNotReady(
+                f"Optional dependency 'paho-mqtt' missing: {err}"
+            ) from err
+
         self._vis = vis
         self._config = config
 
@@ -357,6 +366,8 @@ class MQTT:
         self, _client: mqtt.Client, _userdata: Any, returncode: int
     ) -> None:
         """On MQTT disconnection."""
+        from paho.mqtt.enums import MQTTErrorCode  # noqa: PLC0415
+
         if returncode != MQTTErrorCode.MQTT_ERR_SUCCESS:
             LOGGER.warning(
                 f"MQTT disconnected with returncode {returncode!s}({returncode})"
