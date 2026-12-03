@@ -7,6 +7,7 @@ import getpass
 import logging
 import multiprocessing as mp
 import os
+import sys
 from abc import ABC, abstractmethod
 from queue import Empty, Queue
 from types import ModuleType
@@ -268,22 +269,48 @@ class DarknetDNN(BaseDarknet, SubProcessWorker):
 
     def spawn_subprocess(self) -> RestartablePopen:
         """Spawn subprocess."""
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "tns.components.darknet.darknet_subprocess",
+            "--manager-port",
+            str(self._server_port),
+            "--manager-authkey",
+            str(self._authkey_store.authkey),
+            "--model-path",
+            str(self._config[CONFIG_MODEL_PATH]),
+            "--model-config",
+            str(self._config[CONFIG_MODEL_CONFIG]),
+            "--model-width",
+            str(self.model_width),
+            "--model-height",
+            str(self.model_height),
+            "--backend",
+            str(self.dnn_preferable_backend),
+            "--target",
+            str(self.dnn_preferable_target),
+            "--loglevel",
+            "DEBUG",
+        ]
+        package_root = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "..", "..")
+        )
+        env = os.environ.copy()
+        existing_pythonpath = env.get("PYTHONPATH", "")
+        if existing_pythonpath:
+            entries = existing_pythonpath.split(os.pathsep)
+            if package_root not in entries:
+                env["PYTHONPATH"] = os.pathsep.join([package_root, existing_pythonpath])
+        else:
+            env["PYTHONPATH"] = package_root
+
         return RestartablePopen(
-            (
-                "python3 -u tns/components/darknet/darknet_subprocess.py "
-                f"--manager-port {self._server_port} "
-                f"--manager-authkey {self._authkey_store.authkey} "
-                f"--model-path={self._config[CONFIG_MODEL_PATH]} "
-                f"--model-config={self._config[CONFIG_MODEL_CONFIG]} "
-                f"--model-width={self.model_width} "
-                f"--model-height={self.model_height} "
-                f"--backend={self.dnn_preferable_backend} "
-                f"--target={self.dnn_preferable_target} "
-                f"--loglevel DEBUG"
-            ).split(" "),
+            command,
             name=self.subprocess_name,
             stdout=self._log_pipe,
             stderr=self._log_pipe,
+            env=env,
         )
 
     def preprocess(self, frame: np.ndarray) -> np.ndarray:
@@ -403,7 +430,10 @@ class DarknetNative(BaseDarknet, ChildProcessWorker):
         )
         if not self._process_initialization_done.wait(timeout=15):
             self.stop()
-            raise LoadDarknetError("Failed to load Darknet network in child process")
+            raise LoadDarknetError(
+                "Failed to load Darknet network or native Darknet library "
+                "in child process"
+            )
 
     def create_data_file(self, config, labels) -> None:
         """Create Darknet datafile which describes the labels."""

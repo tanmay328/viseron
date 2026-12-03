@@ -3,6 +3,8 @@
 Adapted from https://github.com/AlexeyAB/darknet/blob/master/darknet.py
 """
 
+import os
+import sys
 from ctypes import (
     CDLL,
     POINTER,
@@ -60,12 +62,47 @@ class METADATA(Structure):
     _fields_ = [("classes", c_int), ("names", POINTER(c_char_p))]
 
 
+def _darknet_library_candidates(half_precision: bool) -> list[str]:
+    """Return ordered Darknet shared library candidate names for the host OS."""
+    if sys.platform == "win32":
+        if half_precision:
+            return ["darknet_half.dll", "darknet.dll", "libdarknet.dll"]
+        return ["darknet.dll", "libdarknet.dll"]
+    return ["libdarknet_half.so"] if half_precision else ["libdarknet.so"]
+
+
+def _load_darknet_library(half_precision: bool) -> CDLL:
+    """Load the native Darknet shared library with clear diagnostics."""
+    env_lib = (os.getenv("TNS_DARKNET_LIB") or "").strip()
+    if env_lib:
+        try:
+            return CDLL(env_lib, RTLD_GLOBAL)
+        except OSError as err:
+            raise FileNotFoundError(
+                f"Failed to load Darknet library from TNS_DARKNET_LIB="
+                f"'{env_lib}': {err}"
+            ) from err
+
+    candidates = _darknet_library_candidates(half_precision)
+    last_error: OSError | None = None
+    for candidate in candidates:
+        try:
+            return CDLL(candidate, RTLD_GLOBAL)
+        except OSError as err:
+            last_error = err
+
+    raise FileNotFoundError(
+        "Could not load Darknet native shared library "
+        f"(tried {', '.join(candidates)}; set TNS_DARKNET_LIB to override). "
+        f"Last error: {last_error}"
+    ) from last_error
+
+
 class DarknetWrapper:
     """Wrapper around Darknet C library."""
 
-    def __init__(self, half_precision) -> None:
-        library = "libdarknet_half.so" if half_precision else "libdarknet.so"
-        self._lib = CDLL(library, RTLD_GLOBAL)
+    def __init__(self, half_precision: bool) -> None:
+        self._lib = _load_darknet_library(half_precision)
 
         self._lib.network_width.argtypes = [c_void_p]
         self._lib.network_width.restype = c_int

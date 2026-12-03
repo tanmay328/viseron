@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+import os
 from typing import Final
 
 import cv2
 
+from tns.const import CONFIG_DIR
+
 COMPONENT: Final = "darknet"
+
+
+def _default_darknet_path(filename: str) -> str:
+    """Return container Darknet asset path if present, else native TNS models path."""
+    container_path = f"/detectors/models/darknet/{filename}"
+    if os.path.exists(container_path):
+        return container_path
+    models_root = os.getenv("TNS_MODELS_DIR") or os.path.join(CONFIG_DIR, "models")
+    return os.path.join(models_root, "darknet", filename)
 
 
 # CONFIG_SCHEMA constants
@@ -19,9 +31,9 @@ CONFIG_DNN_BACKEND: Final = "dnn_backend"
 CONFIG_DNN_TARGET: Final = "dnn_target"
 CONFIG_HALF_PRECISION: Final = "half_precision"
 
-DEFAULT_MODEL_PATH: Final = "/detectors/models/darknet/default.weights"
-DEFAULT_MODEL_CONFIG: Final = "/detectors/models/darknet/default.cfg"
-DEFAULT_LABEL_PATH: Final = "/detectors/models/darknet/coco.names"
+DEFAULT_MODEL_PATH: Final = _default_darknet_path("default.weights")
+DEFAULT_MODEL_CONFIG: Final = _default_darknet_path("default.cfg")
+DEFAULT_LABEL_PATH: Final = _default_darknet_path("coco.names")
 DEFAULT_SUPPRESSION: Final = 0.4
 DEFAULT_DNN_BACKEND: Final = None
 DEFAULT_DNN_TARGET: Final = None
