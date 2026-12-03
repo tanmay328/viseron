@@ -30,6 +30,7 @@ from tns.components.storage.queries import (
     get_timelapse_frame_paths,
 )
 from tns.helpers import create_directory
+from tns.helpers.platform import find_ffmpeg_binary
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -161,7 +162,7 @@ def stream_size(
 def encode_segment(frames: list[bytes], output: str, request: SegmentRequest) -> None:
     """Encode JPEG frames to an MPEG-TS segment of the stream."""
     cmd = [
-        "ffmpeg",
+        find_ffmpeg_binary() or "ffmpeg",
         "-hide_banner",
         "-loglevel",
         "error",

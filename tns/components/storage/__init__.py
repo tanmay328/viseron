@@ -38,6 +38,7 @@ from tns.components.storage.const import (
     CONFIG_SNAPSHOTS,
     CONFIG_TIERS,
     CONFIG_TIMELAPSE,
+    DEFAULT_TIER_PATH,
     ENGINE,
     TIER_CATEGORY_RECORDER,
     TIER_CATEGORY_SNAPSHOTS,
@@ -72,6 +73,8 @@ from tns.components.storage.tier_handler import (
     SnapshotTierHandler,
     ThumbnailTierHandler,
     TimelapseTierHandler,
+    _matches_tier_prefix,
+    _swap_tier_prefix,
 )
 from tns.components.storage.timelapse_render import TimelapseRenderManager
 from tns.components.storage.timelapse_segments import TimelapseSegmentEncoder
@@ -652,17 +655,17 @@ class Storage:
         """Search for file by swapping its tier prefix for each succeeding tier."""
         prev_tier_handler = None
         for tier_handler in self._camera_tier_handlers[camera_identifier][category]:
-            if tier_handler[subcategory].tier.path in path:
+            if _matches_tier_prefix(path, tier_handler[subcategory].tier.path):
                 prev_tier_handler = tier_handler
                 continue
 
             if prev_tier_handler is None:
                 continue
 
-            new_path = path.replace(
+            new_path = _swap_tier_prefix(
+                path,
                 prev_tier_handler[subcategory].tier.path,
                 tier_handler[subcategory].tier.path,
-                1,
             )
             if os.path.exists(new_path):
                 LOGGER.debug(
@@ -806,7 +809,7 @@ def _get_tier_config(config: StorageConfig, camera: AbstractCamera) -> StorageCo
 
     recorder_tiers: list[dict[str, Any]] | None = None
     if recorder_tier:
-        recorder_tiers = [{CONFIG_PATH: "/", **recorder_tier}]
+        recorder_tiers = [{CONFIG_PATH: DEFAULT_TIER_PATH, **recorder_tier}]
     elif camera_recorder := camera_storage.get(CONFIG_RECORDER):
         recorder_tiers = camera_recorder[CONFIG_TIERS]
 

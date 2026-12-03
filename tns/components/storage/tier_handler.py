@@ -79,6 +79,7 @@ from tns.domains.camera.schedule import resolve_timezone
 from tns.events import Event, EventEmptyData
 from tns.helpers import utcnow
 from tns.helpers.named_timer import NamedTimer
+from tns.helpers.platform import is_windows
 from tns.helpers.validators import UNDEFINED
 from tns.watchdog.thread_watchdog import RestartableThread
 
@@ -1109,6 +1110,62 @@ def find_next_tier_segments(
     return next_tier
 
 
+def _is_windows_style_path(path: str) -> bool:
+    """Return True if path uses Windows drive-letter or backslash notation."""
+    return is_windows() and ("\\" in path or bool(os.path.splitdrive(path)[0]))
+
+
+def _matches_tier_prefix(path: str, tier_path: str) -> bool:
+    """Return True if path belongs to tier_path across OS path styles."""
+    if tier_path == "/":
+        return path.startswith("/")
+    norm_path = os.path.normcase(os.path.normpath(path))
+    norm_tier = os.path.normcase(os.path.normpath(tier_path))
+    norm_tier_prefix = (
+        norm_tier if norm_tier.endswith(os.sep) else f"{norm_tier}{os.sep}"
+    )
+    return (
+        norm_path == norm_tier
+        or norm_path.startswith(norm_tier_prefix)
+        or (tier_path.endswith(("/", "\\")) and tier_path in path)
+    )
+
+
+def _swap_tier_prefix(path: str, old_tier_path: str, new_tier_path: str) -> str:
+    """Swap old_tier_path prefix for new_tier_path across Windows and POSIX styles."""
+    if old_tier_path == "/" and path.startswith("/"):
+        rel_root = path.lstrip("/")
+        if _is_windows_style_path(new_tier_path):
+            return os.path.normpath(os.path.join(new_tier_path, rel_root))
+        return os.path.join(new_tier_path, rel_root)
+
+    if not (
+        _is_windows_style_path(path)
+        or _is_windows_style_path(old_tier_path)
+        or _is_windows_style_path(new_tier_path)
+    ):
+        old_prefix = (
+            old_tier_path if old_tier_path.endswith("/") else f"{old_tier_path}/"
+        )
+        if path.startswith(old_prefix):
+            rel_posix = path[len(old_prefix) :]
+            return f"{new_tier_path.rstrip('/')}/{rel_posix}"
+
+    norm_path = os.path.normcase(os.path.normpath(path))
+    norm_old = os.path.normcase(os.path.normpath(old_tier_path))
+    norm_old_prefix = norm_old if norm_old.endswith(os.sep) else f"{norm_old}{os.sep}"
+    if norm_path == norm_old:
+        return new_tier_path
+    if norm_path.startswith(norm_old_prefix):
+        rel = os.path.relpath(os.path.normpath(path), os.path.normpath(old_tier_path))
+        if _is_windows_style_path(new_tier_path):
+            return os.path.normpath(os.path.join(new_tier_path, rel))
+        rel_posix = rel.replace("\\", "/") if is_windows() else rel
+        return f"{new_tier_path.rstrip('/')}/{rel_posix}"
+
+    return path.replace(old_tier_path, new_tier_path, 1)
+
+
 def handle_file(
     vis: TNS,
     get_session: Callable[..., Session],
@@ -1137,7 +1194,7 @@ def handle_file(
             path,
         )
     else:
-        new_path = path.replace(tier_path, next_tier.path, 1)
+        new_path = _swap_tier_prefix(path, tier_path, next_tier.path)
         if new_path == path:
             logger.warning(
                 "Failed to move file %s to next tier, new path is the same as old. "
@@ -1171,7 +1228,9 @@ def handle_file(
     #   would re-process it and slowly leak SQLAlchemy connection objects in
     #   the storage subprocess. Drop the row; OrphanedFilesCleanup will sweep
     #   the on-disk file if it still exists.
-    if stuck_row or tier_path != curr_tier.path:
+    if stuck_row or os.path.normcase(os.path.normpath(tier_path)) != os.path.normcase(
+        os.path.normpath(curr_tier.path)
+    ):
         logger.debug(
             "Deleting file %s from database since tier paths are different. "
             "file tier_path: %s, current tier_path: %s, stuck_row: %s",

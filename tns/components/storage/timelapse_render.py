@@ -31,6 +31,7 @@ from tns.components.storage.timelapse_segments import (
 from tns.const import TEMP_DIR
 from tns.helpers import create_directory
 from tns.helpers.logs import LogPipe
+from tns.helpers.platform import find_ffmpeg_binary
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -191,7 +192,7 @@ class TimelapseRenderer:
 
     def _start_ffmpeg(self, output: str, log_pipe: LogPipe) -> sp.Popen[bytes]:
         cmd = [
-            "ffmpeg",
+            find_ffmpeg_binary() or "ffmpeg",
             "-hide_banner",
             "-loglevel",
             "error",
