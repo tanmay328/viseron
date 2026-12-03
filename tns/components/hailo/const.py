@@ -1,8 +1,23 @@
 """Constants for the Hailo component."""
 
+from __future__ import annotations
+
+import os
 from typing import Final
 
+from tns.const import CONFIG_DIR
+
 COMPONENT: Final = "hailo"
+
+
+def _default_label_path() -> str:
+    """Return container COCO labels path if present, else native TNS models path."""
+    container_path = "/detectors/models/darknet/coco.names"
+    if os.path.exists(container_path):
+        return container_path
+    models_root = os.getenv("TNS_MODELS_DIR") or os.path.join(CONFIG_DIR, "models")
+    return os.path.join(models_root, "darknet", "coco.names")
+
 
 HAILO8_DEFAULT_URL = (
     "https://hailo-model-zoo.s3.eu-west-2.amazonaws.com/"
@@ -29,7 +44,7 @@ CONFIG_LABEL_PATH = "label_path"
 CONFIG_MAX_DETECTIONS = "max_detections"
 
 DEFAULT_MODEL_PATH: Final = None
-DEFAULT_LABEL_PATH = "/detectors/models/darknet/coco.names"
+DEFAULT_LABEL_PATH = _default_label_path()
 DEFAULT_MAX_DETECTIONS = 50
 
 DESC_MODEL_PATH = (

@@ -25,6 +25,7 @@ from tns.exceptions import ComponentNotReady, TNSError
 from tns.helpers import letterbox_resize, pop_if_full
 from tns.helpers.child_process_context import get_child_process_context
 from tns.helpers.child_process_worker import ChildProcessWorker
+from tns.helpers.platform import is_windows
 from tns.helpers.validators import Maybe, PathExists, Url
 
 from .const import (
@@ -45,12 +46,13 @@ from .const import (
     DESC_MULTI_PROCESS_SERVICE,
     DESC_OBJECT_DETECTOR,
 )
-from .hailo_process import Hailo8Work
 
 if TYPE_CHECKING:
     import numpy as np
 
     from tns import TNS
+
+    from .hailo_process import Hailo8Work
 
 LOGGER = logging.getLogger(__name__)
 
@@ -133,6 +135,20 @@ class Hailo8Detector(ChildProcessWorker):
     """Hailo 8 object detector."""
 
     def __init__(self, vis: TNS, config: dict[str, Any]) -> None:
+        if is_windows():
+            LOGGER.error("Hailo-8 PCIe acceleration is only supported on Linux")
+            raise ComponentNotReady(
+                "Hailo-8 PCIe acceleration is only supported on Linux"
+            )
+
+        try:
+            from .hailo_process import Hailo8Work  # noqa: PLC0415
+        except ModuleNotFoundError as err:
+            LOGGER.error("Optional dependency missing for hailo: %s", err)
+            raise ComponentNotReady(
+                f"Optional dependency missing for hailo: {err}"
+            ) from err
+
         self._config = config
         hailo_arch = get_hailo_arch()
         LOGGER.debug(f"Detected Hailo architecture: {hailo_arch}")
@@ -153,15 +169,16 @@ class Hailo8Detector(ChildProcessWorker):
         self._model_height: int
         self._model_width: int
 
+        work: Hailo8Work = Hailo8Work(
+            self.model_path,
+            config[CONFIG_MULTI_PROCESS_SERVICE],
+            self._process_initialization_done,
+            self._process_initialization_error,
+        )
         super().__init__(
             vis,
             f"{COMPONENT}.{CONFIG_OBJECT_DETECTOR}",
-            Hailo8Work(
-                self.model_path,
-                config[CONFIG_MULTI_PROCESS_SERVICE],
-                self._process_initialization_done,
-                self._process_initialization_error,
-            ),
+            work,
         )
         self.initialize()
 

@@ -5,11 +5,14 @@ from __future__ import annotations
 import ast
 import logging
 import multiprocessing as mp
+import os
+import shutil
 import subprocess as sp
+import sys
 import threading
 from abc import abstractmethod
 from queue import Empty
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
@@ -22,7 +25,7 @@ from tns.domains.motion_detector.const import DOMAIN as MOTION_DETECTOR_DOMAIN
 from tns.domains.object_detector import BASE_CONFIG_SCHEMA
 from tns.domains.object_detector.const import CONFIG_CAMERAS
 from tns.domains.object_detector.detected_object import DetectedObject
-from tns.exceptions import TNSError
+from tns.exceptions import ComponentNotReady, TNSError
 from tns.helpers import pop_if_full
 from tns.helpers.subprocess_worker import SubProcessWorker
 from tns.helpers.validators import Maybe
@@ -49,6 +52,7 @@ from .const import (
     DESC_MODEL_PATH,
     DESC_OBJECT_DETECTOR,
     DEVICE_CPU,
+    ENV_EDGETPU_PYTHON,
 )
 
 if TYPE_CHECKING:
@@ -148,70 +152,90 @@ def unload(vis: TNS) -> None:
     vis.data.pop(COMPONENT, None)
 
 
-def available_devices() -> list[str]:
-    """Get available devices by running list_edge_tpus in python3.9."""
+def find_edgetpu_python() -> str:
+    """Return the Python interpreter used to run EdgeTPU helpers and inference."""
+    env_python = os.getenv(ENV_EDGETPU_PYTHON)
+    if env_python:
+        if os.path.isfile(env_python):
+            return env_python
+        raise ComponentNotReady(
+            f"{ENV_EDGETPU_PYTHON} is set to '{env_python}', "
+            "but that interpreter does not exist"
+        )
+
+    if os.path.isfile("/usr/bin/python3.9"):
+        return "/usr/bin/python3.9"
+
+    python39 = shutil.which("python3.9")
+    if python39:
+        return python39
+
+    return sys.executable
+
+
+def _run_edgetpu_python(script: str, *args: str) -> Any:
+    """Execute a helper snippet in the EdgeTPU Python interpreter."""
+    python_exe = find_edgetpu_python()
     try:
         result = sp.run(
-            [
-                "/usr/bin/python3.9",
-                "-c",
-                (
-                    "from pycoral.utils.edgetpu import list_edge_tpus;"
-                    "print(list_edge_tpus())"
-                ),
-            ],
+            [python_exe, "-c", script, *args],
             capture_output=True,
             text=True,
             check=True,
         )
-        return ast.literal_eval(result.stdout)
+    except sp.CalledProcessError as error:
+        stderr = (error.stderr or "").strip()
+        if (
+            "ModuleNotFoundError" in stderr
+            or "ImportError" in stderr
+            or "No module named" in stderr
+        ):
+            LOGGER.error(
+                "EdgeTPU interpreter '%s' is missing required packages "
+                "(pycoral / tflite_runtime): %s",
+                python_exe,
+                stderr,
+            )
+            raise ComponentNotReady(
+                f"Optional dependency missing for edgetpu in '{python_exe}': {stderr}"
+            ) from error
+        LOGGER.error(
+            "EdgeTPU helper command failed in '%s': %s",
+            python_exe,
+            stderr or error,
+        )
+        raise
+    return ast.literal_eval(result.stdout)
+
+
+def available_devices() -> list[str]:
+    """Get available devices by running list_edge_tpus in the EdgeTPU interpreter."""
+    try:
+        return _run_edgetpu_python(
+            "from pycoral.utils.edgetpu import list_edge_tpus;print(list_edge_tpus())"
+        )
     except Exception as error:
         LOGGER.error(f"Failed to get available devices: {error}")
         raise
 
 
 def read_label_file(file_path: str) -> dict[int, str]:
-    """Read label file by running read_label_file in python3.9 using Popen."""
+    """Read label file by running read_label_file in the EdgeTPU interpreter."""
     try:
-        result = sp.run(
-            [
-                "/usr/bin/python3.9",
-                "-c",
-                (
-                    f"from pycoral.utils.dataset import read_label_file; "
-                    f"print(read_label_file('{file_path}'))"
-                ),
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
+        return _run_edgetpu_python(
+            "import sys; "
+            "from pycoral.utils.dataset import read_label_file; "
+            "print(read_label_file(sys.argv[1]))",
+            file_path,
         )
-        return ast.literal_eval(result.stdout)
     except Exception as error:
         LOGGER.error(f"Failed to read label file: {error}")
         raise
 
 
 def get_available_devices() -> list[str]:
-    """Get available devices by running list_edge_tpus in python3.9 using Popen."""
-    try:
-        result = sp.run(
-            [
-                "/usr/bin/python3.9",
-                "-c",
-                (
-                    "from pycoral.utils.edgetpu import list_edge_tpus; "
-                    "print(list_edge_tpus())"
-                ),
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        return ast.literal_eval(result.stdout)
-    except Exception as error:
-        LOGGER.error(f"Failed to get available devices: {error}")
-        raise
+    """Get available devices by running list_edge_tpus in the EdgeTPU interpreter."""
+    return available_devices()
 
 
 def get_model_size(process_queue: Queue) -> None:
@@ -269,9 +293,17 @@ class EdgeTPU(SubProcessWorker):
     ) -> None:
         self._config = config
         self._domain = domain
-        self._device = get_default_device(config[CONFIG_DEVICE])
-        self._model = get_default_model(domain, config[CONFIG_MODEL_PATH], self._device)
-        self.labels = read_label_file(config[CONFIG_LABEL_PATH])
+        try:
+            self._device = get_default_device(config[CONFIG_DEVICE])
+            self._model = get_default_model(
+                domain, config[CONFIG_MODEL_PATH], self._device
+            )
+            self.labels = read_label_file(config[CONFIG_LABEL_PATH])
+        except (ComponentNotReady, sp.CalledProcessError, OSError) as error:
+            LOGGER.error("EdgeTPU %s is not ready: %s", domain, error)
+            raise MakeInterpreterError(
+                f"EdgeTPU {domain} failed to initialize: {error}"
+            ) from error
 
         LOGGER.debug(
             f"Loading interpreter with device {self._device}, model {self._model}"
@@ -333,19 +365,42 @@ class EdgeTPU(SubProcessWorker):
         device = self._device
         if isinstance(device, list):
             device = ",".join(device)
+        command = [
+            find_edgetpu_python(),
+            "-u",
+            "-m",
+            "tns.components.edgetpu.edgetpu_subprocess",
+            "--manager-port",
+            str(self._server_port),
+            "--manager-authkey",
+            str(self._authkey_store.authkey),
+            "--device",
+            str(device),
+            "--model",
+            str(self._model),
+            "--model-type",
+            str(self._domain),
+            "--loglevel",
+            "DEBUG",
+        ]
+        package_root = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "..", "..")
+        )
+        env = os.environ.copy()
+        existing_pythonpath = env.get("PYTHONPATH", "")
+        if existing_pythonpath:
+            entries = existing_pythonpath.split(os.pathsep)
+            if package_root not in entries:
+                env["PYTHONPATH"] = os.pathsep.join([package_root, existing_pythonpath])
+        else:
+            env["PYTHONPATH"] = package_root
+
         return RestartablePopen(
-            (
-                "python3.9 -u tns/components/edgetpu/edgetpu_subprocess.py "
-                f"--manager-port {self._server_port} "
-                f"--manager-authkey {self._authkey_store.authkey} "
-                f"--device {device} "
-                f"--model {self._model} "
-                f"--model-type {self._domain} "
-                f"--loglevel DEBUG"
-            ).split(" "),
+            command,
             name=self.subprocess_name,
             stdout=self._log_pipe,
             stderr=self._log_pipe,
+            env=env,
         )
 
     def invoke(

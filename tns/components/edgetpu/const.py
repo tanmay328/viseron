@@ -1,25 +1,51 @@
 """EdgeTPU constants."""
 
+from __future__ import annotations
+
+import os
 from typing import Final
 
+from tns.const import CONFIG_DIR
+
 COMPONENT: Final = "edgetpu"
+ENV_EDGETPU_PYTHON: Final = "TNS_EDGETPU_PYTHON"
 
 CONSECUTIVE_FAILURE_THRESHOLD = 10
 
-DEVICE_CPU = "cpu"
-DEFAULT_DETECTOR_CPU_MODEL = (
-    "/detectors/models/edgetpu/efficientdet_lite3_cpu_model.tflite"
-)
-DEFAULT_DETECTOR_EDGETPU_MODEL = "/detectors/models/edgetpu/mobiledet_model.tflite"
-DEFAULT_DETECTOR_LABEL_PATH = "/detectors/models/edgetpu/labels.txt"
 
-DEFAULT_CLASSIFIER_CPU_MODEL = (
-    "/classifiers/models/edgetpu/tf2_mobilenet_v3_edgetpu_1.0_224_ptq_cpu.tflite"
+def _default_edgetpu_path(container_dir: str, *native_parts: str) -> str:
+    """Return container EdgeTPU asset path if present, else native TNS models path."""
+    container_path = f"{container_dir}/{native_parts[-1]}"
+    if os.path.exists(container_path):
+        return container_path
+    models_root = os.getenv("TNS_MODELS_DIR") or os.path.join(CONFIG_DIR, "models")
+    return os.path.join(models_root, "edgetpu", *native_parts)
+
+
+DEVICE_CPU = "cpu"
+DEFAULT_DETECTOR_CPU_MODEL = _default_edgetpu_path(
+    "/detectors/models/edgetpu", "efficientdet_lite3_cpu_model.tflite"
 )
-DEFAULT_CLASSIFIER_EDGETPU_MODEL = (
-    "/classifiers/models/edgetpu/tf2_mobilenet_v3_edgetpu_1.0_224_ptq_edgetpu.tflite"
+DEFAULT_DETECTOR_EDGETPU_MODEL = _default_edgetpu_path(
+    "/detectors/models/edgetpu", "mobiledet_model.tflite"
 )
-DEFAULT_CLASSIFIER_LABEL_PATH = "/classifiers/models/edgetpu/labels.txt"
+DEFAULT_DETECTOR_LABEL_PATH = _default_edgetpu_path(
+    "/detectors/models/edgetpu", "labels.txt"
+)
+
+DEFAULT_CLASSIFIER_CPU_MODEL = _default_edgetpu_path(
+    "/classifiers/models/edgetpu",
+    "classifiers",
+    "tf2_mobilenet_v3_edgetpu_1.0_224_ptq_cpu.tflite",
+)
+DEFAULT_CLASSIFIER_EDGETPU_MODEL = _default_edgetpu_path(
+    "/classifiers/models/edgetpu",
+    "classifiers",
+    "tf2_mobilenet_v3_edgetpu_1.0_224_ptq_edgetpu.tflite",
+)
+DEFAULT_CLASSIFIER_LABEL_PATH = _default_edgetpu_path(
+    "/classifiers/models/edgetpu", "classifiers", "labels.txt"
+)
 
 
 # Object detector config constants
